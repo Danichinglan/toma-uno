@@ -1,0 +1,32 @@
+{
+  "name": "Toma Uno",
+  "short_name": "Toma Uno",
+  "description": "Editor de guiones con formato estándar, separatas e informes.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e7e7e5",
+  "theme_color": "#2851d6",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "./",
+      "accept": {
+        "application/xml": [
+          ".fdx"
+        ],
+        "text/plain": [
+          ".fountain"
+        ]
+      }
+    }
+  ]
+}
