@@ -238,7 +238,7 @@ kbd{font:12px "IBM Plex Sans",sans-serif;background:var(--paper);border:1px soli
 <div class="ac" id="ac" hidden></div>
 <div class="modal" id="modal" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status"></div>
-<input type="file" id="fileIn" accept=".fdx,.fountain,.spmd,.txt,.md" hidden>
+<input type="file" id="fileIn" accept=".fdx,.fountain,.spmd,.txt,.md,.pdf" hidden>
 
 <script>
 {
@@ -622,6 +622,103 @@ function zip(files){
   const all=[...parts,...cen,new Uint8Array(e.buffer)],out=new Uint8Array(all.reduce((a,b)=>a+b.length,0));let p=0;for(const a of all){out.set(a,p);p+=a.length}return out;
 }
 
+/* ---------- importar PDF ---------- */
+// Convierte el texto posicionado de un PDF de guion en bloques de Toma Uno.
+// pages: [{w,h,items:[{s,x,y,w,size}]}]  (puntos PDF; y desde abajo)
+function parseScreenplay(pages){
+  const HEAD=/^(INT|EXT|EST|INT\.?\s*\/\s*EXT|EXT\.?\s*\/\s*INT|I\/E)[\.\s]/i;
+  const TRANS=/^(CORTE|FUNDIDO|DISUELVE|ENCADENA|CUT|FADE|DISSOLVE|SMASH CUT|MATCH CUT|JUMP CUT|WIPE|IRIS)\b.*|.*\b(A|TO):$/i;
+  const NUM=/^\(?\d+[A-Z]{0,2}\.?\)?$/;
+  const MORE=/^\(?(MORE|MÁS|MAS|SIGUE|CONTINÚA|CONTINUA)\)?$/i;
+  const CONTD=/\s*\((CONT'?D|CONT\.?|CONTINÚA|CONTINUA|CONTINUED|CONT'D\.)\)\s*$/i;
+  const isUp=s=>{const t=s.replace(/\([^)]*\)/g,'');return /[A-ZÁÉÍÓÚÑÜ]/.test(t)&&t===t.toUpperCase()};
+  // 1. líneas por página
+  const P=pages.map(pg=>{
+    const its=pg.items.filter(i=>i.s&&i.s.trim()).sort((a,b)=>b.y-a.y||a.x-b.x);const lines=[];
+    for(const it of its){let l=lines.find(l=>Math.abs(l.y-it.y)<Math.max(2,it.size*0.35));if(!l){l={y:it.y,items:[],size:it.size};lines.push(l)}l.items.push(it)}
+    lines.sort((a,b)=>b.y-a.y);for(const l of lines)l.items.sort((a,b)=>a.x-b.x);
+    return{h:pg.h,w:pg.w,lines}});
+  // 2. margen izquierdo base: x más frecuente de las líneas largas
+  const hist=new Map();for(const p of P)for(const l of p.lines){const it=l.items.find(i=>!NUM.test(i.s.trim()));if(!it)continue;const len=l.items.reduce((a,i)=>a+i.s.length,0);if(len<12)continue;const k=Math.round(it.x/3)*3;hist.set(k,(hist.get(k)||0)+len)}
+  const tot=[...hist.values()].reduce((a,b)=>a+b,0);
+  let base=[...hist.entries()].filter(([k,v])=>v>=tot*0.08).map(([k])=>k).sort((a,b)=>a-b)[0]??108;
+  const toText=items=>{let s='',end=null;for(const i of items){const t=i.s;if(end!=null&&i.x-end>i.size*0.15&&!s.endsWith(' ')&&!t.startsWith(' '))s+=' ';s+=t;end=i.x+i.w}return s.replace(/\s+/g,' ').trim()};
+  // 3. limpiar números de escena/página, cabeceras, (MÁS)
+  const L=[];let pageNo=0;
+  for(const p of P){pageNo++;
+    for(const l of p.lines){
+      let items=l.items.filter(i=>!(NUM.test(i.s.trim())&&(i.x<base-12||i.x>base+6.4*72-30)));
+      if(!items.length)continue;
+      const text=toText(items);if(!text)continue;
+      const top=p.h-l.y,bottom=l.y;
+      if((top<0.75*72||bottom<0.6*72)&&(NUM.test(text)||/^\d+\.?$/.test(text)||/^(CONTINUED|CONTINUADO|\(CONTINUED\))/i.test(text)||/^p[áa]g/i.test(text)))continue;
+      if(/^\(?CONTINUED:?\)?$/i.test(text)||/^\(?CONTINUADO:?\)?$/i.test(text))continue;
+      L.push({page:pageNo,y:l.y,size:l.size,x:items[0].x,dx:(items[0].x-base)/72,right:(items[items.length-1].x+items[items.length-1].w),text,more:MORE.test(text)})}
+  }
+  // 4. interlineado típico
+  const gaps=[];for(let i=1;i<L.length;i++)if(L[i].page===L[i-1].page){const g=L[i-1].y-L[i].y;if(g>2)gaps.push(Math.round(g))}
+  const lh=gaps.length?gaps.sort((a,b)=>gaps.filter(x=>x===a).length-gaps.filter(x=>x===b).length).pop():12;
+  // 5. trozos separados por líneas en blanco
+  const chunks=[];let cur=null;
+  for(let i=0;i<L.length;i++){const l=L[i],p=L[i-1];
+    const newChunk=!cur||l.page!==p.page||(p.y-l.y)>lh*1.45;
+    if(newChunk){cur={lines:[],page:l.page,cont:l.page!==p?.page};chunks.push(cur)}cur.lines.push(l)}
+  // 6. portada: primera página sin encabezados y con poco texto
+  const meta={title:'',credit:'Escrito por',author:'',source:'',draft:'',contact:''};let startChunk=0;
+  const firstPage=L.filter(l=>l.page===1);
+  if(pages.length>1&&firstPage.length&&firstPage.length<30&&!firstPage.some(l=>HEAD.test(l.text))){
+    const pw=pages[0].w;const centered=firstPage.filter(l=>Math.abs((l.x+l.right)/2-pw/2)<40);
+    if(centered.length){meta.title=centered[0].text;const k=centered.findIndex(l=>/^(escrito|written|guion|gui[oó]n de|screenplay|by|de)\b/i.test(l.text));
+      if(k>=0){meta.credit=centered[k].text;meta.author=centered[k+1]?.text||''}else if(centered[1])meta.author=centered[1].text}
+    const low=firstPage.filter(l=>l.y<pages[0].h*0.3&&!centered.includes(l)).map(l=>l.text);if(low.length)meta.contact=low.join('\n');
+    startChunk=chunks.findIndex(c=>c.page>1);if(startChunk<0)startChunk=chunks.length}
+  // 7. clasificar
+  const out=[];let pendingMore=false,lastSpk='';
+  const push=(t,x)=>{x=x.replace(/\s+/g,' ').trim();if(x)out.push({t,x})};
+  for(let ci=startChunk;ci<chunks.length;ci++){
+    let ls=chunks[ci].lines.filter(l=>!l.more);const hadMore=chunks[ci].lines.some(l=>l.more);
+    if(!ls.length){if(hadMore)pendingMore=true;continue}
+    const f=ls[0],ft=f.text.replace(/^\d+[A-Z]?\.?\s+/,'').replace(/\s+\d+[A-Z]?\.?$/,'');
+    // continuación de diálogo tras (MÁS)
+    if(pendingMore&&chunks[ci].cont&&f.dx>1.2&&isUp(f.text)&&ls.length>1){
+      pendingMore=false;ls=ls.slice(1);let last=out[out.length-1];
+      for(const l of ls){if(/^\(/.test(l.text)){push('p',l.text);last=null}else if(last&&last.t==='d'){last.x+=' '+l.text}else{push('d',l.text);last=out[out.length-1]}}
+      if(hadMore)pendingMore=true;continue}
+    pendingMore=false;
+    if(HEAD.test(ft)&&f.dx<1){push('s',[ft,...ls.slice(1).map(l=>l.text)].join(' ').replace(/\s+\d+[A-Z]?\.?$/,''));continue}
+    const allUp=ls.every(l=>isUp(l.text));
+    if(ls.length===1&&isUp(f.text)&&(f.dx>3.2||(TRANS.test(f.text)&&f.dx>1.2)||(TRANS.test(f.text)&&/:$/.test(f.text)))){push('t',f.text);continue}
+    if(isUp(f.text)&&f.dx>1.3&&f.dx<4&&f.text.length<45&&!/[.!?]$/.test(f.text.replace(/\([^)]*\)/g,'').trim())&&(ls.length>1||ci+1<chunks.length)){
+      const name=f.text;push('c',name);lastSpk=name.replace(CONTD,'');let d=[],inP=false,pb=[];
+      for(const l of ls.slice(1)){const t=l.text;
+        if(inP||/^\(/.test(t)){if(d.length){push('d',d.join(' '));d=[]}pb.push(t);inP=!/\)\s*$/.test(t);if(!inP){push('p',pb.join(' '));pb=[]}continue}
+        d.push(t)}
+      if(pb.length)push('p',pb.join(' '));if(d.length)push('d',d.join(' '));
+      if(hadMore)pendingMore=true;continue}
+    if(allUp&&f.dx<0.5&&ls.length===1&&f.text.length<70&&!/[.!?]$/.test(f.text)&&!/^(FIN|THE END|FUNDIDO)/i.test(f.text)){push('h',f.text);continue}
+    push('a',ls.map(l=>l.text).join(' '));
+  }
+  return{blocks:out,meta,stats:{pages:pages.length,base:+(base/72).toFixed(2),lh}};
+}
+let pdfjsP=null;
+function loadPdfJs(){const V='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';const ld=u=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=u;sc.onload=res;sc.onerror=()=>rej(new Error('No se pudo cargar el lector de PDF (revisa la conexión).'));document.head.appendChild(sc)});
+  return pdfjsP||(pdfjsP=ld(V+'pdf.worker.min.js').then(()=>ld(V+'pdf.min.js')).then(()=>{const L=window.pdfjsLib;L.GlobalWorkerOptions.workerSrc=V+'pdf.worker.min.js';return L}).catch(e=>{pdfjsP=null;throw e}))}
+async function openFile(f){if(/\.pdf$/i.test(f.name))return importPDF(await f.arrayBuffer(),f.name);importText(f.name,await f.text(),null)}
+async function importPDF(buf,name){
+  if(st.dirty&&blocks().some(b=>b.x.trim())&&!(await confirmBox('¿Importar '+name+'?','Sustituirá al guion abierto. El guion actual se perderá si no lo has guardado.','Importar')))return;
+  try{toast('Leyendo '+name+'…');const L=await loadPdfJs();const doc=await L.getDocument({data:buf instanceof Uint8Array?buf:new Uint8Array(buf)}).promise;const pages=[];
+    for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i),vp=pg.getViewport({scale:1}),tc=await pg.getTextContent();
+      pages.push({w:vp.width,h:vp.height,items:tc.items.filter(it=>it.str).map(it=>({s:it.str,x:it.transform[4],y:it.transform[5],w:it.width,size:Math.hypot(it.transform[2],it.transform[3])||12}))});
+      if(i%10===0)toast('Leyendo '+name+' · página '+i+' de '+doc.numPages)}
+    if(!pages.some(p=>p.items.length)){toast('Este PDF no tiene texto que se pueda leer: parece escaneado como imagen.');return}
+    const r=parseScreenplay(pages);if(!r.blocks.length){toast('No he encontrado texto de guion en este PDF.');return}
+    load({blocks:r.blocks,meta:r.meta},null);st.dirty=true;title();
+    const sc=r.blocks.filter(b=>b.t==='s').length,ch=new Set(r.blocks.filter(b=>b.t==='c').map(b=>clean(b.x))).size;
+    toast(`Importado: ${r.stats.pages} páginas, ${sc} escenas y ${ch} personajes. Revisa el formato y guárdalo con ⌘S.`)}
+  catch(e){toast('No se pudo importar el PDF: '+(e.message||e))}}
+document.addEventListener('dragover',e=>{if([...(e.dataTransfer?.items||[])].some(i=>i.kind==='file')){e.preventDefault();e.dataTransfer.dropEffect='copy'}});
+document.addEventListener('drop',e=>{const f=e.dataTransfer?.files?.[0];if(!f)return;e.preventDefault();if(/\.(pdf|fdx|fountain|txt|md|spmd)$/i.test(f.name))openFile(f);else toast('Arrastra un guion en PDF, .fdx o .fountain')});
+
 /* ---------- documento: nuevo / abrir / guardar ---------- */
 let fileHandle=null;
 function load(d,path=null){fileHandle=null;st.meta={...st.meta,title:'',author:'',source:'',draft:'',contact:'',credit:'Escrito por',...(d.meta||{})};st.path=path;render(d.blocks||[]);loadShots(d);hist=[];hi=-1;commit();st.dirty=false;title();refresh();setCaret(0,0);scr.scrollTop=0}
@@ -634,12 +731,12 @@ async function doSave(as){
 }
 async function doOpen(){
   if(window.showOpenFilePicker){
-    try{const [h]=await showOpenFilePicker({types:[{description:'Guiones',accept:{'application/xml':['.fdx'],'text/plain':['.fountain','.txt','.md','.spmd']}}]});const f=await h.getFile();importText(f.name,await f.text(),/\.fdx$/i.test(f.name)?f.name:null);if(/\.fdx$/i.test(f.name))fileHandle=h;return}
+    try{const [h]=await showOpenFilePicker({types:[{description:'Guiones',accept:{'application/xml':['.fdx'],'text/plain':['.fountain','.txt','.md','.spmd'],'application/pdf':['.pdf']}}]});const f=await h.getFile();if(/\.pdf$/i.test(f.name)){importPDF(await f.arrayBuffer(),f.name);return}importText(f.name,await f.text(),/\.fdx$/i.test(f.name)?f.name:null);if(/\.fdx$/i.test(f.name))fileHandle=h;return}
     catch(e){if(e.name==='AbortError')return}
   }
   $('#fileIn').click();
 }
-$('#fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;importText(f.name,await f.text(),null)};
+$('#fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;openFile(f)};
 async function doNew(){if(st.dirty&&!(await confirmBox('¿Empezar un guion nuevo?','Los cambios sin guardar de este guion se perderán.','Descartar y crear')))return;load({blocks:[{t:'s',x:''}],meta:{}});toast('Guion nuevo')}
 
 /* ---------- diálogos ---------- */
@@ -703,7 +800,7 @@ function dlgSides(){
     try{toast('Generando separatas…');const pdf=await buildPDF({bs:sub,titlePage:false,hlm:hl==='*'?st.hl:hl?{[hl]:'#f5c518'}:null,mode:hl==='*'?st.hlMode:'fill',header:`SEPARATAS · ${(st.meta.title||'Sin título').toUpperCase()} · Esc. ${nums}${hl&&hl!=='*'?' · '+hl:''}`,nums:true});
       await writeOut(`${slug(st.meta.title)} - Separatas esc ${sel.map(i=>bs[i].n).join('-').slice(0,40)}.pdf`,pdf.output('blob'),{open:true})}catch(e){toast(e.message)}};
 }
-const KEYS=[['Enter','Nuevo elemento (el siguiente lógico)'],['Tab / ⇧Tab','Cambiar tipo de elemento'],['⌘1','Encabezado de escena'],['⌘2','Acción'],['⌘3','Personaje'],['⌘4','Paréntesis'],['⌘5','Diálogo'],['⌘6','Transición'],['⌘7','Plano'],['↑ ↓ + Enter','Elegir sugerencia'],['⌘N','Guion nuevo'],['⌘O','Abrir'],['⌘S','Guardar (.fdx)'],['⇧⌘S','Guardar como'],['⌘P','Exportar PDF'],['⇧⌘E','Exportar…'],['⌘F','Buscar y reemplazar'],['⌘G / ⇧⌘G','Siguiente / anterior'],['⌘Z / ⇧⌘Z','Deshacer / rehacer'],['⌥⌘↓ / ⌥⌘↑','Escena siguiente / anterior'],['⇧⌘I','Portada'],['⇧⌘L','Informes'],['⇧⌘K','Separatas'],['⇧⌘H','Resaltar personajes'],['⇧⌘J','Rayado de guion'],['⌥⌘T','Elegir fuente'],['⇧⌘N','Números de escena'],['⌘\\','Mostrar u ocultar navegador'],['⌘+ / ⌘− / ⌘0','Zoom'],['⌘/','Esta lista']];
+const KEYS=[['Enter','Nuevo elemento (el siguiente lógico)'],['Tab / ⇧Tab','Cambiar tipo de elemento'],['⌘1','Encabezado de escena'],['⌘2','Acción'],['⌘3','Personaje'],['⌘4','Paréntesis'],['⌘5','Diálogo'],['⌘6','Transición'],['⌘7','Plano'],['↑ ↓ + Enter','Elegir sugerencia'],['⌘N','Guion nuevo'],['⌘O','Abrir (también PDF: o arrastra el archivo a la ventana)'],['⌘S','Guardar (.fdx)'],['⇧⌘S','Guardar como'],['⌘P','Exportar PDF'],['⇧⌘E','Exportar…'],['⌘F','Buscar y reemplazar'],['⌘G / ⇧⌘G','Siguiente / anterior'],['⌘Z / ⇧⌘Z','Deshacer / rehacer'],['⌥⌘↓ / ⌥⌘↑','Escena siguiente / anterior'],['⇧⌘I','Portada'],['⇧⌘L','Informes'],['⇧⌘K','Separatas'],['⇧⌘H','Resaltar personajes'],['⇧⌘J','Rayado de guion'],['⌥⌘T','Elegir fuente'],['⇧⌘N','Números de escena'],['⌘\\','Mostrar u ocultar navegador'],['⌘+ / ⌘− / ⌘0','Zoom'],['⌘/','Esta lista']];
 function dlgKeys(){modal(`<h2>Atajos de teclado</h2><p class="sub">${isMac?'':'En Windows usa Ctrl en lugar de ⌘ y Alt en lugar de ⌥. '}Escribe «INT. » o «EXT. » en una acción y se convierte en encabezado.</p><div class="bd"><div class="keys">${KEYS.map(([k,v])=>`<div><span>${esc(v)}</span><kbd>${esc(k)}</kbd></div>`).join('')}</div></div><div class="ft"><button class="btn pri" data-x="close">Listo</button></div>`,true)}
 
 /* ---------- formato y resaltado ---------- */
