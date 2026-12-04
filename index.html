@@ -110,6 +110,10 @@ select.el-sel{height:34px;border:1px solid var(--line);border-radius:8px;backgro
 .sh-ft{margin-top:auto;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--side)}
 .sh-tip{padding:0 14px;margin:4px 0 0}
 .sh-cams{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 14px 4px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--paper);font-size:13px}
+.camleg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 14px 2px}
+.camleg label{display:flex;align-items:center;gap:4px;padding:3px 8px 3px 4px;border:1px solid var(--line);border-radius:14px;background:var(--paper);font-size:12px;cursor:pointer}
+.camleg input{width:22px;height:22px;border:0;padding:0;background:none;border-radius:50%;cursor:pointer}
+.camleg input::-webkit-color-swatch-wrapper{padding:0}.camleg input::-webkit-color-swatch{border:0;border-radius:50%}
 .sh-cams select{height:32px;border:1px solid var(--line);border-radius:7px;background:var(--side);padding:0 6px;font-size:14px}
 .sh-list{list-style:none;margin:8px 0;padding:0 8px}
 .sh-list li{border-radius:9px;padding:9px 10px;cursor:pointer;font-size:13px}
@@ -251,7 +255,7 @@ const FDX={s:'Scene Heading',a:'Action',c:'Character',p:'Parenthetical',d:'Dialo
 const L={s:{x:1.5,w:6,b:2,up:1},a:{x:1.5,w:6,b:1},c:{x:3.7,w:3.3,b:1,up:1},p:{x:3.1,w:2.3,b:0},d:{x:2.5,w:3.5,b:0},t:{x:5.5,w:2,b:1,up:1,r:1},h:{x:1.5,w:6,b:1,up:1}};
 const PAPER={letter:{w:8.5,h:11,lpp:54,n:'Carta (EE. UU.)'},a4:{w:8.27,h:11.69,lpp:58,n:'A4'}};
 const isMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);
-let st={meta:{title:'',credit:'Escrito por',author:'',source:'',draft:'',contact:''},paper:'letter',nums:true,pb:true,path:null,dirty:false,font:'Courier Prime',size:12,hl:{},hlMode:'under',hlPdf:true,shots:[],lined:false,cams:1};
+let st={meta:{title:'',credit:'Escrito por',author:'',source:'',draft:'',contact:''},paper:'letter',nums:true,pb:true,path:null,dirty:false,font:'Courier Prime',size:12,hl:{},hlMode:'under',hlPdf:true,shots:[],lined:false,cams:1,camColors:{}};
 const FONTS=[['Courier Prime','Courier Prime',1],['Courier New','Courier New (sistema)',0],['Cousine','Cousine',1],['IBM Plex Mono','IBM Plex Mono',1],['Roboto Mono','Roboto Mono',1],['Source Code Pro','Source Code Pro',1],['JetBrains Mono','JetBrains Mono',1]];
 const SIZES=[10,11,12,13,14];
 const COLORS=[['#f5c518','Amarillo'],['#e5484d','Rojo'],['#3e7bfa','Azul'],['#30a46c','Verde'],['#f76b15','Naranja'],['#8e4ec6','Morado'],['#e93d82','Rosa'],['#12a594','Turquesa']];
@@ -732,6 +736,8 @@ function dlgHL(){
 /* ---------- rayado de guion ---------- */
 const SIZES_SH=[['GPG','Gran plano general'],['PG','Plano general'],['PE','Plano entero'],['PA','Plano americano'],['PM','Plano medio'],['PMC','Plano medio corto'],['PP','Primer plano'],['PPP','Primerísimo primer plano'],['PD','Plano detalle'],['2S','Plano de dos'],['SUB','Plano subjetivo'],['INS','Insert']];
 const MOVES=['Fijo','Panorámica','Travelling','Dolly','Steadicam','Cámara en mano','Grúa','Dron','Zoom'],CAMS=['A','B','C','D','E','F','G','H','I','J'];
+const CAMCOL=['#e5484d','#3e7bfa','#30a46c','#f76b15','#8e4ec6','#e93d82','#12a594','#c79a00','#8d5a3b','#5b6b7a'];
+function camColor(c){const i=Math.max(0,CAMS.indexOf(c));return(st.camColors&&st.camColors[CAMS[i]])||CAMCOL[i]}
 let selShot=null,lastSel={a:0,b:0};
 function loadShots(d){const k=ed.children;selShot=null;
   if(d.shots)st.shots=d.shots;
@@ -749,7 +755,7 @@ function zig(x,y1,y2,a,st2){let p=`M${x} ${y1}`,sg=1;for(let y=y1+st2;y<y2;y+=st
 function drawLines(){
   const svg=$('#lines');if(!st.lined||!st.shots.length){svg.innerHTML='';return}
   const kids=ed.children,m=new Map([...kids].map((d,i)=>[d.dataset.id,i])),L=lanes(m);let out='',tops='';
-  for(const s of st.shots){const r=shotRange(s,m);if(!r)continue;const x=laneX(L.get(s.id))*96,off=new Set(s.off||[]),on=s.id===selShot,c=esc(s.c);let prev=null;
+  for(const s of st.shots){const r=shotRange(s,m);if(!r)continue;const x=laneX(L.get(s.id))*96,off=new Set(s.off||[]),on=s.id===selShot,c=esc(camColor(s.cam));let prev=null;
     for(let i=r[0];i<=r[1];i++){const el=kids[i],t=el.offsetTop,b=t+el.offsetHeight,y1=prev??t;prev=b;
       out+=`<path d="${off.has(el.dataset.id)?zig(x,y1,b,5,7):`M${x} ${y1} L${x} ${b}`}" stroke="${c}" stroke-width="${on?3:2}" fill="none" stroke-linejoin="round"/><path class="hit" d="M${x} ${y1} L${x} ${b}" data-s="${esc(s.id)}" data-b="${esc(el.dataset.id)}"/>`}
     const t=kids[r[0]].offsetTop,w=Math.max(28,String(s.n).length*7+12);
@@ -765,20 +771,20 @@ function renderShots(){
    <label class="fld"><span>Tamaño</span><select data-k="size">${opt(SIZES_SH.map(([c,l])=>[c,l+' ('+c+')']),s.size)}</select></label>
    <label class="fld"><span>Movimiento</span><select data-k="mov">${opt(MOVES,s.mov)}</select></label>
    <label class="fld"><span>Descripción</span><textarea data-k="desc" rows="2">${esc(s.desc)}</textarea></label>
-   <div class="sw">${COLORS.map(([h,n])=>`<button style="--c:${h}" data-c="${h}" title="${n}" aria-label="${n}" aria-pressed="${s.c===h}"></button>`).join('')}</div>
    <div class="sh-btns"><button class="btn sm" data-a="shotstart" title="Usa el elemento donde está el cursor">Empieza aquí</button><button class="btn sm" data-a="shotend">Termina aquí</button><button class="btn sm" data-a="shotsel">Ajustar a la selección</button><button class="btn sm danger" data-a="shotdel">Eliminar</button></div></div>`;
   p.innerHTML=`<div class="sh-h"><b>Rayado</b><span class="sp"></span><button class="btn sm" data-a="shotclose" aria-label="Cerrar rayado">✕</button></div>
   <label class="sh-cams"><span>Cámaras en rodaje</span><select id="sh-cams" aria-label="Número de cámaras">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}"${n===st.cams?' selected':''}>${n} ${n===1?'cámara (A)':'cámaras (A–'+CAMS[n-1]+')'}</option>`).join('')}</select></label>
+  <div class="camleg">${CAMS.slice(0,st.cams).map(c=>`<label title="Color de la cámara ${c}"><input type="color" data-cam="${c}" value="${esc(camColor(c))}" aria-label="Color de la cámara ${c}"><b>${c}</b></label>`).join('')}</div>
   <div class="sh-act"><button class="btn pri" data-a="shotnew">Nuevo plano</button><button class="btn" data-a="shotauto">Cobertura automática</button></div>
   <p class="note sh-tip">${st.shots.length?'Clic en una raya para elegir su plano. Clic otra vez en un tramo del plano elegido para marcarlo fuera de cuadro (zigzag).':'Selecciona en el guion el texto que cubre un plano y pulsa «Nuevo plano». O pon el cursor en una escena y pulsa «Cobertura automática».'}</p>
-  <ul class="sh-list">${list.map(({s,r})=>`<li class="${s.id===selShot?'on':''}" data-s="${esc(s.id)}"><div class="sh-row"><span class="dot" style="background:${esc(s.c)}"></span><b>${esc(s.n)}</b><span>${esc(s.cam)} · ${esc(s.size)} · ${esc(s.mov)}</span></div>
+  <ul class="sh-list">${list.map(({s,r})=>`<li class="${s.id===selShot?'on':''}" data-s="${esc(s.id)}"><div class="sh-row"><span class="dot" style="background:${esc(camColor(s.cam))}"></span><b>${esc(s.n)}</b><span>${esc(s.cam)} · ${esc(s.size)} · ${esc(s.mov)}</span></div>
    <div class="sh-rng">${r?esc(shotLabel(r[0]))+' → '+esc(shotLabel(r[1])):'⚠ Se borró su texto: fija inicio y fin'}</div>${s.id===selShot?form(s):''}</li>`).join('')}</ul>
   <div class="sh-ft"><button class="btn" data-a="shotlist">Lista de planos</button><button class="btn pri" data-a="linedpdf"${st.shots.length?'':' disabled'}>Guion rayado PDF</button></div>`}
 function toggleLined(){st.lined=!st.lined;if(!st.lined)selShot=null;renderShots();setTimeout(fit,0)}
 function addShot(a,b,o={}){const k=ed.children;a=Math.max(0,Math.min(a,k.length-1));b=Math.max(0,Math.min(b,k.length-1));if(a>b)[a,b]=[b,a];if(k[a].dataset.t==='s'&&a<b)a++;
   let sn=0;for(let j=0;j<=a;j++)if(k[j].dataset.t==='s')sn++;
   const used=new Set(st.shots.map(s=>String(s.n)));let q=1;while(used.has((sn?sn+'.':'')+q))q++;
-  const s={id:nid(),n:o.n||(sn?sn+'.':'')+q,cam:o.cam||'A',size:o.size||'PG',mov:o.mov||'Fijo',desc:o.desc||'',c:o.c||COLORS[st.shots.length%COLORS.length][0],a:k[a].dataset.id,b:k[b].dataset.id,off:o.off||[]};
+  const s={id:nid(),n:o.n||(sn?sn+'.':'')+q,cam:o.cam||'A',size:o.size||'PG',mov:o.mov||'Fijo',desc:o.desc||'',a:k[a].dataset.id,b:k[b].dataset.id,off:o.off||[]};
   st.shots.push(s);return s}
 function newShotSel(){const s=addShot(lastSel.a,lastSel.b);selShot=s.id;changed(true);renderShots();drawLines()}
 function curShot(){return st.shots.find(s=>s.id===selShot)}
@@ -799,7 +805,7 @@ function pdfLines(pdf,p,bs,lh,rgb){
   p.forEach((l,j)=>{if(l.i==null||l.i<0)return;const v=span.get(l.i);if(v)v.b=j;else span.set(l.i,{t:j,b:j})});
   const Y=j=>1+j*lh;
   for(const s of st.shots){const r=shotRange(s,m);if(!r)continue;const idx=[...span.keys()].filter(i=>i>=r[0]&&i<=r[1]).sort((a,b)=>a-b);if(!idx.length)continue;
-    const x=laneX(L.get(s.id)),c=rgb(s.c),off=new Set(s.off||[]);pdf.setDrawColor(...c);pdf.setFillColor(...c);pdf.setLineWidth(0.014);let prev=null;
+    const x=laneX(L.get(s.id)),c=rgb(camColor(s.cam)),off=new Set(s.off||[]);pdf.setDrawColor(...c);pdf.setFillColor(...c);pdf.setLineWidth(0.014);let prev=null;
     for(const i of idx){const v=span.get(i),y1=prev??Y(v.t),y2=Y(v.b+1);prev=y2;
       if(off.has(bs[i].id)){let y=y1,sg=1;let px=x,py=y1;while(y+0.06<y2){y+=0.06;const nx=x+0.045*sg;pdf.line(px,py,nx,y);px=nx;py=y;sg=-sg}pdf.line(px,py,x,y2)}
       else pdf.line(x,y1,x,y2)}
@@ -816,9 +822,9 @@ document.addEventListener('selectionchange',()=>{const s=getSelection();if(!s.ra
 $('#lines').addEventListener('mousedown',e=>{if(e.target.closest('[data-s]'))e.preventDefault()});
 $('#lines').addEventListener('click',e=>{const h=e.target.closest('[data-s]');if(!h)return;const sid=h.dataset.s,b=h.dataset.b,s=st.shots.find(x=>x.id===sid);if(!s)return;
   if(sid===selShot&&b){const off=new Set(s.off||[]);off.has(b)?off.delete(b):off.add(b);s.off=[...off];changed(true)}else selShot=sid;renderShots();drawLines()});
-$('#shots').addEventListener('input',e=>{const k=e.target.dataset.k,s=curShot();if(!k||!s)return;s[k]=e.target.value;changed(true)});
+$('#shots').addEventListener('input',e=>{if(e.target.dataset.cam){st.camColors={...st.camColors,[e.target.dataset.cam]:e.target.value};changed(true);drawLines();$$('#shots .sh-list li').forEach(li=>{const sh=st.shots.find(x=>x.id===li.dataset.s);if(sh)li.querySelector('.dot').style.background=camColor(sh.cam)});return}const k=e.target.dataset.k,s=curShot();if(!k||!s)return;s[k]=e.target.value;changed(true)});
 $('#shots').addEventListener('change',e=>{if(e.target.id==='sh-cams'){st.cams=Math.max(1,Math.min(10,+e.target.value||1));changed(true);renderShots();return}if(e.target.tagName==='SELECT'){renderShots();drawLines()}});
-$('#shots').addEventListener('click',e=>{const sw=e.target.closest('[data-c]'),s=curShot();if(sw&&s){s.c=sw.dataset.c;changed(true);renderShots();drawLines();return}
+$('#shots').addEventListener('click',e=>{
   const li=e.target.closest('li[data-s]');if(li&&!e.target.closest('.sh-form,button')){selShot=selShot===li.dataset.s?null:li.dataset.s;renderShots();drawLines();
     const m=new Map([...ed.children].map((d,i)=>[d.dataset.id,i])),s2=curShot(),r=s2&&shotRange(s2,m);if(r)ed.children[r[0]].scrollIntoView({block:'center',behavior:'smooth'})}});
 
@@ -896,7 +902,7 @@ const SAMPLE={meta:{title:'La última función',credit:'Escrito por',author:'Tu 
 
 /* ---------- arranque ---------- */
 let saved=null;try{saved=JSON.parse(localStorage.getItem('tomauno.v1')||'null')}catch{}
-if(saved?.blocks?.length){st.paper=saved.paper||'letter';st.nums=saved.nums??true;st.pb=saved.pb??true;for(const k of ['font','size','hl','hlMode','hlPdf','lined','cams'])if(saved[k]!=null)st[k]=saved[k];load({blocks:saved.blocks,meta:saved.meta,shots:saved.shots},saved.path||null);st.dirty=!!saved.dirty;title()}else load(SAMPLE);
+if(saved?.blocks?.length){st.paper=saved.paper||'letter';st.nums=saved.nums??true;st.pb=saved.pb??true;for(const k of ['font','size','hl','hlMode','hlPdf','lined','cams','camColors'])if(saved[k]!=null)st[k]=saved[k];load({blocks:saved.blocks,meta:saved.meta,shots:saved.shots},saved.path||null);st.dirty=!!saved.dirty;title()}else load(SAMPLE);
 applyFormat();renderShots();toggleNums(st.nums);$('#ch-pb').setAttribute('aria-pressed',st.pb);
 requestAnimationFrame(()=>{fit();const bs=blocks();setCaret(Math.min(bs.length-1,2),0);scr.scrollTop=0});
 
