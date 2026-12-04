@@ -29,7 +29,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "IBM Plex Sans",system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "IBM Plex Sans",system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;height:100dvh}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -139,7 +139,18 @@ select.el-sel{height:34px;border:1px solid var(--line);border-radius:8px;backgro
 .lines .hit{pointer-events:stroke;stroke:transparent;stroke-width:14;fill:none;cursor:pointer}
 .lines g.hit{pointer-events:all}
 .lines text{font:600 11px "IBM Plex Sans",sans-serif;fill:#fff}
-@media(max-width:760px){.main.lined,.main.noside.lined{grid-template-columns:0 minmax(0,1fr)}.shots{position:fixed;right:0;top:48px;bottom:32px;width:min(320px,92vw);z-index:20;box-shadow:-8px 0 24px #0003}}
+@media(max-width:760px){.main.lined,.main.noside.lined{grid-template-columns:0 minmax(0,1fr)}.shots{position:fixed;right:0;top:84px;bottom:32px;width:min(320px,92vw);z-index:20;box-shadow:-8px 0 24px #0003}}
+/* pestañas */
+.tabsbar{display:flex;align-items:flex-end;gap:2px;padding:4px 8px 0;background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;min-height:36px}
+.dtab{display:flex;align-items:center;gap:6px;height:32px;padding:0 6px 0 12px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;font-size:13px;color:var(--mute);cursor:pointer;max-width:220px;flex:none;position:relative;top:1px}
+.dtab:hover{background:var(--accbg)}
+.dtab.on{background:var(--paper);color:var(--ink);border-color:var(--line)}
+.dtab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dtab i{font-style:normal;color:var(--acc);font-size:16px;line-height:1}
+.dtab button{width:22px;height:22px;border:0;border-radius:5px;background:none;color:var(--mute);font-size:15px;line-height:1;padding:0;flex:none}
+.dtab button:hover{background:var(--line);color:var(--ink)}
+.tab-add{height:28px;width:30px;border:0;border-radius:7px;background:none;color:var(--mute);font-size:18px;flex:none;margin:0 0 2px 2px}
+.tab-add:hover{background:var(--accbg);color:var(--acc)}
 /* estado */
 .status{display:flex;gap:14px;align-items:center;padding:4px 12px;background:var(--bar);border-top:1px solid var(--line);font-size:12px;color:var(--mute);white-space:nowrap;overflow-x:auto;min-height:32px}
 .status b{color:var(--ink);font-weight:500}
@@ -218,6 +229,7 @@ kbd{font:12px "IBM Plex Sans",sans-serif;background:var(--paper);border:1px soli
   <button class="tb" data-a="keys" title="Atajos de teclado (⌘/)"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button>
   <button class="tb" id="inst" hidden></button>
 </header>
+<nav class="tabsbar" id="tabsbar" aria-label="Guiones abiertos"></nav>
 <div class="main" id="main">
   <aside class="side" id="side">
     <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="sc">Escenas</button><button role="tab" aria-selected="false" data-tab="ch">Personajes</button></div>
@@ -317,7 +329,7 @@ function redo(){if(hi<hist.length-1){hi++;restore(hist[hi])}}
 /* ---------- cambios ---------- */
 let rtimer;
 function changed(noHist){st.dirty=true;title();clearTimeout(rtimer);rtimer=setTimeout(refresh,250);if(!noHist){clearTimeout(htimer);htimer=setTimeout(commit,500)}}
-function title(){const n=st.meta.title||(st.path?st.path.split('/').pop():'Sin título');$('#doct').innerHTML=esc(n)+(st.dirty&&st.path?' <b>•</b>':'')}
+function title(){const n=st.meta.title||(st.path?st.path.split('/').pop():'Sin título');$('#doct').innerHTML=esc(n)+(st.dirty&&st.path?' <b>•</b>':'');if(typeof renderTabs==='function')renderTabs()}
 function setType(t,el){el=el||curEl()||ed.children[lastCaret.i];if(!el)return;commit();el.dataset.t=t;const i=[...ed.children].indexOf(el);if(t==='p'&&!txt(el).trim()){setTxt(el,'()');setCaret(i,1)}else if(t!=='p'&&txt(el)==='()'){setTxt(el,'');setCaret(i,0)}markCur();changed();commit()}
 
 /* ---------- teclado en el editor ---------- */
@@ -451,7 +463,7 @@ function refresh(){
   ov.innerHTML='';
   layoutPages();
   paintHL();drawLines();if(st.lined&&!$('#shots').contains(document.activeElement))renderShots();renderNav(bs,scenes);statusPage();
-  try{localStorage.setItem('tomauno.v1',JSON.stringify({...st,blocks:bs.map(({t,x,id,h})=>({t,x,id,h}))}));$('#st-save').textContent=st.path?(st.dirty?'Cambios sin guardar · borrador a salvo':'Guardado en '+st.path.split('/').pop()):'Borrador guardado en este navegador'}catch{}
+  try{persistTabs(bs);$('#st-save').textContent=st.path?(st.dirty?'Cambios sin guardar · borrador a salvo':'Guardado en '+st.path.split('/').pop()):'Borrador guardado en este navegador'}catch{}
 }
 const HAPI=!!(window.CSS&&CSS.highlights&&window.Highlight);
 if(HAPI){const st2=document.createElement('style');st2.textContent=COLORS.map(([h],k)=>`::highlight(hc${k}){background-color:color-mix(in srgb,${h} 32%,transparent)}::highlight(hu${k}){text-decoration:underline 2px ${h};text-underline-offset:3px}`).join('');document.head.appendChild(st2);ed.parentElement.classList.add('hlapi')}
@@ -743,7 +755,7 @@ function loadPdfJs(){const V='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11
   return pdfjsP||(pdfjsP=ld(V+'pdf.worker.min.js').then(()=>ld(V+'pdf.min.js')).then(()=>{const L=window.pdfjsLib;L.GlobalWorkerOptions.workerSrc=V+'pdf.worker.min.js';return L}).catch(e=>{pdfjsP=null;throw e}))}
 async function openFile(f){if(/\.pdf$/i.test(f.name))return importPDF(await f.arrayBuffer(),f.name);importText(f.name,await f.text(),null)}
 async function importPDF(buf,name){
-  if(st.dirty&&blocks().some(b=>b.x.trim())&&!(await confirmBox('¿Importar '+name+'?','Sustituirá al guion abierto. El guion actual se perderá si no lo has guardado.','Importar')))return;
+  if(st.dirty||st.path)newTab();
   try{toast('Leyendo '+name+'…');const L=await loadPdfJs();const doc=await L.getDocument({data:buf instanceof Uint8Array?buf:new Uint8Array(buf)}).promise;const pages=[];
     for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i),vp=pg.getViewport({scale:1}),tc=await pg.getTextContent();
       pages.push({w:vp.width,h:vp.height,items:tc.items.filter(it=>it.str).map(it=>({s:it.str,x:it.transform[4],y:it.transform[5],w:it.width,size:Math.hypot(it.transform[2],it.transform[3])||12}))});
@@ -760,7 +772,7 @@ document.addEventListener('drop',e=>{const f=e.dataTransfer?.files?.[0];if(!f)re
 /* ---------- documento: nuevo / abrir / guardar ---------- */
 let fileHandle=null;
 function load(d,path=null){fileHandle=null;st.meta={...st.meta,title:'',author:'',source:'',draft:'',contact:'',credit:'Escrito por',...(d.meta||{})};st.path=path;render(d.blocks||[]);loadShots(d);hist=[];hi=-1;commit();st.dirty=false;title();refresh();setCaret(0,0);scr.scrollTop=0}
-function importText(name,s,path){try{const d=/\.fdx$/i.test(name)?fromFDX(s):parseFountain(s);if(!d.blocks.length)throw new Error('No se encontró texto de guion');load(d,path);toast('Abierto: '+name)}catch(e){toast(e.message)}}
+function importText(name,s,path){if(st.dirty||st.path)newTab();try{const d=/\.fdx$/i.test(name)?fromFDX(s):parseFountain(s);if(!d.blocks.length)throw new Error('No se encontró texto de guion');load(d,path);toast('Abierto: '+name)}catch(e){toast(e.message)}}
 async function doSave(as){
   const data=toFDX();
   if(fileHandle&&!as){try{const w=await fileHandle.createWritable();await w.write(new Blob([data],{type:'application/xml'}));await w.close();st.path=fileHandle.name;st.dirty=false;title();refresh();toast('Guardado: '+fileHandle.name);return}catch(e){if(e.name==='AbortError')return}}
@@ -775,7 +787,7 @@ async function doOpen(){
   $('#fileIn').click();
 }
 $('#fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;openFile(f)};
-async function doNew(){if(st.dirty&&!(await confirmBox('¿Empezar un guion nuevo?','Los cambios sin guardar de este guion se perderán.','Descartar y crear')))return;load({blocks:[{t:'s',x:''}],meta:{}});toast('Guion nuevo')}
+async function doNew(){newTab();toast('Guion nuevo en una pestaña')}
 
 /* ---------- diálogos ---------- */
 let modalDone=null;
@@ -838,7 +850,7 @@ function dlgSides(){
     try{toast('Generando separatas…');const pdf=await buildPDF({bs:sub,titlePage:false,hlm:hl==='*'?st.hl:hl?{[hl]:'#f5c518'}:null,mode:hl==='*'?st.hlMode:'fill',header:`SEPARATAS · ${(st.meta.title||'Sin título').toUpperCase()} · Esc. ${nums}${hl&&hl!=='*'?' · '+hl:''}`,nums:true});
       await writeOut(`${slug(st.meta.title)} - Separatas esc ${sel.map(i=>bs[i].n).join('-').slice(0,40)}.pdf`,pdf.output('blob'),{open:true})}catch(e){toast(e.message)}};
 }
-const KEYS=[['Enter','Nuevo elemento (configurable en Ajustes, ⌘,)'],['⌘,','Ajustes de Enter'],['Tab / ⇧Tab','Cambiar tipo de elemento'],['⌘1','Encabezado de escena'],['⌘2','Acción'],['⌘3','Personaje'],['⌘4','Acotación'],['⌘5','Diálogo'],['⌘6','Transición'],['⌘7','Plano'],['↑ ↓ + Enter','Elegir sugerencia'],['⌘N','Guion nuevo'],['⌘B','Negrita'],['⌘I','Cursiva'],['⌥⌘R','Texto normal'],['⌥⌘U','Todo mayúsculas'],['⌥⌘K','Todo minúsculas'],['⌘O','Abrir (también PDF: o arrastra el archivo a la ventana)'],['⌘S','Guardar (.fdx)'],['⇧⌘S','Guardar como'],['⌘P','Exportar PDF'],['⇧⌘E','Exportar…'],['⌘F','Buscar y reemplazar'],['⌘G / ⇧⌘G','Siguiente / anterior'],['⌘Z / ⇧⌘Z','Deshacer / rehacer'],['⌥⌘↓ / ⌥⌘↑','Escena siguiente / anterior'],['⇧⌘I','Portada'],['⇧⌘L','Informes'],['⇧⌘K','Separatas'],['⇧⌘H','Resaltar personajes'],['⇧⌘J','Rayado de guion'],['⌥⌘T','Elegir fuente'],['⇧⌘N','Números de escena'],['⌘\\','Mostrar u ocultar navegador'],['⌘+ / ⌘− / ⌘0','Zoom'],['⌘/','Esta lista']];
+const KEYS=[['Enter','Nuevo elemento (configurable en Ajustes, ⌘,)'],['⌘,','Ajustes de Enter'],['Tab / ⇧Tab','Cambiar tipo de elemento'],['⌘1','Encabezado de escena'],['⌘2','Acción'],['⌘3','Personaje'],['⌘4','Acotación'],['⌘5','Diálogo'],['⌘6','Transición'],['⌘7','Plano'],['↑ ↓ + Enter','Elegir sugerencia'],['⌘N','Guion nuevo (en otra pestaña)'],['⌥⌘→ / ⌥⌘←','Pestaña siguiente / anterior'],['⌘B','Negrita'],['⌘I','Cursiva'],['⌥⌘R','Texto normal'],['⌥⌘U','Todo mayúsculas'],['⌥⌘K','Todo minúsculas'],['⌘O','Abrir (también PDF: o arrastra el archivo a la ventana)'],['⌘S','Guardar (.fdx)'],['⇧⌘S','Guardar como'],['⌘P','Exportar PDF'],['⇧⌘E','Exportar…'],['⌘F','Buscar y reemplazar'],['⌘G / ⇧⌘G','Siguiente / anterior'],['⌘Z / ⇧⌘Z','Deshacer / rehacer'],['⌥⌘↓ / ⌥⌘↑','Escena siguiente / anterior'],['⇧⌘I','Portada'],['⇧⌘L','Informes'],['⇧⌘K','Separatas'],['⇧⌘H','Resaltar personajes'],['⇧⌘J','Rayado de guion'],['⌥⌘T','Elegir fuente'],['⇧⌘N','Números de escena'],['⌘\\','Mostrar u ocultar navegador'],['⌘+ / ⌘− / ⌘0','Zoom'],['⌘/','Esta lista']];
 function dlgKeys(){modal(`<h2>Atajos de teclado</h2><p class="sub">${isMac?'':'En Windows usa Ctrl en lugar de ⌘ y Alt en lugar de ⌥. '}Escribe «INT. » o «EXT. » en una acción y se convierte en encabezado.</p><div class="bd"><div class="keys">${KEYS.map(([k,v])=>`<div><span>${esc(v)}</span><kbd>${esc(k)}</kbd></div>`).join('')}</div></div><div class="ft"><button class="btn pri" data-x="close">Listo</button></div>`,true)}
 
 /* ---------- formato y resaltado ---------- */
@@ -995,6 +1007,36 @@ function dlgPrefs(){const cur=t=>(st.next&&st.next[t])||NEXT[t];
   $('#dlg').addEventListener('change',e=>{const k=e.target.dataset.n;if(!k)return;st.next={...NEXT,...st.next,[k]:e.target.value};changed(true)});
   $('#pf-reset').onclick=()=>{st.next={...NEXT};$$('#dlg select[data-n]').forEach(sl=>sl.value=NEXT[sl.dataset.n]);changed(true);toast('Ajustes de Enter restablecidos')}}
 
+/* ---------- pestañas ---------- */
+let tabs=[],cur=0;
+const DOCF=['meta','path','dirty','shots','hl','paper','cams','camColors'];
+const cloneJ=v=>v==null?v:JSON.parse(JSON.stringify(v));
+function snapshot(){const o={};for(const k of DOCF)o[k]=cloneJ(st[k]);o.blocks=blocks();o.hist=hist;o.hi=hi;o.caret={...lastCaret};o.scroll=scr.scrollTop;o.fh=typeof fileHandle!=='undefined'?fileHandle:null;return o}
+function saveTab(){if(tabs.length)tabs[cur]={...tabs[cur],...snapshot()}}
+function applyTab(t){
+  const def={meta:{title:'',credit:'Escrito por',author:'',source:'',draft:'',contact:''},path:null,dirty:false,shots:[],hl:{},paper:st.paper||'letter',cams:1,camColors:{}};
+  for(const k of DOCF)st[k]=t[k]!==undefined&&t[k]!==null?cloneJ(t[k]):cloneJ(def[k]);st.meta={...def.meta,...st.meta};
+  render(t.blocks&&t.blocks.length?t.blocks:[{t:'s',x:''}]);hist=t.hist||[];hi=t.hi??-1;if(!hist.length)commit();selShot=null;
+  if(typeof fileHandle!=='undefined')fileHandle=t.fh||null;
+  title();refresh();renderShots();const c=t.caret||{i:0,o:0};setCaret(c.i,c.o);scr.scrollTop=t.scroll||0;renderTabs()}
+function showTab(i){if(i===cur||!tabs[i])return;acClose();saveTab();cur=i;applyTab(tabs[i])}
+function newTab(){saveTab();tabs.push({});cur=tabs.length-1;st.hl={};st.shots=[];st.camColors={};st.cams=1;
+  if(typeof fileHandle!=='undefined')fileHandle=null;load({blocks:[{t:'s',x:''}],meta:{}},null);st.dirty=false;title();renderTabs()}
+async function closeTab(i){const t=i===cur?{...snapshot()}:tabs[i];if(!t)return;
+  const name=(t.meta&&t.meta.title)||(t.path?t.path.split('/').pop():'Sin título');
+  const hasText=(t.blocks||[]).some(b=>b.x&&b.x.trim());
+  if(t.dirty&&hasText&&!(await confirmBox('¿Cerrar «'+name+'»?','Tiene cambios sin guardar como archivo. Si la cierras, se perderán.','Cerrar sin guardar')))return;
+  if(i!==cur){tabs.splice(i,1);if(i<cur)cur--;renderTabs();refresh();return}
+  tabs.splice(i,1);if(!tabs.length){tabs=[{}];cur=0;applyTab({})}else{cur=Math.min(i,tabs.length-1);applyTab(tabs[cur])}refresh()}
+function tabName(i){const t=i===cur?st:tabs[i]||{};return(t.meta&&t.meta.title)||(t.path?String(t.path).split('/').pop():'Sin título')}
+function renderTabs(){const bar=$('#tabsbar');if(!bar)return;if(!tabs.length){tabs=[{}];cur=0}
+  bar.innerHTML=tabs.map((t,i)=>{const d=i===cur?st.dirty:t.dirty;return`<div class="dtab${i===cur?' on':''}" role="tab" aria-selected="${i===cur}" data-ti="${i}" title="${esc(tabName(i))}"><span>${esc(tabName(i))}</span>${d?'<i aria-label="sin guardar">•</i>':''}<button data-tc="${i}" aria-label="Cerrar ${esc(tabName(i))}">×</button></div>`}).join('')+`<button class="tab-add" data-a="new" title="Nuevo guion (⌘N)" aria-label="Nuevo guion">+</button>`}
+function persistTabs(bs){const lite=t=>{const o={};for(const k of DOCF)o[k]=t[k];o.blocks=(t.blocks||[]).map(({t:tt,x,id,h})=>({t:tt,x,id,h}));return o};
+  const arr=tabs.map((t,i)=>i===cur?lite({...st,blocks:bs}):lite(t));
+  localStorage.setItem('tomauno.tabs',JSON.stringify({cur,tabs:arr,prefs:{font:st.font,size:st.size,hlMode:st.hlMode,hlPdf:st.hlPdf,lined:st.lined,next:st.next,nums:st.nums,pb:st.pb}}))}
+$('#tabsbar').addEventListener('mousedown',e=>{if(e.button===1){const t=e.target.closest('[data-ti]');if(t){e.preventDefault();closeTab(+t.dataset.ti)}}});
+$('#tabsbar').addEventListener('click',e=>{const c=e.target.closest('[data-tc]');if(c){e.stopPropagation();closeTab(+c.dataset.tc);return}const t=e.target.closest('[data-ti]');if(t)showTab(+t.dataset.ti)});
+
 /* ---------- buscar ---------- */
 function openFind(){$('#find').hidden=false;const s=getSelection().toString();if(s&&!s.includes('\n'))$('#fq').value=s;$('#fq').focus();$('#fq').select();countFind()}
 function countFind(){const q=$('#fq').value.toLowerCase();if(!q){$('#fc').textContent='';return 0}let n=0;for(const b of blocks()){let k=b.x.toLowerCase().indexOf(q);while(k>=0){n++;k=b.x.toLowerCase().indexOf(q,k+q.length)}}$('#fc').textContent=n?n+' coincidencias':'Sin resultados';return n}
@@ -1019,7 +1061,7 @@ function sizeWrap(){const w=$('#pwrap');w.style.width=816*scale+'px';w.style.hei
 new ResizeObserver(sizeWrap).observe(page);
 function toggleNums(v){st.nums=v??!st.nums;ed.parentElement.classList.toggle('nums',st.nums);$('#ch-num').setAttribute('aria-pressed',st.nums);refresh()}
 const A={new:doNew,open:doOpen,save:()=>doSave(false),saveas:()=>doSave(true),pdf:quickPDF,export:dlgExport,find:openFind,next:()=>findNext(1),prev:()=>findNext(-1),rep:replaceOne,repall:replaceAll,closefind:closeFind,
-  title:dlgTitle,reports:dlgReports,prefs:dlgPrefs,fbold:()=>fmtCmd('bold'),fital:()=>fmtCmd('italic'),fnormal:fmtNormal,fupper:()=>caseSel(true),flower:()=>caseSel(false),lined:toggleLined,shotnew:newShotSel,shotauto:autoCover,shotclose:toggleLined,shotlist:()=>{repKind='pl';dlgReports()},linedpdf:linedPDF,shotstart:()=>shotEdge('a'),shotend:()=>shotEdge('b'),shotsel:shotToSel,shotdel:delShot,hl:dlgHL,fontmenu:()=>{$('#fontsel').focus();try{$('#fontsel').showPicker()}catch{}},sides:dlgSides,keys:dlgKeys,nums:()=>toggleNums(),undo,redo,
+  title:dlgTitle,reports:dlgReports,tabclose:()=>closeTab(cur),tabnext:()=>tabs.length>1&&showTab((cur+1)%tabs.length),tabprev:()=>tabs.length>1&&showTab((cur-1+tabs.length)%tabs.length),prefs:dlgPrefs,fbold:()=>fmtCmd('bold'),fital:()=>fmtCmd('italic'),fnormal:fmtNormal,fupper:()=>caseSel(true),flower:()=>caseSel(false),lined:toggleLined,shotnew:newShotSel,shotauto:autoCover,shotclose:toggleLined,shotlist:()=>{repKind='pl';dlgReports()},linedpdf:linedPDF,shotstart:()=>shotEdge('a'),shotend:()=>shotEdge('b'),shotsel:shotToSel,shotdel:delShot,hl:dlgHL,fontmenu:()=>{$('#fontsel').focus();try{$('#fontsel').showPicker()}catch{}},sides:dlgSides,keys:dlgKeys,nums:()=>toggleNums(),undo,redo,
   side:()=>{const m=$('#main');if(innerWidth<=760)m.classList.toggle('showside');else m.classList.toggle('noside');setTimeout(fit,0)},
   zin:()=>setZoom(zoomU+.1),zout:()=>setZoom(zoomU-.1),z0:()=>setZoom(1),scnext:()=>sceneJump(1),scprev:()=>sceneJump(-1)};
 ORDER.forEach(t=>A['el'+t]=()=>setType(t));
@@ -1035,7 +1077,7 @@ document.addEventListener('keydown',e=>{
   const meta=isMac?e.metaKey:e.ctrlKey;if(!meta)return;
   const inField=/INPUT|TEXTAREA|SELECT/.test(e.target.tagName),c=e.code,sh=e.shiftKey,alt=e.altKey;let n=null;
   if(/^Digit[1-7]$/.test(c)&&!sh&&!alt)n='el'+ORDER[+c.slice(5)-1];
-  else if(alt&&c==='ArrowDown')n='scnext';else if(alt&&c==='ArrowUp')n='scprev';
+  else if(alt&&c==='ArrowRight')n='tabnext';else if(alt&&c==='ArrowLeft')n='tabprev';else if(alt&&c==='ArrowDown')n='scnext';else if(alt&&c==='ArrowUp')n='scprev';
   else ({KeyN:()=>n=sh?'nums':'new',KeyO:()=>n='open',KeyS:()=>n=sh?'saveas':'save',KeyP:()=>n=sh?null:'pdf',KeyE:()=>n=sh?'export':null,KeyF:()=>n='find',KeyH:()=>n=sh?'hl':null,KeyJ:()=>n=sh?'lined':null,KeyT:()=>n=alt?'fontmenu':null,KeyG:()=>n=sh?'prev':'next',KeyI:()=>n=sh?'title':(alt?null:'fital'),KeyB:()=>n=(sh||alt)?null:'fbold',KeyR:()=>n=alt&&!sh?'fnormal':null,KeyU:()=>n=alt&&!sh?'fupper':null,KeyL:()=>n=sh?'reports':null,KeyK:()=>n=sh?'sides':(alt?'flower':null),Backslash:()=>n='side',Comma:()=>n='prefs',Slash:()=>n='keys',Equal:()=>n='zin',Minus:()=>n='zout',Digit0:()=>n='z0',KeyZ:()=>n=inField?null:(sh?'redo':'undo'),KeyY:()=>n=inField?null:'redo'})[c]?.();
   if(n&&inField&&n.startsWith('el'))return;
   if(n){e.preventDefault();e.stopPropagation();act(n)}
@@ -1069,7 +1111,9 @@ const SAMPLE={meta:{title:'La última función',credit:'Escrito por',author:'Tu 
 
 /* ---------- arranque ---------- */
 let saved=null;try{saved=JSON.parse(localStorage.getItem('tomauno.v1')||'null')}catch{}
-if(saved?.blocks?.length){st.paper=saved.paper||'letter';st.nums=saved.nums??true;st.pb=saved.pb??true;for(const k of ['font','size','hl','hlMode','hlPdf','lined','cams','camColors','next'])if(saved[k]!=null)st[k]=saved[k];load({blocks:saved.blocks,meta:saved.meta,shots:saved.shots},saved.path||null);st.dirty=!!saved.dirty;title()}else load(SAMPLE);
+let TB=null;try{TB=JSON.parse(localStorage.getItem('tomauno.tabs')||'null')}catch{}
+if(TB?.tabs?.length){Object.assign(st,TB.prefs||{});tabs=TB.tabs;cur=Math.min(TB.cur||0,tabs.length-1);applyTab(tabs[cur])}
+else if(saved?.blocks?.length){st.paper=saved.paper||'letter';st.nums=saved.nums??true;st.pb=saved.pb??true;for(const k of ['font','size','hl','hlMode','hlPdf','lined','cams','camColors','next'])if(saved[k]!=null)st[k]=saved[k];load({blocks:saved.blocks,meta:saved.meta,shots:saved.shots},saved.path||null);st.dirty=!!saved.dirty;title()}else load(SAMPLE);
 applyFormat();renderShots();toggleNums(st.nums);$('#ch-pb').setAttribute('aria-pressed',st.pb);
 requestAnimationFrame(()=>{fit();const bs=blocks();setCaret(Math.min(bs.length-1,2),0);scr.scrollTop=0});
 
