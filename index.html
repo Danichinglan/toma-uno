@@ -94,6 +94,7 @@ select.el-sel{height:34px;border:1px solid var(--line);border-radius:8px;backgro
 .fmtg .tb{border-radius:0;height:32px;padding:0 9px!important;font-size:13px;font-weight:600;border:0;border-right:1px solid var(--line)}.fmtg .tb:last-child{border-right:0}
 .fmtg .tb[aria-pressed=true]{background:var(--accbg);color:var(--acc)}
 .ed b{font-weight:700}.ed i{font-style:italic}
+.prefs td,.prefs th{padding:8px 6px;vertical-align:middle}.prefs select{width:100%;height:38px;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:0 8px;font-size:15px}
 .fsel{height:34px;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:0 6px;flex:none}
 .hlrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
 .hlrow b{font-family:"Courier Prime",monospace;font-weight:400;text-transform:uppercase}
@@ -213,6 +214,7 @@ kbd{font:12px "IBM Plex Sans",sans-serif;background:var(--paper);border:1px soli
   <button class="tb" data-a="reports" title="Informes (⇧⌘L)"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="lb">Informes</span></button>
   <button class="tb" data-a="sides" title="Separatas (⇧⌘K)"><svg viewBox="0 0 24 24"><path d="M8 3h10v14H8z"/><path d="M5 7v14h10"/></svg><span class="lb">Separatas</span></button>
   <button class="tb pri" data-a="export" title="Exportar (⇧⌘E)"><svg viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M4 14v6h16v-6"/></svg><span class="lb">Exportar</span></button>
+  <button class="tb" data-a="prefs" title="Ajustes de Enter (⌘,)"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
   <button class="tb" data-a="keys" title="Atajos de teclado (⌘/)"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button>
   <button class="tb" id="inst" hidden></button>
 </header>
@@ -256,7 +258,7 @@ kbd{font:12px "IBM Plex Sans",sans-serif;background:var(--paper);border:1px soli
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ed=$('#ed'), ov=$('#ov'), page=$('#page'), scr=$('#sc');
-const T={s:'Encabezado de escena',a:'Acción',c:'Personaje',p:'Paréntesis',d:'Diálogo',t:'Transición',h:'Plano'};
+const T={s:'Encabezado de escena',a:'Acción',c:'Personaje',p:'Acotación',d:'Diálogo',t:'Transición',h:'Plano'};
 const ORDER=['s','a','c','p','d','t','h'];
 const NEXT={s:'a',a:'a',c:'d',p:'d',d:'a',t:'s',h:'a'};
 const TAB={a:'c',c:'t',t:'s',s:'h',h:'a',d:'p',p:'d'};
@@ -265,7 +267,7 @@ const FDX={s:'Scene Heading',a:'Action',c:'Character',p:'Parenthetical',d:'Dialo
 const L={s:{x:1.5,w:6,b:2,up:1},a:{x:1.5,w:6,b:1},c:{x:3.7,w:3.3,b:1,up:1},p:{x:3.1,w:2.3,b:0},d:{x:2.5,w:3.5,b:0},t:{x:5.5,w:2,b:1,up:1,r:1},h:{x:1.5,w:6,b:1,up:1}};
 const PAPER={letter:{w:8.5,h:11,lpp:54,n:'Carta (EE. UU.)'},a4:{w:8.27,h:11.69,lpp:58,n:'A4'}};
 const isMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);
-let st={meta:{title:'',credit:'Escrito por',author:'',source:'',draft:'',contact:''},paper:'letter',nums:true,pb:true,path:null,dirty:false,font:'Courier Prime',size:12,hl:{},hlMode:'under',hlPdf:true,shots:[],lined:false,cams:1,camColors:{}};
+let st={meta:{title:'',credit:'Escrito por',author:'',source:'',draft:'',contact:''},paper:'letter',nums:true,pb:true,path:null,dirty:false,font:'Courier Prime',size:12,hl:{},hlMode:'under',hlPdf:true,shots:[],lined:false,cams:1,camColors:{},next:{...NEXT}};
 const FONTS=[['Courier Prime','Courier Prime',1],['Courier New','Courier New (sistema)',0],['Cousine','Cousine',1],['IBM Plex Mono','IBM Plex Mono',1],['Roboto Mono','Roboto Mono',1],['Source Code Pro','Source Code Pro',1],['JetBrains Mono','JetBrains Mono',1]];
 const SIZES=[10,11,12,13,14];
 const COLORS=[['#f5c518','Amarillo'],['#e5484d','Rojo'],['#3e7bfa','Azul'],['#30a46c','Verde'],['#f76b15','Naranja'],['#8e4ec6','Morado'],['#e93d82','Rosa'],['#12a594','Turquesa']];
@@ -335,7 +337,7 @@ ed.addEventListener('keydown',e=>{
     if(!x2&&t!=='a'&&t!=='s'&&!e.shiftKey){el2.dataset.t=(t==='c'||t==='t'||t==='h')?'a':(t==='d'||t==='p')?'c':'a';markCur();changed();commit();return}
     if(t==='p'&&x2==='()'){el2.dataset.t='d';setTxt(el2,'');setCaret(c2.i,0);changed();commit();return}
     let before=x2.slice(0,c2.o),after=x2.slice(c2.o);if(t==='p'&&after===')'){before=x2;after=''}
-    const nt=after?t:NEXT[t];let n;
+    const nt=after?t:((st.next&&st.next[t])||NEXT[t]);let n;
     if(after){const rg=document.createRange(),[a0,o0]=locate(el2,before.length);rg.setStart(a0,o0);rg.setEnd(el2,el2.childNodes.length);const fr=rg.extractContents();n=mk(nt,'');n.textContent='';n.appendChild(fr);reflow(n);reflow(el2)}
     else n=mk(nt==='p'?'p':nt,nt==='p'?'()':'');
     el2.after(n);setCaret(c2.i+1,nt==='p'&&!after?1:0);
@@ -836,7 +838,7 @@ function dlgSides(){
     try{toast('Generando separatas…');const pdf=await buildPDF({bs:sub,titlePage:false,hlm:hl==='*'?st.hl:hl?{[hl]:'#f5c518'}:null,mode:hl==='*'?st.hlMode:'fill',header:`SEPARATAS · ${(st.meta.title||'Sin título').toUpperCase()} · Esc. ${nums}${hl&&hl!=='*'?' · '+hl:''}`,nums:true});
       await writeOut(`${slug(st.meta.title)} - Separatas esc ${sel.map(i=>bs[i].n).join('-').slice(0,40)}.pdf`,pdf.output('blob'),{open:true})}catch(e){toast(e.message)}};
 }
-const KEYS=[['Enter','Nuevo elemento (el siguiente lógico)'],['Tab / ⇧Tab','Cambiar tipo de elemento'],['⌘1','Encabezado de escena'],['⌘2','Acción'],['⌘3','Personaje'],['⌘4','Paréntesis'],['⌘5','Diálogo'],['⌘6','Transición'],['⌘7','Plano'],['↑ ↓ + Enter','Elegir sugerencia'],['⌘N','Guion nuevo'],['⌘B','Negrita'],['⌘I','Cursiva'],['⌥⌘R','Texto normal'],['⌥⌘U','Todo mayúsculas'],['⌥⌘K','Todo minúsculas'],['⌘O','Abrir (también PDF: o arrastra el archivo a la ventana)'],['⌘S','Guardar (.fdx)'],['⇧⌘S','Guardar como'],['⌘P','Exportar PDF'],['⇧⌘E','Exportar…'],['⌘F','Buscar y reemplazar'],['⌘G / ⇧⌘G','Siguiente / anterior'],['⌘Z / ⇧⌘Z','Deshacer / rehacer'],['⌥⌘↓ / ⌥⌘↑','Escena siguiente / anterior'],['⇧⌘I','Portada'],['⇧⌘L','Informes'],['⇧⌘K','Separatas'],['⇧⌘H','Resaltar personajes'],['⇧⌘J','Rayado de guion'],['⌥⌘T','Elegir fuente'],['⇧⌘N','Números de escena'],['⌘\\','Mostrar u ocultar navegador'],['⌘+ / ⌘− / ⌘0','Zoom'],['⌘/','Esta lista']];
+const KEYS=[['Enter','Nuevo elemento (configurable en Ajustes, ⌘,)'],['⌘,','Ajustes de Enter'],['Tab / ⇧Tab','Cambiar tipo de elemento'],['⌘1','Encabezado de escena'],['⌘2','Acción'],['⌘3','Personaje'],['⌘4','Acotación'],['⌘5','Diálogo'],['⌘6','Transición'],['⌘7','Plano'],['↑ ↓ + Enter','Elegir sugerencia'],['⌘N','Guion nuevo'],['⌘B','Negrita'],['⌘I','Cursiva'],['⌥⌘R','Texto normal'],['⌥⌘U','Todo mayúsculas'],['⌥⌘K','Todo minúsculas'],['⌘O','Abrir (también PDF: o arrastra el archivo a la ventana)'],['⌘S','Guardar (.fdx)'],['⇧⌘S','Guardar como'],['⌘P','Exportar PDF'],['⇧⌘E','Exportar…'],['⌘F','Buscar y reemplazar'],['⌘G / ⇧⌘G','Siguiente / anterior'],['⌘Z / ⇧⌘Z','Deshacer / rehacer'],['⌥⌘↓ / ⌥⌘↑','Escena siguiente / anterior'],['⇧⌘I','Portada'],['⇧⌘L','Informes'],['⇧⌘K','Separatas'],['⇧⌘H','Resaltar personajes'],['⇧⌘J','Rayado de guion'],['⌥⌘T','Elegir fuente'],['⇧⌘N','Números de escena'],['⌘\\','Mostrar u ocultar navegador'],['⌘+ / ⌘− / ⌘0','Zoom'],['⌘/','Esta lista']];
 function dlgKeys(){modal(`<h2>Atajos de teclado</h2><p class="sub">${isMac?'':'En Windows usa Ctrl en lugar de ⌘ y Alt en lugar de ⌥. '}Escribe «INT. » o «EXT. » en una acción y se convierte en encabezado.</p><div class="bd"><div class="keys">${KEYS.map(([k,v])=>`<div><span>${esc(v)}</span><kbd>${esc(k)}</kbd></div>`).join('')}</div></div><div class="ft"><button class="btn pri" data-x="close">Listo</button></div>`,true)}
 
 /* ---------- formato y resaltado ---------- */
@@ -852,7 +854,7 @@ $('#sizesel').onchange=e=>{st.size=+e.target.value;applyFormat();setCaret(lastCa
 function dlgHL(){
   const chars=charStats(numbered(blocks()));
   const row=c=>{const on=st.hl[c.name];return`<div class="hlrow"><input type="checkbox" data-n="${esc(c.name)}" ${on?'checked':''} aria-label="Resaltar ${esc(c.name)}"><b>${esc(c.name)}</b><div class="sw" data-n="${esc(c.name)}">${COLORS.map(([h,n])=>`<button style="--c:${h}" data-c="${h}" title="${n}" aria-label="${n}" aria-pressed="${on===h}"></button>`).join('')}</div></div>`};
-  modal(`<h2>Resaltar personajes</h2><p class="sub">Elige qué personajes destacar y con qué color. Se marcan su nombre, sus paréntesis y su diálogo.</p><div class="bd">
+  modal(`<h2>Resaltar personajes</h2><p class="sub">Elige qué personajes destacar y con qué color. Se marcan su nombre, sus acotaciones y su diálogo.</p><div class="bd">
   <div class="seg"><button data-m="under" aria-pressed="${st.hlMode==='under'}">Subrayado</button><button data-m="fill" aria-pressed="${st.hlMode==='fill'}">Fondo de color</button></div>
   ${chars.length?`<div class="sl">${chars.map(row).join('')}</div>`:'<p class="empty">Aún no hay personajes con diálogo.</p>'}
   <label class="chk"><input type="checkbox" id="h-pdf" ${st.hlPdf?'checked':''}> Incluir el resaltado al exportar a PDF (⌘P)</label></div>
@@ -984,6 +986,15 @@ function fmtState(){try{$('[data-a=fbold]').setAttribute('aria-pressed',!!curEl(
 document.addEventListener('mousedown',e=>{if(e.target.closest('.fmt'))e.preventDefault()});
 document.addEventListener('selectionchange',fmtState);
 
+/* ---------- ajustes de Enter ---------- */
+function dlgPrefs(){const cur=t=>(st.next&&st.next[t])||NEXT[t];
+  modal(`<h2>Ajustes de Enter</h2><p class="sub">Elige a qué elemento pasa el cursor cuando pulsas Enter al final de cada tipo de párrafo. Si pulsas Enter en mitad de un párrafo, se parte en dos del mismo tipo.</p><div class="bd">
+  <table class="prefs"><thead><tr><th>Al pulsar Enter en…</th><th>…pasa a</th></tr></thead><tbody>${ORDER.map(t=>`<tr><td><b>${T[t]}</b></td><td><select data-n="${t}" aria-label="Después de ${T[t]}">${ORDER.map(o=>`<option value="${o}"${o===cur(t)?' selected':''}>${T[o]}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table>
+  <p class="note">Ejemplo: pon «Personaje → Acotación» para que, tras escribir el nombre, el cursor quede listo entre paréntesis. Los cambios se aplican al momento y se guardan.</p></div>
+  <div class="ft"><button class="btn" id="pf-reset">Valores por defecto</button><button class="btn pri" data-x="close">Listo</button></div>`);
+  $('#dlg').addEventListener('change',e=>{const k=e.target.dataset.n;if(!k)return;st.next={...NEXT,...st.next,[k]:e.target.value};changed(true)});
+  $('#pf-reset').onclick=()=>{st.next={...NEXT};$$('#dlg select[data-n]').forEach(sl=>sl.value=NEXT[sl.dataset.n]);changed(true);toast('Ajustes de Enter restablecidos')}}
+
 /* ---------- buscar ---------- */
 function openFind(){$('#find').hidden=false;const s=getSelection().toString();if(s&&!s.includes('\n'))$('#fq').value=s;$('#fq').focus();$('#fq').select();countFind()}
 function countFind(){const q=$('#fq').value.toLowerCase();if(!q){$('#fc').textContent='';return 0}let n=0;for(const b of blocks()){let k=b.x.toLowerCase().indexOf(q);while(k>=0){n++;k=b.x.toLowerCase().indexOf(q,k+q.length)}}$('#fc').textContent=n?n+' coincidencias':'Sin resultados';return n}
@@ -1008,7 +1019,7 @@ function sizeWrap(){const w=$('#pwrap');w.style.width=816*scale+'px';w.style.hei
 new ResizeObserver(sizeWrap).observe(page);
 function toggleNums(v){st.nums=v??!st.nums;ed.parentElement.classList.toggle('nums',st.nums);$('#ch-num').setAttribute('aria-pressed',st.nums);refresh()}
 const A={new:doNew,open:doOpen,save:()=>doSave(false),saveas:()=>doSave(true),pdf:quickPDF,export:dlgExport,find:openFind,next:()=>findNext(1),prev:()=>findNext(-1),rep:replaceOne,repall:replaceAll,closefind:closeFind,
-  title:dlgTitle,reports:dlgReports,fbold:()=>fmtCmd('bold'),fital:()=>fmtCmd('italic'),fnormal:fmtNormal,fupper:()=>caseSel(true),flower:()=>caseSel(false),lined:toggleLined,shotnew:newShotSel,shotauto:autoCover,shotclose:toggleLined,shotlist:()=>{repKind='pl';dlgReports()},linedpdf:linedPDF,shotstart:()=>shotEdge('a'),shotend:()=>shotEdge('b'),shotsel:shotToSel,shotdel:delShot,hl:dlgHL,fontmenu:()=>{$('#fontsel').focus();try{$('#fontsel').showPicker()}catch{}},sides:dlgSides,keys:dlgKeys,nums:()=>toggleNums(),undo,redo,
+  title:dlgTitle,reports:dlgReports,prefs:dlgPrefs,fbold:()=>fmtCmd('bold'),fital:()=>fmtCmd('italic'),fnormal:fmtNormal,fupper:()=>caseSel(true),flower:()=>caseSel(false),lined:toggleLined,shotnew:newShotSel,shotauto:autoCover,shotclose:toggleLined,shotlist:()=>{repKind='pl';dlgReports()},linedpdf:linedPDF,shotstart:()=>shotEdge('a'),shotend:()=>shotEdge('b'),shotsel:shotToSel,shotdel:delShot,hl:dlgHL,fontmenu:()=>{$('#fontsel').focus();try{$('#fontsel').showPicker()}catch{}},sides:dlgSides,keys:dlgKeys,nums:()=>toggleNums(),undo,redo,
   side:()=>{const m=$('#main');if(innerWidth<=760)m.classList.toggle('showside');else m.classList.toggle('noside');setTimeout(fit,0)},
   zin:()=>setZoom(zoomU+.1),zout:()=>setZoom(zoomU-.1),z0:()=>setZoom(1),scnext:()=>sceneJump(1),scprev:()=>sceneJump(-1)};
 ORDER.forEach(t=>A['el'+t]=()=>setType(t));
@@ -1025,7 +1036,7 @@ document.addEventListener('keydown',e=>{
   const inField=/INPUT|TEXTAREA|SELECT/.test(e.target.tagName),c=e.code,sh=e.shiftKey,alt=e.altKey;let n=null;
   if(/^Digit[1-7]$/.test(c)&&!sh&&!alt)n='el'+ORDER[+c.slice(5)-1];
   else if(alt&&c==='ArrowDown')n='scnext';else if(alt&&c==='ArrowUp')n='scprev';
-  else ({KeyN:()=>n=sh?'nums':'new',KeyO:()=>n='open',KeyS:()=>n=sh?'saveas':'save',KeyP:()=>n=sh?null:'pdf',KeyE:()=>n=sh?'export':null,KeyF:()=>n='find',KeyH:()=>n=sh?'hl':null,KeyJ:()=>n=sh?'lined':null,KeyT:()=>n=alt?'fontmenu':null,KeyG:()=>n=sh?'prev':'next',KeyI:()=>n=sh?'title':(alt?null:'fital'),KeyB:()=>n=(sh||alt)?null:'fbold',KeyR:()=>n=alt&&!sh?'fnormal':null,KeyU:()=>n=alt&&!sh?'fupper':null,KeyL:()=>n=sh?'reports':null,KeyK:()=>n=sh?'sides':(alt?'flower':null),Backslash:()=>n='side',Slash:()=>n='keys',Equal:()=>n='zin',Minus:()=>n='zout',Digit0:()=>n='z0',KeyZ:()=>n=inField?null:(sh?'redo':'undo'),KeyY:()=>n=inField?null:'redo'})[c]?.();
+  else ({KeyN:()=>n=sh?'nums':'new',KeyO:()=>n='open',KeyS:()=>n=sh?'saveas':'save',KeyP:()=>n=sh?null:'pdf',KeyE:()=>n=sh?'export':null,KeyF:()=>n='find',KeyH:()=>n=sh?'hl':null,KeyJ:()=>n=sh?'lined':null,KeyT:()=>n=alt?'fontmenu':null,KeyG:()=>n=sh?'prev':'next',KeyI:()=>n=sh?'title':(alt?null:'fital'),KeyB:()=>n=(sh||alt)?null:'fbold',KeyR:()=>n=alt&&!sh?'fnormal':null,KeyU:()=>n=alt&&!sh?'fupper':null,KeyL:()=>n=sh?'reports':null,KeyK:()=>n=sh?'sides':(alt?'flower':null),Backslash:()=>n='side',Comma:()=>n='prefs',Slash:()=>n='keys',Equal:()=>n='zin',Minus:()=>n='zout',Digit0:()=>n='z0',KeyZ:()=>n=inField?null:(sh?'redo':'undo'),KeyY:()=>n=inField?null:'redo'})[c]?.();
   if(n&&inField&&n.startsWith('el'))return;
   if(n){e.preventDefault();e.stopPropagation();act(n)}
 },true);
@@ -1058,7 +1069,7 @@ const SAMPLE={meta:{title:'La última función',credit:'Escrito por',author:'Tu 
 
 /* ---------- arranque ---------- */
 let saved=null;try{saved=JSON.parse(localStorage.getItem('tomauno.v1')||'null')}catch{}
-if(saved?.blocks?.length){st.paper=saved.paper||'letter';st.nums=saved.nums??true;st.pb=saved.pb??true;for(const k of ['font','size','hl','hlMode','hlPdf','lined','cams','camColors'])if(saved[k]!=null)st[k]=saved[k];load({blocks:saved.blocks,meta:saved.meta,shots:saved.shots},saved.path||null);st.dirty=!!saved.dirty;title()}else load(SAMPLE);
+if(saved?.blocks?.length){st.paper=saved.paper||'letter';st.nums=saved.nums??true;st.pb=saved.pb??true;for(const k of ['font','size','hl','hlMode','hlPdf','lined','cams','camColors','next'])if(saved[k]!=null)st[k]=saved[k];load({blocks:saved.blocks,meta:saved.meta,shots:saved.shots},saved.path||null);st.dirty=!!saved.dirty;title()}else load(SAMPLE);
 applyFormat();renderShots();toggleNums(st.nums);$('#ch-pb').setAttribute('aria-pressed',st.pb);
 requestAnimationFrame(()=>{fit();const bs=blocks();setCaret(Math.min(bs.length-1,2),0);scr.scrollTop=0});
 
