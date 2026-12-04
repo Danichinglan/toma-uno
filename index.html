@@ -109,6 +109,8 @@ select.el-sel{height:34px;border:1px solid var(--line);border-radius:8px;backgro
 .sh-act,.sh-ft{display:flex;gap:6px;padding:8px 14px;flex-wrap:wrap}
 .sh-ft{margin-top:auto;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--side)}
 .sh-tip{padding:0 14px;margin:4px 0 0}
+.sh-cams{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 14px 4px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--paper);font-size:13px}
+.sh-cams select{height:32px;border:1px solid var(--line);border-radius:7px;background:var(--side);padding:0 6px;font-size:14px}
 .sh-list{list-style:none;margin:8px 0;padding:0 8px}
 .sh-list li{border-radius:9px;padding:9px 10px;cursor:pointer;font-size:13px}
 .sh-list li:hover{background:var(--accbg)}.sh-list li.on{background:var(--paper);box-shadow:0 1px 3px #0002;cursor:default}
@@ -249,7 +251,7 @@ const FDX={s:'Scene Heading',a:'Action',c:'Character',p:'Parenthetical',d:'Dialo
 const L={s:{x:1.5,w:6,b:2,up:1},a:{x:1.5,w:6,b:1},c:{x:3.7,w:3.3,b:1,up:1},p:{x:3.1,w:2.3,b:0},d:{x:2.5,w:3.5,b:0},t:{x:5.5,w:2,b:1,up:1,r:1},h:{x:1.5,w:6,b:1,up:1}};
 const PAPER={letter:{w:8.5,h:11,lpp:54,n:'Carta (EE. UU.)'},a4:{w:8.27,h:11.69,lpp:58,n:'A4'}};
 const isMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);
-let st={meta:{title:'',credit:'Escrito por',author:'',source:'',draft:'',contact:''},paper:'letter',nums:true,pb:true,path:null,dirty:false,font:'Courier Prime',size:12,hl:{},hlMode:'under',hlPdf:true,shots:[],lined:false};
+let st={meta:{title:'',credit:'Escrito por',author:'',source:'',draft:'',contact:''},paper:'letter',nums:true,pb:true,path:null,dirty:false,font:'Courier Prime',size:12,hl:{},hlMode:'under',hlPdf:true,shots:[],lined:false,cams:1};
 const FONTS=[['Courier Prime','Courier Prime',1],['Courier New','Courier New (sistema)',0],['Cousine','Cousine',1],['IBM Plex Mono','IBM Plex Mono',1],['Roboto Mono','Roboto Mono',1],['Source Code Pro','Source Code Pro',1],['JetBrains Mono','JetBrains Mono',1]];
 const SIZES=[10,11,12,13,14];
 const COLORS=[['#f5c518','Amarillo'],['#e5484d','Rojo'],['#3e7bfa','Azul'],['#30a46c','Verde'],['#f76b15','Naranja'],['#8e4ec6','Morado'],['#e93d82','Rosa'],['#12a594','Turquesa']];
@@ -729,7 +731,7 @@ function dlgHL(){
 
 /* ---------- rayado de guion ---------- */
 const SIZES_SH=[['GPG','Gran plano general'],['PG','Plano general'],['PE','Plano entero'],['PA','Plano americano'],['PM','Plano medio'],['PMC','Plano medio corto'],['PP','Primer plano'],['PPP','Primerísimo primer plano'],['PD','Plano detalle'],['2S','Plano de dos'],['SUB','Plano subjetivo'],['INS','Insert']];
-const MOVES=['Fijo','Panorámica','Travelling','Dolly','Steadicam','Cámara en mano','Grúa','Dron','Zoom'],CAMS=['A','B','C','D'];
+const MOVES=['Fijo','Panorámica','Travelling','Dolly','Steadicam','Cámara en mano','Grúa','Dron','Zoom'],CAMS=['A','B','C','D','E','F','G','H','I','J'];
 let selShot=null,lastSel={a:0,b:0};
 function loadShots(d){const k=ed.children;selShot=null;
   if(d.shots)st.shots=d.shots;
@@ -759,13 +761,14 @@ function renderShots(){
   const m=new Map([...ed.children].map((d,i)=>[d.dataset.id,i]));
   const list=st.shots.map(s=>({s,r:shotRange(s,m)})).sort((x,y)=>(x.r?x.r[0]:1e9)-(y.r?y.r[0]:1e9));
   const opt=(arr,v)=>arr.map(o=>{const[val,lab]=Array.isArray(o)?o:[o,o];return`<option value="${esc(val)}"${val===v?' selected':''}>${esc(lab)}</option>`}).join('');
-  const form=s=>`<div class="sh-form"><div class="g3"><label class="fld"><span>Nº de plano</span><input data-k="n" value="${esc(s.n)}"></label><label class="fld"><span>Cámara</span><select data-k="cam">${opt(CAMS,s.cam)}</select></label></div>
+  const form=s=>`<div class="sh-form"><div class="g3"><label class="fld"><span>Nº de plano</span><input data-k="n" value="${esc(s.n)}"></label><label class="fld"><span>Cámara</span><select data-k="cam">${opt(CAMS.slice(0,Math.max(st.cams,CAMS.indexOf(s.cam)+1)),s.cam)}</select></label></div>
    <label class="fld"><span>Tamaño</span><select data-k="size">${opt(SIZES_SH.map(([c,l])=>[c,l+' ('+c+')']),s.size)}</select></label>
    <label class="fld"><span>Movimiento</span><select data-k="mov">${opt(MOVES,s.mov)}</select></label>
    <label class="fld"><span>Descripción</span><textarea data-k="desc" rows="2">${esc(s.desc)}</textarea></label>
    <div class="sw">${COLORS.map(([h,n])=>`<button style="--c:${h}" data-c="${h}" title="${n}" aria-label="${n}" aria-pressed="${s.c===h}"></button>`).join('')}</div>
    <div class="sh-btns"><button class="btn sm" data-a="shotstart" title="Usa el elemento donde está el cursor">Empieza aquí</button><button class="btn sm" data-a="shotend">Termina aquí</button><button class="btn sm" data-a="shotsel">Ajustar a la selección</button><button class="btn sm danger" data-a="shotdel">Eliminar</button></div></div>`;
   p.innerHTML=`<div class="sh-h"><b>Rayado</b><span class="sp"></span><button class="btn sm" data-a="shotclose" aria-label="Cerrar rayado">✕</button></div>
+  <label class="sh-cams"><span>Cámaras en rodaje</span><select id="sh-cams" aria-label="Número de cámaras">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}"${n===st.cams?' selected':''}>${n} ${n===1?'cámara (A)':'cámaras (A–'+CAMS[n-1]+')'}</option>`).join('')}</select></label>
   <div class="sh-act"><button class="btn pri" data-a="shotnew">Nuevo plano</button><button class="btn" data-a="shotauto">Cobertura automática</button></div>
   <p class="note sh-tip">${st.shots.length?'Clic en una raya para elegir su plano. Clic otra vez en un tramo del plano elegido para marcarlo fuera de cuadro (zigzag).':'Selecciona en el guion el texto que cubre un plano y pulsa «Nuevo plano». O pon el cursor en una escena y pulsa «Cobertura automática».'}</p>
   <ul class="sh-list">${list.map(({s,r})=>`<li class="${s.id===selShot?'on':''}" data-s="${esc(s.id)}"><div class="sh-row"><span class="dot" style="background:${esc(s.c)}"></span><b>${esc(s.n)}</b><span>${esc(s.cam)} · ${esc(s.size)} · ${esc(s.mov)}</span></div>
@@ -788,8 +791,8 @@ function autoCover(){const k=[...ed.children];let si=-1;for(let i=Math.min(lastC
   let spk='';const who=k.map((el,i)=>{if(i<=si||i>=e)return null;const t=el.dataset.t;if(t==='c')spk=clean(txt(el));else if(t!=='p'&&t!=='d')spk='';return'cpd'.includes(t)?spk:''});
   const names=[...new Set(who.filter(Boolean))];names.forEach((nm,ci)=>{const idx=who.map((w,i)=>w===nm?i:-1).filter(i=>i>=0),a=idx[0],b=idx[idx.length-1],off=[];
     for(let i=a;i<=b;i++)if(who[i]&&who[i]!==nm)off.push(k[i].dataset.id);
-    addShot(a,b,{size:'PP',cam:CAMS[1+ci%3],desc:'Primer plano de '+nm.charAt(0)+nm.slice(1).toLowerCase(),off})});
-  selShot=pg.id;changed(true);renderShots();drawLines();toast(names.length+1+' planos creados para esta escena')}
+    addShot(a,b,{size:'PP',cam:CAMS[(1+ci)%st.cams],desc:'Primer plano de '+nm.charAt(0)+nm.slice(1).toLowerCase(),off})});
+  selShot=pg.id;changed(true);renderShots();drawLines();toast(st.cams===1?names.length+1+' planos para rodar con una cámara, uno tras otro':names.length+1+' planos repartidos entre '+Math.min(st.cams,names.length+1)+' cámaras')}
 async function linedPDF(){await hasFS(true);try{toast('Generando guion rayado…');const pdf=await buildPDF({bs:numbered(blocks()),titlePage:false,lined:true});await writeOut(slug(st.meta.title)+' - guion rayado.pdf',pdf.output('blob'),{open:true})}catch(e){toast(e.message)}}
 function pdfLines(pdf,p,bs,lh,rgb){
   const m=new Map(bs.map((b,i)=>[b.id,i])),L=lanes(m),span=new Map();
@@ -814,7 +817,7 @@ $('#lines').addEventListener('mousedown',e=>{if(e.target.closest('[data-s]'))e.p
 $('#lines').addEventListener('click',e=>{const h=e.target.closest('[data-s]');if(!h)return;const sid=h.dataset.s,b=h.dataset.b,s=st.shots.find(x=>x.id===sid);if(!s)return;
   if(sid===selShot&&b){const off=new Set(s.off||[]);off.has(b)?off.delete(b):off.add(b);s.off=[...off];changed(true)}else selShot=sid;renderShots();drawLines()});
 $('#shots').addEventListener('input',e=>{const k=e.target.dataset.k,s=curShot();if(!k||!s)return;s[k]=e.target.value;changed(true)});
-$('#shots').addEventListener('change',e=>{if(e.target.tagName==='SELECT'){renderShots();drawLines()}});
+$('#shots').addEventListener('change',e=>{if(e.target.id==='sh-cams'){st.cams=Math.max(1,Math.min(10,+e.target.value||1));changed(true);renderShots();return}if(e.target.tagName==='SELECT'){renderShots();drawLines()}});
 $('#shots').addEventListener('click',e=>{const sw=e.target.closest('[data-c]'),s=curShot();if(sw&&s){s.c=sw.dataset.c;changed(true);renderShots();drawLines();return}
   const li=e.target.closest('li[data-s]');if(li&&!e.target.closest('.sh-form,button')){selShot=selShot===li.dataset.s?null:li.dataset.s;renderShots();drawLines();
     const m=new Map([...ed.children].map((d,i)=>[d.dataset.id,i])),s2=curShot(),r=s2&&shotRange(s2,m);if(r)ed.children[r[0]].scrollIntoView({block:'center',behavior:'smooth'})}});
@@ -893,7 +896,7 @@ const SAMPLE={meta:{title:'La última función',credit:'Escrito por',author:'Tu 
 
 /* ---------- arranque ---------- */
 let saved=null;try{saved=JSON.parse(localStorage.getItem('tomauno.v1')||'null')}catch{}
-if(saved?.blocks?.length){st.paper=saved.paper||'letter';st.nums=saved.nums??true;st.pb=saved.pb??true;for(const k of ['font','size','hl','hlMode','hlPdf','lined'])if(saved[k]!=null)st[k]=saved[k];load({blocks:saved.blocks,meta:saved.meta,shots:saved.shots},saved.path||null);st.dirty=!!saved.dirty;title()}else load(SAMPLE);
+if(saved?.blocks?.length){st.paper=saved.paper||'letter';st.nums=saved.nums??true;st.pb=saved.pb??true;for(const k of ['font','size','hl','hlMode','hlPdf','lined','cams'])if(saved[k]!=null)st[k]=saved[k];load({blocks:saved.blocks,meta:saved.meta,shots:saved.shots},saved.path||null);st.dirty=!!saved.dirty;title()}else load(SAMPLE);
 applyFormat();renderShots();toggleNums(st.nums);$('#ch-pb').setAttribute('aria-pressed',st.pb);
 requestAnimationFrame(()=>{fit();const bs=blocks();setCaret(Math.min(bs.length-1,2),0);scr.scrollTop=0});
 
