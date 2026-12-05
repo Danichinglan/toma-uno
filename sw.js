@@ -1,6 +1,6 @@
-// Toma Uno: funciona sin conexión. Cambia VERSION al publicar una versión nueva.
-const VERSION = 'tomauno-v1';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
+// Toma01: funciona sin conexión. Cambia VERSION al publicar una versión nueva.
+const VERSION = 'tomauno-v2';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './maskable-192.png', './maskable-512.png', './apple-touch-icon.png'];
 const EXTRA = ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'];
 
 self.addEventListener('install', e => {
