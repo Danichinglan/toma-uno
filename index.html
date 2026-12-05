@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="toma-build" content="e4ff5607e1">
+<meta charset="utf-8"><meta name="toma-build" content="54371ae22b">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Toma01</title>
@@ -725,13 +725,23 @@ function reportData(kind){
 }
 
 /* ---------- formatos: FDX, Fountain, TXT ---------- */
+
+/* ---------- proyecto completo dentro del .fdx ---------- */
+function b64e(str){const u=new TextEncoder().encode(str);let o='';for(let i=0;i<u.length;i+=0x8000)o+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(o)}
+function b64d(b){const x=atob(b),u=new Uint8Array(x.length);for(let i=0;i<x.length;i++)u[i]=x.charCodeAt(i);return new TextDecoder().decode(u)}
+async function imgAll(prefix){const out={};try{const db=await idb();await new Promise((res,rej)=>{const c=db.transaction('img').objectStore('img').openCursor(IDBKeyRange.bound(prefix,prefix+'￿'));c.onsuccess=()=>{const k=c.result;if(k){out[k.key]=k.value;k.continue()}else res()};c.onerror=()=>rej(c.error)})}catch{}
+  for(const [k,v] of imgCache)if(String(k).startsWith(prefix)&&v&&!out[k])out[k]=v;return out}
+async function packExtra(){try{if(!st.docId)st.docId=nid();const imgs=await imgAll(st.docId+'|');return b64e(JSON.stringify({v:1,app:'Toma01',docId:st.docId,hl:st.hl||{},paper:st.paper,cams:st.cams,camColors:st.camColors||{},sb:st.sb||null,blk:st.blk||null,ss:st.ss||null,imgs}))}catch(e){toast('No se pudieron incluir los datos de los espacios: '+(e.message||e));return''}}
+function applyExtra(x){if(!x||typeof x!=='object')return;if(x.docId)st.docId=x.docId;st.hl=x.hl||{};if(x.paper)st.paper=x.paper;st.cams=x.cams||1;st.camColors=x.camColors||{};st.sb=x.sb||null;st.blk=x.blk||null;st.ss=x.ss||null;
+  const im=x.imgs||{};const ks=Object.keys(im);ks.forEach(k=>imgCache.set(k,im[k]));(async()=>{for(const k of ks)await imgPut(k,im[k])})();return ks.length}
+const isTouchDev=()=>/Android|iPad|iPhone|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&matchMedia('(pointer:coarse)').matches);
 const xe=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-function toFDX(){
+function toFDX(extra){
   const bs=numbered(blocks()),m=st.meta;
   const tp=[m.title&&['Center',m.title.toUpperCase()],['Center',''],m.author&&['Center',m.credit||'Escrito por'],m.author&&['Center',m.author],m.source&&['Center',m.source],m.draft&&['Left',m.draft],m.contact&&['Left',m.contact]].filter(Boolean);
   return`<?xml version="1.0" encoding="UTF-8" standalone="no" ?>\n<FinalDraft DocumentType="Script" Template="No" Version="5">\n<Content>\n`+
   bs.map(b=>`<Paragraph Type="${FDX[b.t]}"${b.n?` Number="${b.n}"`:''}>${fdxText(b)}</Paragraph>`).join('\n')+
-  `\n</Content>\n<TitlePage>\n<Content>\n`+tp.map(([a,s])=>s.split('\n').map(l=>`<Paragraph Alignment="${a}" Type="Text"><Text>${xe(l)}</Text></Paragraph>`).join('\n')).join('\n')+`\n</Content>\n</TitlePage>\n${shotsComment()}</FinalDraft>\n`;
+  `\n</Content>\n<TitlePage>\n<Content>\n`+tp.map(([a,s])=>s.split('\n').map(l=>`<Paragraph Alignment="${a}" Type="Text"><Text>${xe(l)}</Text></Paragraph>`).join('\n')).join('\n')+`\n</Content>\n</TitlePage>\n${shotsComment()}${extra?`<!-- TomaUno:datos ${extra} -->\n`:''}</FinalDraft>\n`;
 }
 function fromFDX(s){
   const d=new DOMParser().parseFromString(s,'application/xml');if(d.querySelector('parsererror'))throw new Error('El archivo .fdx no es válido');
@@ -741,7 +751,8 @@ function fromFDX(s){
   const meta={title:'',credit:'Escrito por',author:'',source:'',draft:'',contact:''};
   if(tp.length){meta.title=tp[0];const k=tp.findIndex(x=>/^(escrito|written|guion|screenplay)/i.test(x));if(k>0){meta.credit=tp[k];meta.author=tp[k+1]||'';meta.contact=tp.slice(k+2).join('\n')}}
   const sm=s.match(/<!-- TomaUno:rayado ([A-Za-z0-9+\/=]+) -->/);let shotsIdx=null;try{if(sm)shotsIdx=JSON.parse(decodeURIComponent(escape(atob(sm[1]))))}catch{}
-  return{blocks:bs,meta,shotsIdx};
+  let extra=null;const xm=s.match(/<!-- TomaUno:datos ([A-Za-z0-9+\/=]+) -->/);try{if(xm)extra=JSON.parse(b64d(xm[1]))}catch{}
+  return{blocks:bs,meta,shotsIdx,extra};
 }
 function toFountain(){
   const m=st.meta,bs=blocks();let o='';
@@ -945,7 +956,7 @@ function parseScreenplay(pages){
 let pdfjsP=null;
 function loadPdfJs(){const V='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';const ld=u=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=u;sc.onload=res;sc.onerror=()=>rej(new Error('No se pudo cargar el lector de PDF (revisa la conexión).'));document.head.appendChild(sc)});
   return pdfjsP||(pdfjsP=ld(V+'pdf.worker.min.js').then(()=>ld(V+'pdf.min.js')).then(()=>{const L=window.pdfjsLib;L.GlobalWorkerOptions.workerSrc=V+'pdf.worker.min.js';return L}).catch(e=>{pdfjsP=null;throw e}))}
-async function openFile(f){const head=new Uint8Array(await f.slice(0,8).arrayBuffer()),sig=String.fromCharCode(...head);if(/\.pdf$/i.test(f.name)||sig.startsWith('%PDF'))return importPDF(await f.arrayBuffer(),f.name);if(sig.startsWith('PK')){toast('Ese archivo no es un guion compatible (Word u otro formato comprimido). Usa .fdx, .fountain, .txt o .pdf.');return}importText(f.name,await f.text(),null)}
+async function openFile(f){const head=new Uint8Array(await f.slice(0,8).arrayBuffer()),sig=String.fromCharCode(...head);if(/\.pdf$/i.test(f.name)||sig.startsWith('%PDF'))return importPDF(await f.arrayBuffer(),f.name);if(sig.startsWith('PK')){toast('Ese archivo no es un guion compatible (Word u otro formato comprimido). Usa .fdx, .fountain, .txt o .pdf.');return}const txt=await f.text();importText(f.name,txt,null);return /<FinalDraft[\s>]/i.test(txt.slice(0,2000))}
 async function importPDF(buf,name){
   if(st.dirty||st.path)newTab();
   try{toast('Leyendo '+name+'…');const L=await loadPdfJs();const doc=await L.getDocument({data:buf instanceof Uint8Array?buf:new Uint8Array(buf)}).promise;const pages=[];
@@ -963,17 +974,17 @@ document.addEventListener('drop',e=>{const f=e.dataTransfer?.files?.[0];if(!f)re
 
 /* ---------- documento: nuevo / abrir / guardar ---------- */
 let fileHandle=null;
-function load(d,path=null){st.name=d.name||'';fileHandle=null;st.meta={...st.meta,title:'',author:'',source:'',draft:'',contact:'',credit:'Escrito por',...(d.meta||{})};st.path=path;render(d.blocks||[]);loadShots(d);hist=[];hi=-1;commit();st.dirty=false;title();refresh();setCaret(0,0);scr.scrollTop=0}
-function importText(name,s,path){if(st.dirty||st.path)newTab();try{const isF=/\.fdx$/i.test(name)||/<FinalDraft[\s>]/i.test(s.slice(0,2000));if(isF&&!/\.fdx$/i.test(name))name=name.replace(/(\.fdx)?\.[^.]*$/i,'')+'.fdx';const d=isF?fromFDX(s):parseFountain(s);if(!d.blocks.length)throw new Error('No se encontró texto de guion');d.name=name.replace(/\.[^.]+$/,'');load(d,path);toast('Abierto: '+name)}catch(e){toast(e.message)}}
+function load(d,path=null){st.name=d.name||'';fileHandle=null;st.meta={...st.meta,title:'',author:'',source:'',draft:'',contact:'',credit:'Escrito por',...(d.meta||{})};st.path=path;render(d.blocks||[]);loadShots(d);if(d.extra)applyExtra(d.extra);hist=[];hi=-1;commit();st.dirty=false;title();refresh();setCaret(0,0);scr.scrollTop=0}
+function importText(name,s,path){if(st.dirty||st.path)newTab();try{const isF=/\.fdx$/i.test(name)||/<FinalDraft[\s>]/i.test(s.slice(0,2000));if(isF&&!/\.fdx$/i.test(name))name=name.replace(/(\.fdx)?\.[^.]*$/i,'')+'.fdx';const d=isF?fromFDX(s):parseFountain(s);if(!d.blocks.length)throw new Error('No se encontró texto de guion');d.name=name.replace(/(\.fdx)?\.[^.]+$/i,'');load(d,path);toast(d.extra?'Abierto con todos sus espacios: '+name:'Abierto: '+name)}catch(e){toast(e.message)}}
 async function doSave(as){
-  const data=toFDX();
+  const data=toFDX(await packExtra());
   if(fileHandle&&!as){try{const w=await fileHandle.createWritable();await w.write(new Blob([data],{type:'application/xml'}));await w.close();st.path=fileHandle.name;st.dirty=false;title();refresh();toast('Guardado: '+fileHandle.name);return}catch(e){if(e.name==='AbortError')return}}
   const r=await writeOut(fileBase()+'.fdx',data);
   if(r){if(typeof r==='object'){fileHandle=r;st.path=r.name;st.name=r.name.replace(/\.fdx$/i,'')}st.dirty=false;title();refresh()}
 }
 async function doOpen(){
-  if(window.showOpenFilePicker){
-    try{const [h]=await showOpenFilePicker({types:[{description:'Guiones',accept:{'application/xml':['.fdx'],'text/plain':['.fountain','.txt','.md','.spmd'],'application/pdf':['.pdf']}}]});const f=await h.getFile();if(/\.pdf$/i.test(f.name)){importPDF(await f.arrayBuffer(),f.name);return}importText(f.name,await f.text(),/\.fdx$/i.test(f.name)?f.name:null);if(/\.fdx$/i.test(f.name))fileHandle=h;return}
+  if(window.showOpenFilePicker&&!isTouchDev()){
+    try{const [h]=await showOpenFilePicker({multiple:false,excludeAcceptAllOption:false,types:[{description:'Guiones (.fdx, .fountain, .txt, .pdf)',accept:{'application/xml':['.fdx'],'text/plain':['.fountain','.txt','.md','.spmd'],'application/pdf':['.pdf']}}]});const f=await h.getFile();const isF=await openFile(f);if(isF)fileHandle=h;return}
     catch(e){if(e.name==='AbortError')return}
   }
   $('#fileIn').click();
@@ -1011,7 +1022,7 @@ function dlgExport(){
   $('#x-ok').onclick=async()=>{await hasFS(true);const f=document.querySelector('[name=fmt]:checked').value;st.paper=$('#x-paper').value;const nums=$('#x-num').checked,tp=$('#x-tp').checked;closeModal();refresh();const base=fileBase();
     try{if(f==='pdf'){toast('Generando PDF…');const pdf=await buildPDF({bs:numbered(blocks()),titlePage:tp,nums,hlm:$('#x-hl')?.checked?st.hl:null});await writeOut(base+'.pdf',pdf.output('blob'),{open:true})}
     else if(f==='lined'){toast('Generando guion rayado…');const pdf=await buildPDF({bs:numbered(blocks()),titlePage:false,nums,lined:true});await writeOut(base+' - guion rayado.pdf',pdf.output('blob'),{open:true})}
-    else if(f==='fdx')await writeOut(base+'.fdx',toFDX());else if(f==='fountain')await writeOut(base+'.fountain',toFountain());else{const o=st.nums;st.nums=nums;const t=toTXT();st.nums=o;await writeOut(base+'.txt',t)}}catch(e){toast(e.message)}};
+    else if(f==='fdx')await writeOut(base+'.fdx',toFDX(await packExtra()));else if(f==='fountain')await writeOut(base+'.fountain',toFountain());else{const o=st.nums;st.nums=nums;const t=toTXT();st.nums=o;await writeOut(base+'.txt',t)}}catch(e){toast(e.message)}};
 }
 async function quickPDF(){await hasFS(true);try{toast('Generando PDF…');const pdf=await buildPDF({bs:numbered(blocks()),hlm:st.hlPdf?st.hl:null});await writeOut(fileBase()+'.pdf',pdf.output('blob'),{open:true})}catch(e){toast(e.message)}}
 let repKind='sc';
@@ -2240,7 +2251,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
  try{if(sessionStorage.getItem('toma.upd')){sessionStorage.removeItem('toma.upd');setTimeout(()=>toast('Toma01 actualizada a la última versión'),800)}}catch{}
  setTimeout(check,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});addEventListener('focus',check);addEventListener('online',check);setInterval(check,5*60*1000)}
 
-if('launchQueue' in window)launchQueue.setConsumer(async p=>{const h=p.files?.[0];if(!h)return;const f=await h.getFile();importText(f.name,await f.text(),/\.fdx$/i.test(f.name)?f.name:null);if(/\.fdx$/i.test(f.name))fileHandle=h});
+if('launchQueue' in window)launchQueue.setConsumer(async p=>{const h=p.files?.[0];if(!h)return;const f=await h.getFile();const isF=await openFile(f);if(isF)fileHandle=h});
 {const b=$('#inst'),ico='<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>';let ev=null;
  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
  const show=lbl=>{b.hidden=false;b.innerHTML=ico+'<span class="lb">'+lbl+'</span>'};
