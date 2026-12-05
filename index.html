@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="toma-build" content="f9e2786976">
+<meta charset="utf-8"><meta name="toma-build" content="e4ff5607e1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Toma01</title>
@@ -454,7 +454,7 @@ kbd{font:12px "IBM Plex Sans",sans-serif;background:var(--paper);border:1px soli
 <div class="ac" id="ac" hidden></div>
 <div class="modal" id="modal" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status"></div>
-<input type="file" id="fileIn" accept=".fdx,.fountain,.spmd,.txt,.md,.pdf" hidden>
+<input type="file" id="fileIn" hidden>
 
 <script>
 {
@@ -945,7 +945,7 @@ function parseScreenplay(pages){
 let pdfjsP=null;
 function loadPdfJs(){const V='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';const ld=u=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=u;sc.onload=res;sc.onerror=()=>rej(new Error('No se pudo cargar el lector de PDF (revisa la conexión).'));document.head.appendChild(sc)});
   return pdfjsP||(pdfjsP=ld(V+'pdf.worker.min.js').then(()=>ld(V+'pdf.min.js')).then(()=>{const L=window.pdfjsLib;L.GlobalWorkerOptions.workerSrc=V+'pdf.worker.min.js';return L}).catch(e=>{pdfjsP=null;throw e}))}
-async function openFile(f){if(/\.pdf$/i.test(f.name))return importPDF(await f.arrayBuffer(),f.name);importText(f.name,await f.text(),null)}
+async function openFile(f){const head=new Uint8Array(await f.slice(0,8).arrayBuffer()),sig=String.fromCharCode(...head);if(/\.pdf$/i.test(f.name)||sig.startsWith('%PDF'))return importPDF(await f.arrayBuffer(),f.name);if(sig.startsWith('PK')){toast('Ese archivo no es un guion compatible (Word u otro formato comprimido). Usa .fdx, .fountain, .txt o .pdf.');return}importText(f.name,await f.text(),null)}
 async function importPDF(buf,name){
   if(st.dirty||st.path)newTab();
   try{toast('Leyendo '+name+'…');const L=await loadPdfJs();const doc=await L.getDocument({data:buf instanceof Uint8Array?buf:new Uint8Array(buf)}).promise;const pages=[];
@@ -964,7 +964,7 @@ document.addEventListener('drop',e=>{const f=e.dataTransfer?.files?.[0];if(!f)re
 /* ---------- documento: nuevo / abrir / guardar ---------- */
 let fileHandle=null;
 function load(d,path=null){st.name=d.name||'';fileHandle=null;st.meta={...st.meta,title:'',author:'',source:'',draft:'',contact:'',credit:'Escrito por',...(d.meta||{})};st.path=path;render(d.blocks||[]);loadShots(d);hist=[];hi=-1;commit();st.dirty=false;title();refresh();setCaret(0,0);scr.scrollTop=0}
-function importText(name,s,path){if(st.dirty||st.path)newTab();try{const d=/\.fdx$/i.test(name)?fromFDX(s):parseFountain(s);if(!d.blocks.length)throw new Error('No se encontró texto de guion');d.name=name.replace(/\.[^.]+$/,'');load(d,path);toast('Abierto: '+name)}catch(e){toast(e.message)}}
+function importText(name,s,path){if(st.dirty||st.path)newTab();try{const isF=/\.fdx$/i.test(name)||/<FinalDraft[\s>]/i.test(s.slice(0,2000));if(isF&&!/\.fdx$/i.test(name))name=name.replace(/(\.fdx)?\.[^.]*$/i,'')+'.fdx';const d=isF?fromFDX(s):parseFountain(s);if(!d.blocks.length)throw new Error('No se encontró texto de guion');d.name=name.replace(/\.[^.]+$/,'');load(d,path);toast('Abierto: '+name)}catch(e){toast(e.message)}}
 async function doSave(as){
   const data=toFDX();
   if(fileHandle&&!as){try{const w=await fileHandle.createWritable();await w.write(new Blob([data],{type:'application/xml'}));await w.close();st.path=fileHandle.name;st.dirty=false;title();refresh();toast('Guardado: '+fileHandle.name);return}catch(e){if(e.name==='AbortError')return}}
