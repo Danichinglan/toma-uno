@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="toma-build" content="b6916679b7">
+<meta charset="utf-8"><meta name="toma-build" content="a604eba7e5">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Toma01</title>
@@ -234,6 +234,29 @@ body.sbmode .status>*:not(#st-save):not(.sp){display:none}
 .plwho{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:13px}.plwho label{display:flex;gap:6px;align-items:center}
 .clrall{width:100%;margin-top:8px;justify-content:center;height:auto;min-height:34px;white-space:normal}.clrall.armed{background:#d93a3a;color:#fff;border-color:#d93a3a}
 @media(max-width:1100px){.plwrap{grid-template-columns:minmax(0,1fr)}.pllist{display:none}.plselect{display:block;height:44px;border:1px solid var(--line);border-radius:9px;background:var(--paper);padding:0 10px;font-size:16px;color:var(--ink);width:100%}.plside{position:static}}
+/* shooting schedule */
+.sswrap{max-width:1500px;margin:0 auto}
+.sshead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}.sshead h2{margin:0;font-size:24px}.sshead p{margin:2px 0 0}
+.ssopts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;background:var(--side);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:13px}
+.ssopts label{display:flex;align-items:center;gap:8px}.ssopts input[type=date],.ssopts input[type=time],.ssopts input[type=number]{height:34px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);padding:0 8px;font:inherit}.ssopts input[type=number]{width:70px}.ssopts .chk{margin:0}
+.sslegend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px;font-size:12px;color:var(--mute);margin:0 0 12px}.sslegend span{width:18px;height:12px;border:1px solid #0003;background:var(--sc);border-radius:3px;margin-left:8px}
+.sscols{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:18px;align-items:start}
+.ssdays{display:flex;flex-direction:column;gap:14px}
+.ssday{border:1px solid var(--line);border-radius:12px;background:var(--paper);overflow:hidden}
+.ssday>header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;background:#1b1c1e;color:#fff}
+.ssday>header h3{margin:0;font-size:15px}.ssday>header h3 span{font-weight:400;opacity:.75;margin-left:6px}.ssday>header p{margin:2px 0 0;font-size:12px;opacity:.75}
+.ssday.ssun>header{background:var(--side);color:var(--ink)}
+.ssdh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}.ssdh input{height:30px;border:0;border-radius:6px;padding:0 6px;font:inherit;color:#1b1c1e;background:#fff}.ssdh .btn{background:#ffffff1f;color:#fff;border-color:#ffffff40}
+.ssdrop{min-height:44px;padding:4px}.ssdrop.over{background:var(--accbg);outline:2px dashed var(--acc);outline-offset:-4px}
+.ssempty{margin:10px;color:var(--mute);font-size:13px;text-align:center}
+.strip{display:grid;grid-template-columns:18px 42px 62px 110px minmax(0,1fr) 56px 90px 46px;gap:8px;align-items:center;background:var(--sc);color:#1b1c1e;border:1px solid #0002;border-radius:6px;padding:7px 8px;margin:3px 0;font-size:13px;cursor:grab;user-select:none;-webkit-user-select:none}
+.strip.on{outline:2px solid var(--acc);outline-offset:1px}.strip.dragging{opacity:.4}
+.strip .sg{color:#0005;letter-spacing:-3px}.strip .sn{font-size:15px}.strip .sie,.strip .sdn{font-size:12px;font-weight:600}
+.strip .sloc{display:flex;flex-direction:column;min-width:0}.strip .sloc b,.strip .sloc small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.strip .sloc small{color:#0009}
+.strip .spg{font-weight:600;text-align:right}.strip .scast{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.strip .ssh{font-size:11px;color:#0008}
+.stripact{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px 10px 28px;font-size:13px}.stripact select,.stripact input{height:32px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);padding:0 6px;font:inherit}.stripact input{flex:1;min-width:180px}
+.sscast{position:sticky;top:0}.sscast ol{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:4px;font-size:13px}.sscast li b{display:inline-block;min-width:22px}
+@media(max-width:1100px){.sscols{grid-template-columns:minmax(0,1fr)}.sscast{position:static}.strip{grid-template-columns:14px 32px 50px minmax(0,1fr) 44px 60px}.strip .sdn,.strip .ssh{display:none}}
 .updbar{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:300;display:flex;align-items:center;gap:10px;background:#1b1c1e;color:#fff;padding:8px 8px 8px 16px;border-radius:12px;box-shadow:0 10px 30px #0005;font-size:14px;max-width:calc(100vw - 24px)}
 .updbar .btn:not(.pri){background:#ffffff1a;color:#fff;border-color:#ffffff33}
 /* tablet */
@@ -340,7 +363,7 @@ kbd{font:12px "IBM Plex Sans",sans-serif;background:var(--paper);border:1px soli
 <circle cx="146" cy="232" r="9" fill="#1b1c1e"/>
 <text x="256" y="356" text-anchor="middle" font-family="Courier New, Liberation Mono, DejaVu Sans Mono, monospace" font-weight="700" font-size="92" fill="#2851d6">1</text>
 </g></svg>Toma01</div>
-  <div class="space" role="tablist" aria-label="Espacio de trabajo"><button role="tab" data-space="guion" aria-selected="true">GUION</button><button role="tab" data-space="sb" aria-selected="false">STORYBOARD</button><button role="tab" data-space="bl" aria-selected="false">BLOCKING</button><button role="tab" data-space="li" aria-selected="false">LIGHTING</button></div>
+  <div class="space" role="tablist" aria-label="Espacio de trabajo"><button role="tab" data-space="guion" aria-selected="true">GUION</button><button role="tab" data-space="sb" aria-selected="false">STORYBOARD</button><button role="tab" data-space="bl" aria-selected="false">BLOCKING</button><button role="tab" data-space="li" aria-selected="false">LIGHTING</button><button role="tab" data-space="ss" aria-selected="false">SHOOTING SCHEDULE</button></div>
   <div class="doct" id="doct">Sin título</div>
   <div class="sp"></div>
   <button class="tb" data-a="side" title="Navegador (⌘\)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
@@ -386,6 +409,7 @@ kbd{font:12px "IBM Plex Sans",sans-serif;background:var(--paper);border:1px soli
 </div>
 <section class="sbview" id="sbview" hidden aria-label="Storyboard"></section>
 <section class="plview" id="plview" hidden aria-label="Blocking y lighting"></section>
+<section class="plview ssview" id="ssview" hidden aria-label="Shooting schedule"></section>
 <input type="file" id="sbFile" accept="image/jpeg,image/png,image/webp" hidden>
 <input type="file" id="plFile" accept="image/*" multiple hidden>
 <footer class="status">
@@ -1154,18 +1178,18 @@ function dlgPrefs(){const cur=t=>(st.next&&st.next[t])||NEXT[t];
 
 /* ---------- pestañas ---------- */
 let tabs=[],cur=0;
-const DOCF=['meta','path','dirty','shots','hl','paper','cams','camColors','name','docId','sb','blk'];
+const DOCF=['meta','path','dirty','shots','hl','paper','cams','camColors','name','docId','sb','blk','ss'];
 const cloneJ=v=>v==null?v:JSON.parse(JSON.stringify(v));
 function snapshot(){const o={};for(const k of DOCF)o[k]=cloneJ(st[k]);o.blocks=blocks();o.hist=hist;o.hi=hi;o.caret={...lastCaret};o.scroll=scr.scrollTop;o.fh=typeof fileHandle!=='undefined'?fileHandle:null;return o}
 function saveTab(){if(tabs.length)tabs[cur]={...tabs[cur],...snapshot()}}
 function applyTab(t){
-  const def={docId:null,sb:null,blk:null,name:'',meta:{title:'',credit:'Escrito por',author:'',source:'',draft:'',contact:''},path:null,dirty:false,shots:[],hl:{},paper:st.paper||'letter',cams:1,camColors:{}};
+  const def={docId:null,sb:null,blk:null,ss:null,name:'',meta:{title:'',credit:'Escrito por',author:'',source:'',draft:'',contact:''},path:null,dirty:false,shots:[],hl:{},paper:st.paper||'letter',cams:1,camColors:{}};
   for(const k of DOCF)st[k]=t[k]!==undefined&&t[k]!==null?cloneJ(t[k]):cloneJ(def[k]);st.meta={...def.meta,...st.meta};
   render(t.blocks&&t.blocks.length?t.blocks:[{t:'s',x:''}]);hist=t.hist||[];hi=t.hi??-1;if(!hist.length)commit();selShot=null;
   if(typeof fileHandle!=='undefined')fileHandle=t.fh||null;
-  title();refresh();renderShots();const c=t.caret||{i:0,o:0};setCaret(c.i,c.o);scr.scrollTop=t.scroll||0;renderTabs();if(st.space==='sb')renderSB();if(st.space==='bl'||st.space==='li'){plItem=null;plSel=null;renderPlan()}}
+  title();refresh();renderShots();const c=t.caret||{i:0,o:0};setCaret(c.i,c.o);scr.scrollTop=t.scroll||0;renderTabs();if(st.space==='sb')renderSB();if(st.space==='bl'||st.space==='li'){plItem=null;plSel=null;renderPlan()}if(st.space==='ss'){ssSel=null;renderSS()}}
 function showTab(i){if(i===cur||!tabs[i])return;acClose();saveTab();cur=i;applyTab(tabs[i])}
-function newTab(){saveTab();tabs.push({});cur=tabs.length-1;st.name='';st.docId=nid();st.sb=null;st.blk=null;st.hl={};st.shots=[];st.camColors={};st.cams=1;
+function newTab(){saveTab();tabs.push({});cur=tabs.length-1;st.name='';st.docId=nid();st.sb=null;st.blk=null;st.ss=null;st.hl={};st.shots=[];st.camColors={};st.cams=1;
   if(typeof fileHandle!=='undefined')fileHandle=null;load({blocks:[{t:'s',x:''}],meta:{}},null);st.dirty=false;title();renderTabs()}
 async function closeTab(i){const t=i===cur?{...snapshot()}:tabs[i];if(!t)return;
   const name=(t.meta&&t.meta.title)||(t.path?t.path.split('/').pop():'Sin título');
@@ -1291,7 +1315,7 @@ async function renderSB(){const v=$('#sbview');if(st.space!=='sb'){v.hidden=true
   ${P.length?'':'<p class="empty" style="text-align:center">El guion no tiene escenas todavía.</p>'}
   <div class="sbpages">${pages.map((pg,k)=>`<section class="sbpage${T2.o==='l'?' land':''}" style="--c:${T2.c};--r:${T2.r}"><header><span>${esc(tabName(cur))} · Storyboard</span><span>${k+1}/${pages.length}</span></header><div class="sbgrid ${T2.nt}">${pg.map(p=>panelHTML(p,S.p[p.key]||{},T2)).join('')}</div></section>`).join('')}</div>`;
   for(const p of P){const q=S.p[p.key];if(q&&q.img){const u=await imgGet(st.docId+'|'+p.key);const f=v.querySelector(`[data-pk="${CSS.escape(p.key)}"] .frame`);if(f&&u)f.innerHTML=`<img src="${u}" alt="Viñeta ${esc(p.n)}">`+frameBtns(true)}}}
-function setSpace(sp){st.space=['guion','sb','bl','li'].includes(sp)?sp:'guion';document.body.classList.toggle('sbmode',st.space!=='guion');$$('.space button').forEach(b=>b.setAttribute('aria-selected',b.dataset.space===st.space));$('#main').hidden=st.space!=='guion';acClose();plItem=null;plDrag=null;renderSB();renderPlan();if(st.space==='guion')setTimeout(fit,0);try{refresh()}catch{};if(typeof ebarShow==='function')ebarShow()}
+function setSpace(sp){st.space=['guion','sb','bl','li','ss'].includes(sp)?sp:'guion';document.body.classList.toggle('sbmode',st.space!=='guion');$$('.space button').forEach(b=>b.setAttribute('aria-selected',b.dataset.space===st.space));$('#main').hidden=st.space!=='guion';acClose();plItem=null;plDrag=null;renderSB();renderPlan();renderSS();if(st.space==='guion')setTimeout(fit,0);try{refresh()}catch{};if(typeof ebarShow==='function')ebarShow()}
 const loadImg=u=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('No se pudo leer la imagen'));i.src=u});
 async function toJPG(src,a,cover=true){const i=await loadImg(src),W=1280,H=Math.round(1280/a),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
   const sc=cover?Math.max(W/i.width,H/i.height):Math.min(W/i.width,H/i.height),w=i.width*sc,h=i.height*sc;x.drawImage(i,(W-w)/2,(H-h)/2,w,h);return c.toDataURL('image/jpeg',.86)}
@@ -1779,6 +1803,110 @@ $('#plview').addEventListener('change',e=>{if(e.target.classList.contains('plsel
   if(e.target.dataset.ak==='curve'){const o=curBlk().arch.find(x=>x.id===plItem);if(o){o.curve=e.target.checked;changed(true)}renderPlan();return}
   if(e.target.dataset.llk||e.target.dataset.plk==='lens'||e.target.dataset.fk==='label')renderPlan()});
 $('#plFile').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)addPhotos(f)});
+
+/* ---------- shooting schedule ---------- */
+let ssSel=null,ssDrag=null;
+function ssState(){if(!st.ss||typeof st.ss!=='object')st.ss={};const S=st.ss;if(!Array.isArray(S.days))S.days=[];if(S.perDay==null)S.perDay=5;if(S.skipWe==null)S.skipWe=true;if(!S.call)S.call='08:00';if(S.start==null)S.start='';if(!S.notes)S.notes={};return S}
+function ssParse(h){const H=NA(String(h||'').toUpperCase().trim());let ie='INT';if(/^(INT\.?\s*\/\s*EXT|EXT\.?\s*\/\s*INT|I\/E)/.test(H))ie='INT/EXT';else if(/^EXT/.test(H))ie='EXT';
+  const parts=H.split(/\s+[-–—]\s+/),last=parts.length>1?parts[parts.length-1]:'';let dn='DÍA',tod=last||'';
+  if(/NOCHE|MADRUGADA/.test(last))dn='NOCHE';else if(/AMANECER|ATARDECER|ANOCHECER|CREPUSCULO|OCASO|ALBA/.test(last))dn='CREPÚSCULO';
+  const raw=String(h||'').split(/\s+[-–—]\s+/);return{ie,dn,tod:raw.length>1?raw[raw.length-1].trim().toUpperCase():'',loc:locKey(h)}}
+function ssColor(p){if(p.dn==='NOCHE')return p.ie==='INT'?'#cfdcff':'#cdeccf';if(p.dn==='CREPÚSCULO')return'#ffd9b8';return p.ie==='INT'?'#ffffff':'#fff2a6'}
+function ssData(){const bs=numbered(blocks()),P=paginate(bs,st.paper),lpp=P.lpp;const cnt={};bs.forEach(b=>{if(b.t==='c'){const k=clean(b.x);if(k)cnt[k]=(cnt[k]||0)+1}});
+  const castOrder=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b)),castId=new Map(castOrder.map((n,i)=>[n,i+1]));
+  const scenes=[];bs.forEach((b,i)=>{if(b.t!=='s')return;const e=sceneEnd(bs,i);let lines=0;for(let j=i;j<e;j++)lines+=(P.info[j]&&P.info[j].lines)||0;
+    let syn='';for(let j=i+1;j<e&&!syn;j++)if(bs[j].t==='a'&&bs[j].x.trim())syn=bs[j].x.trim();
+    const chars=[];for(let j=i+1;j<e;j++)if(bs[j].t==='c'){const k=clean(bs[j].x);if(k&&!chars.includes(k))chars.push(k)}
+    const p=ssParse(b.x);scenes.push({id:b.id,n:b.n,h:b.x,...p,eighths:Math.max(1,Math.ceil(lines/lpp*8)),syn:syn.length>90?syn.slice(0,90)+'…':syn,cast:chars.sort((a,b)=>castId.get(a)-castId.get(b)),shots:(()=>{try{return sceneShots(b.id).length}catch{return 0}})()})});
+  return{scenes,castOrder,castId,map:new Map(scenes.map(s=>[s.id,s]))}}
+const eighthsTxt=e=>{const p=Math.floor(e/8),r=e%8;return p&&r?`${p} ${r}/8`:p?`${p}`:`${r}/8`};
+function ssDate(i){const S=ssState();if(!S.start)return null;const d=new Date(S.start+'T12:00:00');if(isNaN(d))return null;let k=0;while(true){const w=d.getDay();if(!(S.skipWe&&(w===0||w===6))){if(k===i)return d;k++}d.setDate(d.getDate()+1)}}
+const fmtDate=d=>d?d.toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short',year:'numeric'}):'';
+function ssClean(D){const S=ssState(),seen=new Set();S.days.forEach(d=>{d.sc=(d.sc||[]).filter(id=>D.map.has(id)&&!seen.has(id)&&seen.add(id))});return seen}
+function ssAuto(){const S=ssState(),D=ssData();if(!D.scenes.length){toast('El guion no tiene escenas');return}
+  const order=[];D.scenes.forEach(s=>{if(!order.includes(s.loc))order.push(s.loc)});const ieO={INT:0,'INT/EXT':1,EXT:2},dnO={'DÍA':0,'CREPÚSCULO':1,NOCHE:2};
+  const L=D.scenes.slice().sort((a,b)=>dnO[a.dn]-dnO[b.dn]||order.indexOf(a.loc)-order.indexOf(b.loc)||ieO[a.ie]-ieO[b.ie]||a.n-b.n);
+  const max=Math.max(1,S.perDay)*8,days=[];let cur=null,tot=0;
+  for(const s of L){if(!cur||(tot+s.eighths>max&&cur.sc.length)||(cur.sc.length&&D.map.get(cur.sc[cur.sc.length-1]).dn!==s.dn)){cur={id:nid(),sc:[]};days.push(cur);tot=0}cur.sc.push(s.id);tot+=s.eighths}
+  S.days=days;ssSel=null;changed(true);renderSS();toast(`Plan creado: ${days.length} días de rodaje, separando día y noche y agrupando por localización`)}
+function stripHTML(s,D,sel){const c=ssColor(s);return`<div class="strip${sel?' on':''}" draggable="true" data-strip="${esc(s.id)}" style="--sc:${c}">
+  <span class="sg" aria-hidden="true">⋮⋮</span><b class="sn">${s.n}</b><span class="sie">${s.ie}</span><span class="sdn">${esc(s.tod||s.dn)}</span>
+  <span class="sloc"><b>${esc(s.loc||'(sin localización)')}</b><small>${esc(s.syn)}</small></span><span class="spg">${eighthsTxt(s.eighths)}</span>
+  <span class="scast" title="${esc(s.cast.map(capN).join(', '))}">${s.cast.map(n=>D.castId.get(n)).join(', ')||'—'}</span><span class="ssh">${s.shots?s.shots+' pl.':''}</span></div>${sel?ssSelHTML(s):''}`}
+function ssSelHTML(s){const S=ssState(),di=S.days.findIndex(d=>d.sc.includes(s.id));return`<div class="stripact"><label>Mover a <select data-ssmove="${esc(s.id)}"><option value="-1"${di<0?' selected':''}>Sin programar</option>${S.days.map((d,i)=>`<option value="${i}"${i===di?' selected':''}>Día ${i+1}${ssDate(i)?' · '+fmtDate(ssDate(i)):''}</option>`).join('')}<option value="new">Nuevo día al final</option></select></label>
+  <button class="btn sm" data-ss="up">Subir</button><button class="btn sm" data-ss="down">Bajar</button><input type="text" placeholder="Nota (atrezo, efectos, vehículos…)" value="${esc(S.notes[s.id]||'')}" data-ssnote="${esc(s.id)}"><button class="btn sm" data-ss="goto">Ir a la escena</button></div>`}
+function renderSS(){const v=$('#ssview');if(!v)return;if(st.space!=='ss'){v.hidden=true;return}v.hidden=false;const S=ssState(),D=ssData(),used=ssClean(D);
+  if(!D.scenes.length){v.innerHTML='<p class="empty" style="text-align:center;padding:40px">El guion no tiene escenas todavía.</p>';return}
+  const un=D.scenes.filter(s=>!used.has(s.id)),totE=D.scenes.reduce((a,s)=>a+s.eighths,0);
+  const dayH=(d,i)=>{const e=d.sc.reduce((a,id)=>a+(D.map.get(id)?.eighths||0),0),locs=[...new Set(d.sc.map(id=>D.map.get(id)?.loc).filter(Boolean))],cast=[...new Set(d.sc.flatMap(id=>D.map.get(id)?.cast||[]))];
+    return`<section class="ssday" data-day="${i}"><header><div><h3>Día ${i+1}${ssDate(i)?` <span>${fmtDate(ssDate(i))}</span>`:''}</h3><p>${d.sc.length} ${d.sc.length===1?'escena':'escenas'} · ${eighthsTxt(e)} pág. · ${locs.length} ${locs.length===1?'localización':'localizaciones'} · reparto ${cast.map(n=>D.castId.get(n)).sort((a,b)=>a-b).join(', ')||'—'}</p></div>
+    <div class="ssdh"><label>Citación <input type="time" value="${esc(d.call||S.call)}" data-sscall="${i}"></label><button class="btn sm" data-ss="cs:${i}">Hoja de citación</button><button class="btn sm" data-ss="dd:${i}" aria-label="Quitar día ${i+1}">Quitar día</button></div></header>
+    <div class="ssdrop" data-drop="${i}">${d.sc.map(id=>D.map.get(id)).filter(Boolean).map(s=>stripHTML(s,D,ssSel===s.id)).join('')||'<p class="ssempty">Arrastra aquí las escenas de este día</p>'}</div></section>`};
+  v.innerHTML=`<div class="sswrap"><div class="sshead"><div><h2>Shooting schedule</h2><p class="mute">${D.scenes.length} escenas · ${eighthsTxt(totE)} páginas · ${S.days.length} ${S.days.length===1?'día':'días'} de rodaje${un.length?` · <b>${un.length} sin programar</b>`:''}</p></div>
+    <div class="sbact"><button class="btn" data-ss="auto">Organizar automáticamente</button><button class="btn" data-ss="addday">Añadir día</button><button class="btn pri" data-ss="pdf">Exportar plan</button></div></div>
+    <div class="ssopts"><label>Primer día de rodaje <input type="date" value="${esc(S.start)}" data-sso="start"></label><label>Citación general <input type="time" value="${esc(S.call)}" data-sso="call"></label><label>Páginas por día <input type="number" min="1" max="15" step="0.5" value="${S.perDay}" data-sso="perDay"></label><label class="chk"><input type="checkbox" data-sso="skipWe"${S.skipWe?' checked':''}> Sin fines de semana</label></div>
+    <div class="sslegend"><span style="--sc:#fff"></span>Int. día<span style="--sc:#fff2a6"></span>Ext. día<span style="--sc:#cfdcff"></span>Int. noche<span style="--sc:#cdeccf"></span>Ext. noche<span style="--sc:#ffd9b8"></span>Amanecer / atardecer</div>
+    <div class="sscols"><div class="ssdays">${S.days.map(dayH).join('')||'<div class="plempty"><h3>Aún no hay días de rodaje</h3><p>Pulsa «Organizar automáticamente» para agrupar las escenas por localización, o «Añadir día» para hacerlo a mano.</p></div>'}
+      <section class="ssday ssun"><header><div><h3>Sin programar</h3><p>${un.length} ${un.length===1?'escena':'escenas'} · ${eighthsTxt(un.reduce((a,s)=>a+s.eighths,0)||0)} pág.</p></div></header><div class="ssdrop" data-drop="-1">${un.map(s=>stripHTML(s,D,ssSel===s.id)).join('')||'<p class="ssempty">Todas las escenas están programadas</p>'}</div></section></div>
+    <aside class="plside sscast"><h3>Reparto</h3><ol>${D.castOrder.map(n=>`<li><b>${D.castId.get(n)}</b> ${esc(capN(n))}</li>`).join('')||'<li class="mute">Sin personajes</li>'}</ol><p class="note">Numerado por número de intervenciones. Cada tira muestra los números del reparto que aparece en la escena.</p></aside></div></div>`}
+function ssMove(id,di,before){const S=ssState();S.days.forEach(d=>d.sc=d.sc.filter(x=>x!==id));if(di==='new'){S.days.push({id:nid(),sc:[id]});return}di=+di;if(di<0)return;const d=S.days[di];if(!d)return;const at=before?d.sc.indexOf(before):-1;at<0?d.sc.push(id):d.sc.splice(at,0,id)}
+async function ssPDF(){await hasFS(true);const S=ssState(),D=ssData();ssClean(D);if(!S.days.length){toast('Primero crea los días de rodaje');return}
+  try{toast('Generando PDF…');const jsPDF=await loadPDF();const pdf=new jsPDF({unit:'in',format:st.paper==='a4'?'a4':'letter',orientation:'landscape'});const W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight(),M=.45;let y=M;
+    const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+    const head=()=>{pdf.setFont('helvetica','bold');pdf.setFontSize(14);pdf.setTextColor(20,20,20);pdf.text(`Shooting schedule · ${tabName(cur)}`,M,M+.12);pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.setTextColor(110,110,110);pdf.text(`${S.days.length} días · ${D.scenes.length} escenas`,W-M,M+.12,{align:'right'});y=M+.42};
+    const cols=[[0,.5,'Esc.'],[.5,.75,'Int/Ext'],[1.25,1.1,'Momento'],[2.35,4.6,'Localización y descripción'],[6.95,.7,'Pág.'],[7.65,1.6,'Reparto'],[9.25,.8,'Planos']];const sx=(W-2*M)/10.05;
+    head();
+    S.days.forEach((d,i)=>{const e=d.sc.reduce((a,id)=>a+(D.map.get(id)?.eighths||0),0);if(y>H-M-1)(pdf.addPage(),head());
+      pdf.setFillColor(30,30,30);pdf.rect(M,y,W-2*M,.28,'F');pdf.setFont('helvetica','bold');pdf.setFontSize(10);pdf.setTextColor(255,255,255);pdf.text(`DÍA ${i+1}${ssDate(i)?' · '+fmtDate(ssDate(i)):''} · Citación ${d.call||S.call}`,M+.08,y+.19);pdf.text(`${eighthsTxt(e)} pág.`,W-M-.08,y+.19,{align:'right'});y+=.32;
+      pdf.setFont('helvetica','bold');pdf.setFontSize(7.5);pdf.setTextColor(110,110,110);cols.forEach(c=>pdf.text(c[2],M+c[0]*sx+.05,y+.12));y+=.18;
+      d.sc.map(id=>D.map.get(id)).filter(Boolean).forEach(s=>{const rh=.34;if(y+rh>H-M){pdf.addPage();head()}pdf.setFillColor(...hex(ssColor(s)));pdf.setDrawColor(180,180,180);pdf.rect(M,y,W-2*M,rh,'FD');
+        pdf.setFont('helvetica','bold');pdf.setFontSize(9);pdf.setTextColor(20,20,20);pdf.text(String(s.n),M+.05,y+.14);pdf.setFont('helvetica','normal');pdf.text(s.ie,M+cols[1][0]*sx+.05,y+.14);pdf.text((s.tod||s.dn).slice(0,16),M+cols[2][0]*sx+.05,y+.14);
+        pdf.setFont('helvetica','bold');pdf.text(pdf.splitTextToSize(s.loc||'',cols[3][1]*sx-.1)[0]||'',M+cols[3][0]*sx+.05,y+.14);pdf.setFont('helvetica','normal');pdf.setFontSize(7.5);pdf.setTextColor(70,70,70);pdf.text(pdf.splitTextToSize((s.syn||'')+(S.notes[s.id]?' · Nota: '+S.notes[s.id]:''),cols[3][1]*sx-.1)[0]||'',M+cols[3][0]*sx+.05,y+.28);
+        pdf.setFontSize(9);pdf.setTextColor(20,20,20);pdf.text(eighthsTxt(s.eighths),M+cols[4][0]*sx+.05,y+.14);pdf.text(s.cast.map(n=>D.castId.get(n)).join(', ')||'—',M+cols[5][0]*sx+.05,y+.14);pdf.text(s.shots?String(s.shots):'',M+cols[6][0]*sx+.05,y+.14);y+=rh});
+      y+=.18});
+    if(y>H-M-.4-D.castOrder.length*.16){pdf.addPage();head()}pdf.setFont('helvetica','bold');pdf.setFontSize(10);pdf.setTextColor(20,20,20);pdf.text('Reparto',M,y+.1);y+=.28;pdf.setFont('helvetica','normal');pdf.setFontSize(9);D.castOrder.forEach(n=>{if(y>H-M){pdf.addPage();head()}pdf.text(`${D.castId.get(n)}  ${capN(n)}`,M,y);y+=.17});
+    await writeOut(fileBase()+' - shooting schedule.pdf',pdf.output('blob'),{open:true})}catch(e){toast(e.message||String(e))}}
+async function callSheetPDF(i){await hasFS(true);const S=ssState(),D=ssData();ssClean(D);const d=S.days[i];if(!d)return;
+  try{toast('Generando hoja de citación…');const jsPDF=await loadPDF();const pdf=new jsPDF({unit:'in',format:st.paper==='a4'?'a4':'letter'});const W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight(),M=.55;let y=M;
+    const sc=d.sc.map(id=>D.map.get(id)).filter(Boolean),e=sc.reduce((a,s)=>a+s.eighths,0),cast=[...new Set(sc.flatMap(s=>s.cast))].sort((a,b)=>D.castId.get(a)-D.castId.get(b)),locs=[...new Set(sc.map(s=>s.loc).filter(Boolean))],call=d.call||S.call;
+    const ln=(t,sz=10,b=0,c=20,x=M)=>{pdf.setFont('helvetica',b?'bold':'normal');pdf.setFontSize(sz);pdf.setTextColor(c,c,c);pdf.text(t,x,y)};
+    pdf.setFillColor(30,30,30);pdf.rect(0,0,W,1.05,'F');pdf.setTextColor(255,255,255);pdf.setFont('helvetica','bold');pdf.setFontSize(20);pdf.text('HOJA DE CITACIÓN',M,.5);pdf.setFontSize(11);pdf.setFont('helvetica','normal');pdf.text(`${tabName(cur)} · Día ${i+1} de ${S.days.length}`,M,.78);
+    pdf.setFont('helvetica','bold');pdf.setFontSize(22);pdf.text(call,W-M,.55,{align:'right'});pdf.setFontSize(9);pdf.setFont('helvetica','normal');pdf.text('CITACIÓN GENERAL',W-M,.78,{align:'right'});
+    y=1.4;ln(ssDate(i)?fmtDate(ssDate(i)):'Fecha por definir',13,1);y+=.3;ln(`${sc.length} escenas · ${eighthsTxt(e)} páginas`,10,0,80);y+=.35;
+    ln('LOCALIZACIONES',9,1,110);y+=.2;locs.forEach(l=>{ln(l,11,1);y+=.2});y+=.15;
+    ln('ESCENAS',9,1,110);y+=.12;
+    const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+    sc.forEach(s=>{if(y>H-1.5){pdf.addPage();y=M}const rh=.46;pdf.setFillColor(...hex(ssColor(s)));pdf.setDrawColor(180,180,180);pdf.rect(M,y,W-2*M,rh,'FD');
+      pdf.setFont('helvetica','bold');pdf.setFontSize(11);pdf.setTextColor(20,20,20);pdf.text(String(s.n),M+.08,y+.19);pdf.setFontSize(9);pdf.text(`${s.ie} · ${s.loc} · ${s.tod||s.dn}`.slice(0,90),M+.5,y+.19);
+      pdf.setFont('helvetica','normal');pdf.setFontSize(8.5);pdf.setTextColor(70,70,70);pdf.text((pdf.splitTextToSize((s.syn||'')+(S.notes[s.id]?' · Nota: '+S.notes[s.id]:''),W-2*M-2.2)[0])||'',M+.5,y+.37);
+      pdf.setTextColor(20,20,20);pdf.text(`${eighthsTxt(s.eighths)} pág.`,W-M-1.5,y+.19);pdf.text(`Reparto: ${s.cast.map(n=>D.castId.get(n)).join(', ')||'—'}`,W-M-1.5,y+.37);y+=rh+.06});
+    y+=.25;if(y>H-1.2-cast.length*.22){pdf.addPage();y=M}ln('REPARTO',9,1,110);y+=.12;
+    pdf.setFont('helvetica','bold');pdf.setFontSize(8);pdf.setTextColor(110,110,110);pdf.text('Nº',M+.05,y+.12);pdf.text('PERSONAJE',M+.45,y+.12);pdf.text('CITACIÓN',M+3.2,y+.12);pdf.text('ESCENAS',M+4.3,y+.12);y+=.18;
+    cast.forEach(n=>{pdf.setDrawColor(210,210,210);pdf.line(M,y,W-M,y);pdf.setFont('helvetica','bold');pdf.setFontSize(10);pdf.setTextColor(20,20,20);pdf.text(String(D.castId.get(n)),M+.05,y+.17);pdf.text(capN(n),M+.45,y+.17);pdf.setFont('helvetica','normal');pdf.text(call,M+3.2,y+.17);pdf.text(sc.filter(s=>s.cast.includes(n)).map(s=>s.n).join(', '),M+4.3,y+.17);y+=.26});
+    if(d.note){y+=.3;ln('NOTAS',9,1,110);y+=.2;pdf.setFont('helvetica','normal');pdf.setFontSize(10);pdf.splitTextToSize(d.note,W-2*M).forEach(l=>{pdf.text(l,M,y);y+=.18})}
+    await writeOut(fileBase()+` - hoja de citacion dia ${i+1}.pdf`,pdf.output('blob'),{open:true})}catch(e){toast(e.message||String(e))}}
+/* eventos */
+$('#ssview').addEventListener('click',e=>{const b=e.target.closest('[data-ss]');const strip=e.target.closest('[data-strip]');const S=ssState();
+  if(b){const a=b.dataset.ss;
+    if(a==='auto'){if(S.days.some(d=>d.sc.length)&&!b.dataset.arm){b.dataset.arm='1';b.textContent='Pulsa otra vez: rehace todos los días';b.classList.add('danger');setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Organizar automáticamente';b.classList.remove('danger')}},4000);return}ssAuto();return}
+    if(a==='addday'){S.days.push({id:nid(),sc:[]});changed(true);renderSS();return}
+    if(a==='pdf'){ssPDF();return}
+    if(a.startsWith('cs:')){callSheetPDF(+a.slice(3));return}
+    if(a.startsWith('dd:')){const i=+a.slice(3);S.days.splice(i,1);changed(true);renderSS();toast('Día quitado: sus escenas pasan a «Sin programar»');return}
+    if(a==='up'||a==='down'){const d=S.days.find(x=>x.sc.includes(ssSel));if(d){const i=d.sc.indexOf(ssSel),j=a==='up'?i-1:i+1;if(j>=0&&j<d.sc.length){[d.sc[i],d.sc[j]]=[d.sc[j],d.sc[i]];changed(true);renderSS()}}return}
+    if(a==='goto'){const id=ssSel;setSpace('guion');const el=[...ed.children].find(x=>x.dataset.id===id);if(el){el.scrollIntoView({block:'center'});try{const r=document.createRange();r.setStart(el,0);r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r);el.focus?.()}catch{}}return}
+    return}
+  if(strip&&!e.target.closest('.stripact')){ssSel=ssSel===strip.dataset.strip?null:strip.dataset.strip;renderSS()}});
+$('#ssview').addEventListener('change',e=>{const S=ssState(),t=e.target;
+  if(t.dataset.ssmove){ssMove(t.dataset.ssmove,t.value);changed(true);renderSS();return}
+  if(t.dataset.sscall!=null){const d=S.days[+t.dataset.sscall];if(d){d.call=t.value;changed(true)}return}
+  if(t.dataset.ssnote){S.notes[t.dataset.ssnote]=t.value;if(!t.value)delete S.notes[t.dataset.ssnote];changed(true);return}
+  if(t.dataset.sso){const k=t.dataset.sso;S[k]=k==='skipWe'?t.checked:k==='perDay'?Math.max(.5,+t.value||5):t.value;changed(true);renderSS()}});
+$('#ssview').addEventListener('dragstart',e=>{const s=e.target.closest('[data-strip]');if(!s)return;ssDrag=s.dataset.strip;s.classList.add('dragging');try{e.dataTransfer.setData('text/plain',ssDrag);e.dataTransfer.effectAllowed='move'}catch{}});
+$('#ssview').addEventListener('dragend',()=>{ssDrag=null;$$('.strip.dragging,.ssdrop.over').forEach(x=>x.classList.remove('dragging','over'))});
+$('#ssview').addEventListener('dragover',e=>{const z=e.target.closest('[data-drop]');if(!z||!ssDrag)return;e.preventDefault();$$('.ssdrop.over').forEach(x=>x!==z&&x.classList.remove('over'));z.classList.add('over')});
+$('#ssview').addEventListener('drop',e=>{const z=e.target.closest('[data-drop]');if(!z||!ssDrag)return;e.preventDefault();const t=e.target.closest('[data-strip]');let before=null;if(t&&t.dataset.strip!==ssDrag){const r=t.getBoundingClientRect();before=e.clientY<r.top+r.height/2?t.dataset.strip:(t.nextElementSibling&&t.nextElementSibling.dataset.strip)||null}
+  ssMove(ssDrag,z.dataset.drop,before);ssDrag=null;changed(true);renderSS()});
 
 /* ---------- buscar ---------- */
 function openFind(){$('#find').hidden=false;const s=getSelection().toString();if(s&&!s.includes('\n'))$('#fq').value=s;$('#fq').focus();$('#fq').select();countFind()}
