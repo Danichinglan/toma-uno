@@ -1,4 +1,4 @@
-# Toma Uno
+# Toma01
 
 Editor de guiones de cine y televisión que funciona en el navegador y se instala como app (PWA) en Mac, Windows, iPhone, iPad y Android.
 
@@ -15,7 +15,7 @@ Editor de guiones de cine y televisión que funciona en el navegador y se instal
 - Funciona sin conexión una vez abierta.
 
 ## Instalar
-- **Chrome / Edge (Mac o Windows):** botón «Instalar» de la barra de direcciones o del propio Toma Uno.
+- **Chrome / Edge (Mac o Windows):** botón «Instalar» de la barra de direcciones o del propio Toma01.
 - **Safari en Mac:** Archivo › Añadir al Dock.
 - **iPhone / iPad:** Safari › Compartir › Añadir a pantalla de inicio.
 - **Android:** Chrome › Instalar app.
