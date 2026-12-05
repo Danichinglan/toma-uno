@@ -968,7 +968,7 @@ function dlgHL(){
 
 /* ---------- rayado de guion ---------- */
 const SIZES_SH=[['GPG','Gran plano general'],['PG','Plano general'],['PE','Plano entero'],['PA','Plano americano'],['PM','Plano medio'],['PMC','Plano medio corto'],['PP','Primer plano'],['PPP','Primerísimo primer plano'],['PD','Plano detalle'],['2S','Plano de dos'],['SUB','Plano subjetivo'],['INS','Insert']];
-const MOVES=['Fijo','Panorámica','Travelling','Dolly','Steadicam','Cámara en mano','Grúa','Dron','Zoom'],CAMS=['A','B','C','D','E','F','G','H','I','J'];
+const MOVES=['Fijo','Panorámica','Travelling','Dolly','Steadicam','Cámara en mano','Cámara al hombro','Grúa','Dron','Zoom'],CAMS=['A','B','C','D','E','F','G','H','I','J'];
 const CAMCOL=['#e5484d','#3e7bfa','#30a46c','#f76b15','#8e4ec6','#e93d82','#12a594','#c79a00','#8d5a3b','#5b6b7a'];
 function camColor(c){const i=Math.max(0,CAMS.indexOf(c));return(st.camColors&&st.camColors[CAMS[i]])||CAMCOL[i]}
 let selShot=null,lastSel={a:0,b:0};
@@ -1183,7 +1183,7 @@ function moveS(mv,W,H){const c='#d33',hd=(x,y,a)=>{const s=3.2;return`<path d="M
   else if(mv==='Travelling')s=ln(`M${W*.2} ${H*.9} L${W*.8} ${H*.9}`)+hd(W*.8,H*.9,0)+tx('TRAVELLING',W*.37,H*.86);
   else if(mv==='Dolly')s=ln(`M${W*.08} ${H*.88} L${W*.26} ${H*.68}M${W*.92} ${H*.88} L${W*.74} ${H*.68}`)+hd(W*.26,H*.68,Math.atan2(-H*.2,W*.18))+hd(W*.74,H*.68,Math.atan2(-H*.2,-W*.18))+tx('DOLLY IN',W*.41,H*.95);
   else if(mv==='Zoom'){for(const[a,b,c2,d]of[[.07,.1,.18,.24],[.93,.1,.82,.24],[.07,.9,.18,.76],[.93,.9,.82,.76]])s+=ln(`M${W*a} ${H*b} L${W*c2} ${H*d}`)+hd(W*c2,H*d,Math.atan2(H*(d-b),W*(c2-a)));s+=tx('ZOOM IN',W*.42,H*.95)}
-  else if(mv==='Steadicam'||mv==='Cámara en mano'){let p=`M${W*.2} ${H*.9}`;for(let k=1;k<=6;k++)p+=` Q${W*(.15+k*.1)} ${H*(k%2?.84:.96)} ${W*(.2+k*.1)} ${H*.9}`;s=ln(p)+hd(W*.8,H*.9,0)+tx(mv.toUpperCase(),W*.33,H*.82)}
+  else if(mv==='Steadicam'||mv==='Cámara en mano'||mv==='Cámara al hombro'){let p=`M${W*.2} ${H*.9}`;for(let k=1;k<=6;k++)p+=` Q${W*(.15+k*.1)} ${H*(k%2?.84:.96)} ${W*(.2+k*.1)} ${H*.9}`;s=ln(p)+hd(W*.8,H*.9,0)+tx(mv.toUpperCase(),W*.33,H*.82)}
   else if(mv==='Grúa')s=ln(`M${W*.92} ${H*.8} L${W*.92} ${H*.2}`)+hd(W*.92,H*.2,-Math.PI/2)+tx('GRÚA',W*.79,H*.5);
   else if(mv==='Dron')s=ln(`M${W*.12} ${H*.88} L${W*.4} ${H*.42}`)+hd(W*.4,H*.42,Math.atan2(-H*.46,W*.28))+tx('DRON',W*.12,H*.96);
   return s}
