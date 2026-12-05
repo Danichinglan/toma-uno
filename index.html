@@ -220,6 +220,7 @@ body.sbmode .status>*:not(#st-save):not(.sp){display:none}
 .pllights .sw{width:12px;height:12px;border-radius:50%;border:1px solid #0004}
 .plchk{display:flex;flex-direction:column;gap:4px;margin-top:4px;font-size:13px}.plchk label{display:flex;gap:6px;align-items:center}
 #plsvg.drawing{cursor:crosshair}
+.clrall{width:100%;margin-top:8px;justify-content:center;height:auto;min-height:34px;white-space:normal}.clrall.armed{background:#d93a3a;color:#fff;border-color:#d93a3a}
 @media(max-width:1100px){.plwrap{grid-template-columns:minmax(0,1fr)}.pllist{display:none}.plselect{display:block;height:44px;border:1px solid var(--line);border-radius:9px;background:var(--paper);padding:0 10px;font-size:16px;color:var(--ink);width:100%}.plside{position:static}}
 /* tablet */
 .main>.side{grid-column:1;grid-row:1}.main>.work{grid-column:2;grid-row:1}.main>.shots{grid-column:3;grid-row:1}
@@ -1338,7 +1339,7 @@ const TPLS=[['salon','Salón'],['cocina','Cocina'],['dormitorio','Dormitorio'],[
 const FIX=[['fresnel','Fresnel',34,0],['hmi','HMI',30,0],['led','Panel LED',70,1],['tubo','Tubo LED',100,1],['soft','Softbox',80,1],['kino','Kino Flo',90,1],['dedo','Dedolight',18,0],['par','PAR',24,0],['globo','Globo',360,1],['practica','Práctica',360,1],['sol','Sol / ventana',46,0],['reflector','Rebotador',60,1],['bandera','Bandera',0,0]];
 const TEMPS=[['tung','Tungsteno 3200 K','#ffaa4d'],['mix','Mixta 4300 K','#ffd98a'],['dia','Día 5600 K','#8fcfff'],['azul','Gel azul (noche)','#4f7bff'],['rojo','Gel rojo','#ff4d4d'],['verde','Gel verde','#46c76a'],['magenta','Gel magenta','#e04fd0']];
 const ROLES={key:'Principal',fill:'Relleno',back:'Contra'};
-let plSel=null,plItem=null,plDrag=null,plEdit='escena',plDraw=false,plShot=null;
+let plClr=0,plSel=null,plItem=null,plDrag=null,plEdit='escena',plDraw=false,plShot=null;
 const r2d=a=>a*180/Math.PI,d2r=a=>a*Math.PI/180,fx=v=>(+v).toFixed(1);
 function plMode(){return st.space==='li'?'li':'bl'}
 function blkAll(){if(!st.blk||typeof st.blk!=='object')st.blk={};return st.blk}
@@ -1452,7 +1453,7 @@ function planSVG(sid,mode,ui,shot){const B=blkFix(blkAll()[sid]);if(!B)return'';
     if(on&&!p.anch&&k[2]>0&&k[2]<360){const hx=p.x+55*Math.cos(a),hy=p.y+55*Math.sin(a);hand+=`<path d="M${fx(p.x)} ${fx(p.y)} L${fx(hx)} ${fx(hy)}" stroke="#2851d6" stroke-width="1.5"/><circle data-pid="${l.id}" data-kind="light" data-h="rot" class="pl-h" cx="${fx(hx)}" cy="${fx(hy)}" r="10" fill="#fff" stroke="#2851d6" stroke-width="3"/>`}});
   const dim=mode==='li'?`<rect width="${PW}" height="${PH}" fill="#0c1020" opacity=".18"/>`:'';
   const shotTag=SH?`<g font-family="sans-serif"><rect x="16" y="14" width="${fx(24+8.2*(`Plano ${SH.n} · ${SH.size} · Cámara ${SH.cam}`).length)}" height="30" rx="6" fill="#1b1c1e" opacity=".82"/><text x="28" y="34" font-size="15" font-weight="600" fill="#fff">${esc(`Plano ${SH.n} · ${SH.size} · Cámara ${SH.cam}`)}</text></g>`:'';
-  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${PW} ${PH}" id="plsvg"${ui&&plDraw?' class="drawing"':''}><defs>${grid}${defs}</defs><rect width="${PW}" height="${PH}" fill="#fff"/><rect width="${PW}" height="${PH}" fill="url(#pg)"/>${set}<g opacity="${mode==='bl'&&plEdit==='escena'&&ui?.85:1}">${furn}</g>${dim}${beams}${fov}${moves}<g opacity="${mode==='li'?.92:furnUI?.45:1}">${items}</g>${lights}${hand}${shotTag}<g font-family="sans-serif"><path d="M${PW-150} ${PH-24} L${PW-50} ${PH-24}" stroke="#555" stroke-width="3"/><path d="M${PW-150} ${PH-30} L${PW-150} ${PH-18} M${PW-50} ${PH-30} L${PW-50} ${PH-18}" stroke="#555" stroke-width="3"/><text x="${PW-100}" y="${PH-32}" text-anchor="middle" font-size="13" fill="#555">1 m</text></g></svg>`}
+  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${PW} ${PH}" id="plsvg"${ui&&plDraw?' class="drawing"':''}><defs>${grid}${defs}</defs><rect width="${PW}" height="${PH}" fill="#fff"/><rect width="${PW}" height="${PH}" fill="url(#pg)"/>${set}<g opacity="${mode==='bl'&&plEdit==='escena'&&ui?.85:1}">${furn}</g><g pointer-events="none">${dim}${beams}${fov}${moves}</g><g opacity="${mode==='li'?.92:furnUI?.45:1}"${furnUI?' pointer-events="none"':''}>${items}</g>${lights}${hand}<g pointer-events="none">${shotTag}</g><g pointer-events="none" font-family="sans-serif"><path d="M${PW-150} ${PH-24} L${PW-50} ${PH-24}" stroke="#555" stroke-width="3"/><path d="M${PW-150} ${PH-30} L${PW-150} ${PH-18} M${PW-50} ${PH-30} L${PW-50} ${PH-18}" stroke="#555" stroke-width="3"/><text x="${PW-100}" y="${PH-32}" text-anchor="middle" font-size="13" fill="#555">1 m</text></g></svg>`}
 /* vista */
 function sceneShots(sid){try{return sbPanels().filter(p=>p.sc.id===sid&&p.key.startsWith('sh:')).map(p=>({id:p.key.slice(3),n:p.n,size:p.size||'PG',cam:p.cam||'A',names:p.names||[]}))}catch{return[]}}
 function shotLbl(x){return`Plano ${x.n} · ${x.size}${x.names&&x.names.length?' '+x.names.slice(0,2).map(capN).join(' y '):''} · Cám. ${x.cam}`}
@@ -1502,7 +1503,8 @@ function liSide(S,B,SS){const l=B.lights.find(x=>x.id===plItem),chars=B.items.fi
   const vis=lightsFor(B,plShot);
   let h=`<h3>Iluminación automática</h3><button class="btn pri" data-pl="auto3" style="width:100%;height:auto;min-height:36px;padding:8px 10px;line-height:1.25">${SH?'Esquema de 3 puntos para el plano '+esc(SH.n):'Esquema de 3 puntos'}</button><p class="note">${SH?'Solo para este plano, respecto a la cámara '+esc(SH.cam)+'.':'Principal, relleno y contra para cada personaje, ancladas a él y a la cámara.'}</p>
   <h3>Añadir aparato${SH?' al plano '+esc(SH.n):''}</h3><div class="fixgrid fixic">${FIX.map(([id,n])=>`<button data-pl="addl:${id}">${fixThumb(id)}<span>${n}</span></button>`).join('')}</div>`;
-  if(vis.length)h+=`<h3>${SH?'Luces del plano '+esc(SH.n):'Todas las luces'} (${vis.length})</h3><div class="pllights">${vis.map(x=>`<button data-pl="lsel:${x.id}" class="${x.id===plItem?'on':''}"><span class="sw" style="background:${(TEMPS.find(t=>t[0]===x.temp)||TEMPS[0])[2]}"></span>${esc(lightName(x))}${x.role?' · '+ROLES[x.role]:''}<small>${x.target?esc(capN(x.target)):'libre'}${x.shots&&x.shots.length?' · P'+esc(x.shots.map(id=>(SS.find(s=>s.id===id)||{}).n).filter(Boolean).join(',')):''}</small></button>`).join('')}</div>`;
+  if(vis.length)h+=`<h3>${SH?'Luces del plano '+esc(SH.n):'Todas las luces'} (${vis.length})</h3><div class="pllights">${vis.map(x=>`<button data-pl="lsel:${x.id}" class="${x.id===plItem?'on':''}"><span class="sw" style="background:${(TEMPS.find(t=>t[0]===x.temp)||TEMPS[0])[2]}"></span>${esc(lightName(x))}${x.role?' · '+ROLES[x.role]:''}<small>${x.target?esc(capN(x.target)):'libre'}${x.shots&&x.shots.length?' · P'+esc(x.shots.map(id=>(SS.find(s=>s.id===id)||{}).n).filter(Boolean).join(',')):''}</small></button>`).join('')}</div>
+   <button class="btn sm danger clrall${plClr?' armed':''}" data-pl="lclear">${plClr?(SH?'Pulsa otra vez para quitar las luces del plano '+esc(SH.n):'Pulsa otra vez para quitar las '+vis.length+' luces'):(SH?'Quitar las luces de este plano':'Quitar todas las luces')}</button>`;
   if(l){h+=`<h3>${esc(lightName(l))}${l.role?' · '+ROLES[l.role]:''}</h3>
    <label class="fld"><span>Aparato</span><select data-llk="k">${FIX.map(f=>`<option value="${f[0]}"${f[0]===l.k?' selected':''}>${f[1]}</option>`).join('')}</select></label>
    ${l.k==='kino'?`<label class="fld"><span>Tubos</span><select data-llk="tubes">${KINO_T.map(n=>`<option value="${n}"${n===(+l.tubes||4)?' selected':''}>${n} ${n===1?'tubo':'tubos'}</option>`).join('')}</select></label>`:''}
@@ -1568,7 +1570,7 @@ $('#plview').addEventListener('pointerup',plUp);$('#plview').addEventListener('p
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&plDraw&&(st.space==='bl')){plDraw=false;renderPlan()}});
 $('#plview').addEventListener('click',e=>{const t=e.target.closest('[data-sc]');if(t){plSel=t.dataset.sc;plItem=null;plDraw=false;plShot=null;renderPlan();return}
   const tp=e.target.closest('[data-tpl2]');if(tp){const B=curBlk();B.tpl=tp.dataset.tpl2;B.furn=tplFurn(B.tpl);changed(true);renderPlan();return}
-  const b=e.target.closest('[data-pl]');if(!b)return;const a=b.dataset.pl,S=curScene(),B=curBlk();
+  const b=e.target.closest('[data-pl]');if(!b)return;const a=b.dataset.pl,S=curScene(),B=curBlk();if(a!=='lclear')plClr=0;
   if(a==='tpl'){B.tpl=null;renderPlan();return}
   if(a==='pdf'){planPDF();return}
   if(a.startsWith('edit:')){plEdit=a.slice(5);plItem=null;plDraw=false;renderPlan();return}
@@ -1591,6 +1593,9 @@ $('#plview').addEventListener('click',e=>{const t=e.target.closest('[data-sc]');
     const l={id:nid(),k,int:70,temp:k==='sol'||k==='hmi'?'dia':tp2};if(k==='kino')l.tubes=4;if(k==='practica'||k==='globo'){l.x=PW/2+(Math.random()-.5)*200;l.y=160;l.rot=90}else if(ch){l.target=ch.ref;l.rel=60+Math.random()*60*(Math.random()<.5?-1:1);l.dist=200}else{l.x=PW/2;l.y=120;l.rot=90}
     if(SH){l.shots=[SH.id];if(l.target)l.cam=SH.cam}B.lights.push(l);plItem=l.id}
   else if(a==='ldup'){const l=B.lights.find(x=>x.id===plItem);if(l){const g={...l,id:nid(),shots:l.shots?[...l.shots]:undefined};delete g.role;if(g.target)g.rel=(g.rel||0)+25;else{g.x=(g.x??PW/2)+40;g.y=(g.y??PH/2)+40}B.lights.push(g);plItem=g.id}}
+  else if(a==='lclear'){if(!plClr){plClr=1;renderPlan();setTimeout(()=>{if(plClr){plClr=0;if(st.space==='li')renderPlan()}},4000);return}
+    plClr=0;const n0=B.lights.length;if(plShot){B.lights=B.lights.filter(l=>{if(!(l.shots&&l.shots.length))return true;if(!l.shots.includes(plShot))return true;l.shots=l.shots.filter(x=>x!==plShot);return l.shots.length>0})}else B.lights=[];
+    plItem=null;const n=n0-B.lights.length;toast(plShot?(n?`Quitadas ${n} luces del plano (las comunes se mantienen)`:'Este plano no tenía luces propias'):'Escena sin luces')}
   else if(a==='ldel'){B.lights=B.lights.filter(l=>l.id!==plItem);plItem=null}
   changed(true);renderPlan()});
 $('#plview').addEventListener('input',e=>{const B=curBlk();if(!B)return;const lbl=t=>{const s=e.target.closest('label')?.querySelector('span');if(s)s.textContent=t};
