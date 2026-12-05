@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="toma-build" content="9e2208d88e">
+<meta charset="utf-8"><meta name="toma-build" content="b6916679b7">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Toma01</title>
@@ -220,6 +220,17 @@ body.sbmode .status>*:not(#st-save):not(.sp){display:none}
 .pllights .sw{width:12px;height:12px;border-radius:50%;border:1px solid #0004}
 .plchk{display:flex;flex-direction:column;gap:4px;margin-top:4px;font-size:13px}.plchk label{display:flex;gap:6px;align-items:center}
 #plsvg.drawing{cursor:crosshair}
+.plseg.three{grid-template-columns:1fr 1fr 1fr}
+.fixgrid button.on{border-color:var(--acc);background:var(--accbg);font-weight:600}
+.plphotos{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.plph-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.plph-h .btn{margin-left:auto}.plph-h .mute{font-size:13px}
+.plph-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}
+.plph{padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;aspect-ratio:4/3;background:var(--side)}.plph img{width:100%;height:100%;object-fit:cover;display:block}
+.pdflist{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px}
+.pdfsc{border-bottom:1px solid var(--line);padding:4px 4px 8px}.pdfsc:last-child{border-bottom:0}
+.pdfh{display:flex;align-items:baseline;gap:8px;font-size:14px}.pdfh span{font-family:"Courier Prime",monospace;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}.pdfh small{color:var(--mute)}
+.pdfshots{display:flex;flex-direction:column;gap:3px;margin:6px 0 0 26px;font-size:13px}.pdfshots label{display:flex;gap:6px;align-items:center}.pdfshots small{color:var(--mute)}
+.phbig{display:block;max-width:100%;max-height:62vh;margin:0 auto 12px;border-radius:8px}
 .plwho{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:13px}.plwho label{display:flex;gap:6px;align-items:center}
 .clrall{width:100%;margin-top:8px;justify-content:center;height:auto;min-height:34px;white-space:normal}.clrall.armed{background:#d93a3a;color:#fff;border-color:#d93a3a}
 @media(max-width:1100px){.plwrap{grid-template-columns:minmax(0,1fr)}.pllist{display:none}.plselect{display:block;height:44px;border:1px solid var(--line);border-radius:9px;background:var(--paper);padding:0 10px;font-size:16px;color:var(--ink);width:100%}.plside{position:static}}
@@ -376,6 +387,7 @@ kbd{font:12px "IBM Plex Sans",sans-serif;background:var(--paper);border:1px soli
 <section class="sbview" id="sbview" hidden aria-label="Storyboard"></section>
 <section class="plview" id="plview" hidden aria-label="Blocking y lighting"></section>
 <input type="file" id="sbFile" accept="image/jpeg,image/png,image/webp" hidden>
+<input type="file" id="plFile" accept="image/*" multiple hidden>
 <footer class="status">
   <span>Elemento: <b id="st-el">Acción</b></span>
   <span>Página <b id="st-pg">1</b> de <b id="st-pgs">1</b></span>
@@ -1338,7 +1350,7 @@ ebarRender();ebarShow();$('#lenslist').innerHTML=LENSES.map(l=>`<option value="$
 
 /* ---------- blocking y lighting ---------- */
 const PW=1000,PH=700;
-const TPLS=[['salon','Salón'],['cocina','Cocina'],['dormitorio','Dormitorio'],['oficina','Oficina'],['bar','Bar / restaurante'],['pasillo','Pasillo'],['coche','Interior coche'],['calle','Calle'],['campo','Exterior abierto'],['vacio','Plató vacío']];
+const TPLS=[['propio','Construir mi decorado'],['salon','Salón'],['cocina','Cocina'],['dormitorio','Dormitorio'],['oficina','Oficina'],['bar','Bar / restaurante'],['pasillo','Pasillo'],['coche','Interior coche'],['calle','Calle'],['campo','Exterior abierto'],['vacio','Plató vacío']];
 const FIX=[['fresnel','Fresnel',34,0],['hmi','HMI',30,0],['led','Panel LED',70,1],['tubo','Tubo LED',100,1],['soft','Softbox',80,1],['kino','Kino Flo',90,1],['dedo','Dedolight',18,0],['par','PAR',24,0],['globo','Globo',360,1],['practica','Práctica',360,1],['sol','Sol / ventana',46,0],['reflector','Rebotador',60,1],['difusor','Difusor / bastidor',0,1],['bandera','Bandera / negativo',0,0]];
 const TEMPS=[['tung','Tungsteno 3200 K','#ffaa4d'],['mix','Mixta 4300 K','#ffd98a'],['dia','Día 5600 K','#8fcfff'],['azul','Gel azul (noche)','#4f7bff'],['rojo','Gel rojo','#ff4d4d'],['verde','Gel verde','#46c76a'],['magenta','Gel magenta','#e04fd0']];
 const ROLES={key:'Principal',fill:'Relleno',back:'Contra',kick:'Recorte',top:'Cenital',src:'Fuente',bounce:'Rebote',dif:'Difusión',neg:'Negativo',bg:'Fondo',prac:'Práctica'};
@@ -1349,7 +1361,7 @@ function blkAll(){if(!st.blk||typeof st.blk!=='object')st.blk={};return st.blk}
 function plScenes(){return numbered(blocks()).filter(b=>b.t==='s')}
 function curScene(){const sc=plScenes();if(!sc.length)return null;if(!plSel||!sc.find(s=>s.id===plSel)){let si=-1;const k=ed.children;for(let i=Math.min(lastCaret.i,k.length-1);i>=0;i--)if(k[i].dataset.t==='s'){si=i;break}plSel=si>=0?k[si].dataset.id:sc[0].id}return sc.find(s=>s.id===plSel)}
 function curBlk(){const s=curScene();if(!s)return null;const A=blkAll();if(!A[s.id])A[s.id]={tpl:null,items:[],lights:[]};return blkFix(A[s.id])}
-function blkFix(B){if(!B)return B;B.items=B.items||[];B.lights=B.lights||[];if(B.tpl&&!Array.isArray(B.furn))B.furn=tplFurn(B.tpl);if(!B.furn)B.furn=[];B.items.forEach(it=>{if(it.mx!=null){it.path=[{x:it.mx,y:it.my}];delete it.mx;delete it.my;delete it.mrot}});return B}
+function blkFix(B){if(!B)return B;B.items=B.items||[];B.lights=B.lights||[];if(B.tpl&&!Array.isArray(B.furn))B.furn=tplFurn(B.tpl);if(!B.furn)B.furn=[];if(!Array.isArray(B.arch))B.arch=[];B.items.forEach(it=>{if(it.mx!=null){it.path=[{x:it.mx,y:it.my}];delete it.mx;delete it.my;delete it.mrot}});return B}
 function sceneChars(sid){const bs=blocks();const si=bs.findIndex(b=>b.id===sid);if(si<0)return[];const e=sceneEnd(bs,si),n=[];for(let i=si+1;i<e;i++)if(bs[i].t==='c'){const k=clean(bs[i].x);if(k&&!n.includes(k))n.push(k)}return n}
 function suggestTpl(h){h=NA((h||'').toUpperCase());if(/COCINA/.test(h))return'cocina';if(/DORMITORIO|HABITACION|ALCOBA/.test(h))return'dormitorio';if(/OFICINA|DESPACHO|COMISARIA/.test(h))return'oficina';if(/BAR|RESTAURANTE|CAFE|CAFETERIA|TABERNA/.test(h))return'bar';if(/PASILLO|CORREDOR|ESCALERA/.test(h))return'pasillo';if(/COCHE|AUTOMOVIL|TAXI|FURGONETA/.test(h))return'coche';if(/CALLE|AVENIDA|PLAZA|ACERA|CARRETERA/.test(h))return'calle';if(/^EXT/.test(h))return'campo';if(/SALON|COMEDOR|SALA DE ESTAR|CASA|PISO/.test(h))return'salon';return'vacio'}
 /* decorado */
@@ -1368,10 +1380,12 @@ function setSVG(t){const W=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1} L${x2} ${y2}" s
   case'coche':return`<rect x="240" y="210" width="540" height="280" rx="110" fill="#e4e7ec" stroke="#5c6470" stroke-width="4"/><path d="M370 220 Q340 350 370 480 M640 220 Q680 350 640 480" stroke="#7fb3e6" stroke-width="10" fill="none"/><circle cx="400" cy="290" r="26" fill="none" stroke="#5c6470" stroke-width="5"/><text x="510" y="520" text-anchor="middle" font-size="14" fill="#6d665c" font-family="sans-serif">Coche</text>`;
   case'calle':return`<rect x="0" y="290" width="1000" height="200" fill="#d9d9d9"/><path d="M0 390 L1000 390" stroke="#fff" stroke-width="6" stroke-dasharray="40 30"/>`+[0,1,2,3,4,5].map(k=>`<rect x="${420+k*28}" y="292" width="16" height="196" fill="#fff" opacity=".9"/>`).join('')+`<rect x="0" y="200" width="1000" height="90" fill="#efece6"/><rect x="0" y="490" width="1000" height="90" fill="#efece6"/>`+F(40,60,260,130,'Edificio',2)+F(340,60,300,130,'Edificio',2)+F(680,60,280,130,'Edificio',2)+F(80,590,380,100,'Edificio',2)+F(540,590,400,100,'Edificio',2);
   case'campo':return`<rect width="${PW}" height="${PH}" fill="#eef5e6"/><path d="M0 520 Q300 420 520 470 T1000 380" stroke="#e2d6bd" stroke-width="46" fill="none"/>`;
+  case'propio':return'';
   default:return`<text x="${PW/2}" y="${PH-28}" text-anchor="middle" font-size="16" fill="#aaa" font-family="sans-serif" letter-spacing="2">PLATÓ</text>`}}
 
 /* mobiliario */
-const FURN=[['sofa','Sofá',320,80],['sillon','Sillón',90,90],['mesa','Mesa',200,120],['mesar','Mesa redonda',92,92,1],['mesab','Mesa baja',140,70],['silla','Silla',42,42],['taburete','Taburete',30,30,1],['cama','Cama doble',230,300],['camai','Cama individual',120,220],['mesilla','Mesilla',60,60],['armario','Armario',260,60],['comoda','Cómoda',160,60],['estanteria','Estantería',300,50],['escritorio','Escritorio',280,90],['sillao','Silla de oficina',52,52,1],['tv','Mueble TV',260,40],['encimera','Encimera',420,60],['nevera','Nevera',74,90],['barra','Barra',520,56],['asiento','Asiento',90,80],['lampara','Lámpara de pie',34,34,1],['planta','Planta',48,48,1],['banco','Banco',180,50],['arbol','Árbol',130,130,1],['farola','Farola',20,20,1],['cochep','Coche aparcado',420,190]];
+const FURN=[['sofa','Sofá',320,80],['sillon','Sillón',90,90],['mesa','Mesa',200,120],['mesar','Mesa redonda',92,92,1],['mesab','Mesa baja',140,70],['silla','Silla',42,42],['taburete','Taburete',30,30,1],['cama','Cama doble',230,300],['camai','Cama individual',120,220],['mesilla','Mesilla',60,60],['armario','Armario',260,60],['comoda','Cómoda',160,60],['estanteria','Estantería',300,50],['escritorio','Escritorio',280,90],['sillao','Silla de oficina',52,52,1],['tv','Mueble TV',260,40],['encimera','Encimera',420,60],['nevera','Nevera',74,90],['barra','Barra',520,56],['asiento','Asiento',90,80],['lampara','Lámpara de pie',34,34,1],['planta','Planta',48,48,1],['banco','Banco',180,50],['arbol','Árbol',130,130,1],['farola','Farola',20,20,1],['cochep','Coche aparcado',420,190],
+  ['edificio','Edificio / bloque',300,180,0,1],['columna','Columna',40,40,1,1],['pilar','Pilar',40,40,0,1],['escalera','Escalera',120,260,0,1],['cesped','Zona de césped',300,200,0,1],['agua','Agua / piscina',300,200,0,1],['arena','Arena / tierra',300,200,0,1],['alfombra','Alfombra',240,170,0,1],['tarima','Tarima / escenario',260,180,0,1],['cebra','Paso de cebra',220,200,0,1]];
 const fdef=k=>FURN.find(f=>f[0]===k)||FURN[0];
 function mkF(k,x,y,w,h,rot=0){const f=fdef(k);return{id:nid(),k,x,y,w:w??f[2],h:h??f[3],rot}}
 function tplFurn(t){const M=(k,x,y,w,h,r)=>mkF(k,x,y,w,h,r);switch(t){
@@ -1391,11 +1405,19 @@ function furnG(f,ui,on){const d=fdef(f.k),round=d[4],w=f.w,h=f.h,pid=ui?` data-p
   else if(f.k==='farola')body=`<circle r="${fx(w/2)}" fill="#ffd66b" stroke="#8a8378" stroke-width="2"/>`;
   else if(f.k==='lampara')body=`<circle r="${fx(w/2)}" fill="#fff6d8" stroke="#8a8378" stroke-width="2"/><circle r="4" fill="#8a8378"/>`;
   else if(f.k==='cochep')body=`<rect x="${fx(-w/2)}" y="${fx(-h/2)}" width="${fx(w)}" height="${fx(h)}" rx="${fx(h*.4)}" fill="#e4e7ec" stroke="#5c6470" stroke-width="3"/><rect x="${fx(-w*.18)}" y="${fx(-h/2+12)}" width="${fx(w*.36)}" height="${fx(h-24)}" rx="10" fill="#cfd8e3" stroke="#5c6470" stroke-width="2"/>`;
+  else if(f.k==='columna')body=`<circle r="${fx(w/2)}" fill="#bdb8ae" stroke="#5f5a52" stroke-width="2"/>`;
+  else if(f.k==='pilar')body=`<rect x="${fx(-w/2)}" y="${fx(-h/2)}" width="${fx(w)}" height="${fx(h)}" fill="#bdb8ae" stroke="#5f5a52" stroke-width="2"/>`;
+  else if(f.k==='cesped'||f.k==='agua'||f.k==='arena'){const C={cesped:['#dcefcc','#9cc184'],agua:['#cfe3f5','#86b4dc'],arena:['#f1e6cc','#cdb98c']}[f.k];body=`<rect x="${fx(-w/2)}" y="${fx(-h/2)}" width="${fx(w)}" height="${fx(h)}" rx="${f.k==='agua'?14:4}" fill="${C[0]}" stroke="${C[1]}" stroke-width="2"/>`+(f.k==='agua'?[-.2,.15].map(t=>`<path d="M${fx(-w/2+20)} ${fx(t*h)} q15 -8 30 0 t30 0 t30 0" stroke="${C[1]}" stroke-width="2" fill="none"/>`).join(''):'')}
+  else if(f.k==='edificio')body=`<rect x="${fx(-w/2)}" y="${fx(-h/2)}" width="${fx(w)}" height="${fx(h)}" fill="#e3dfd7" stroke="#6d665c" stroke-width="3"/><path d="M${fx(-w/2)} ${fx(-h/2)} L${fx(w/2)} ${fx(h/2)} M${fx(w/2)} ${fx(-h/2)} L${fx(-w/2)} ${fx(h/2)}" stroke="#c9c3b8" stroke-width="1.5"/>`;
+  else if(f.k==='escalera'){body=`<rect x="${fx(-w/2)}" y="${fx(-h/2)}" width="${fx(w)}" height="${fx(h)}" fill="#ece8e1" stroke="#8a8378" stroke-width="2"/>`;for(let y=-h/2+25;y<h/2;y+=25)body+=`<path d="M${fx(-w/2)} ${fx(y)} L${fx(w/2)} ${fx(y)}" stroke="#8a8378" stroke-width="1.5"/>`;body+=`<path d="M0 ${fx(h/2-12)} L0 ${fx(-h/2+14)} M-8 ${fx(-h/2+24)} L0 ${fx(-h/2+12)} L8 ${fx(-h/2+24)}" stroke="#6d665c" stroke-width="2" fill="none"/>`}
+  else if(f.k==='alfombra')body=`<rect x="${fx(-w/2)}" y="${fx(-h/2)}" width="${fx(w)}" height="${fx(h)}" fill="#f1e3d6" stroke="#b48d6b" stroke-width="2"/><rect x="${fx(-w/2+10)}" y="${fx(-h/2+10)}" width="${fx(w-20)}" height="${fx(h-20)}" fill="none" stroke="#c9a585" stroke-width="1.5"/>`;
+  else if(f.k==='tarima')body=`<rect x="${fx(-w/2)}" y="${fx(-h/2)}" width="${fx(w)}" height="${fx(h)}" fill="#ead7b8" stroke="#a07c4f" stroke-width="2"/>`+Array.from({length:Math.max(0,Math.floor(h/30))},(_,i)=>`<path d="M${fx(-w/2)} ${fx(-h/2+(i+1)*30)} L${fx(w/2)} ${fx(-h/2+(i+1)*30)}" stroke="#c9a77a" stroke-width="1"/>`).join('');
+  else if(f.k==='cebra'){body=`<rect x="${fx(-w/2)}" y="${fx(-h/2)}" width="${fx(w)}" height="${fx(h)}" fill="#d0d0d0"/>`;for(let x=-w/2+8;x<w/2-10;x+=30)body+=`<rect x="${fx(x)}" y="${fx(-h/2+4)}" width="16" height="${fx(h-8)}" fill="#fff"/>`}
   else if(round)body=`<circle r="${fx(w/2)}" ${st0}/>`;
   else{body=`<rect x="${fx(-w/2)}" y="${fx(-h/2)}" width="${fx(w)}" height="${fx(h)}" rx="6" ${st0}/>`;
     if(f.k==='cama'||f.k==='camai'){const n=f.k==='cama'?2:1,pw=(w-30-(n-1)*10)/n;for(let k=0;k<n;k++)body+=`<rect x="${fx(-w/2+15+k*(pw+10))}" y="${fx(-h/2+12)}" width="${fx(pw)}" height="40" rx="8" fill="#f8f6f2" stroke="#8a8378" stroke-width="1.5"/>`}
     if(f.k==='sofa'||f.k==='sillon')body+=`<path d="M${fx(-w/2+8)} ${fx(h/2-16)} L${fx(w/2-8)} ${fx(h/2-16)}" stroke="#8a8378" stroke-width="1.5"/>`}
-  const showL=(round?w:Math.min(w,h))>=40&&Math.max(w,h)>=80&&!['arbol','planta','farola','lampara','cochep'].includes(f.k);
+  const showL=(round?w:Math.min(w,h))>=40&&Math.max(w,h)>=80&&!['arbol','planta','farola','lampara','cochep','columna','pilar','cebra'].includes(f.k);
   const lab=f.label!=null&&f.label!==''?f.label:d[1];
   return`<g${pid}><g transform="translate(${fx(f.x)} ${fx(f.y)}) rotate(${fx(f.rot||0)})">${body}</g>${showL?`<text x="${fx(f.x)}" y="${fx(f.y+5)}" text-anchor="middle" font-size="14" fill="#6d665c" font-family="sans-serif" pointer-events="none">${esc(lab)}</text>`:''}${on?(round?`<circle cx="${fx(f.x)}" cy="${fx(f.y)}" r="${fx(w/2+10)}" fill="none" stroke="#2851d6" stroke-width="2" stroke-dasharray="5 4" pointer-events="none"/>`:`<rect x="${fx(f.x-w/2-8)}" y="${fx(f.y-h/2-8)}" width="${fx(w+16)}" height="${fx(h+16)}" rx="8" transform="rotate(${fx(f.rot||0)} ${fx(f.x)} ${fx(f.y)})" fill="none" stroke="#2851d6" stroke-width="2" stroke-dasharray="5 4" pointer-events="none"/>`):''}</g>`}
 /* iconos de aparatos: orientados hacia +x (hacia donde alumbran) salvo los que no giran */
@@ -1420,6 +1442,52 @@ function lightIcon(l,col){const S='stroke="#1b1c1e"';switch(l.k){
   default:return{r:1,g:`<rect x="-16" y="-12" width="26" height="24" rx="4" fill="#2b2b2b"/><rect x="8" y="-13" width="8" height="26" rx="2" fill="${col}"/>`}}}
 function fixThumb(k){const T=k==='sol'?'#ffd24d':'#ffaa4d',ic=lightIcon({k,tubes:4},T);return`<svg viewBox="-34 -42 68 84" aria-hidden="true"><g transform="${ic.r?'rotate(-90)':''}">${ic.g}</g></svg>`}
 function lightName(l){const k=FIX.find(f=>f[0]===l.k)||FIX[0];return k[1]+(l.k==='kino'?` ${KINO_T.includes(+l.tubes)?+l.tubes:4} tubos`:'')}
+/* construcción del decorado: muros, ventanas, puertas, calles, caminos */
+const ARCH=[['muro','Muro',12,99],['ventana','Ventana',12,2],['puerta','Puerta',12,2],['vano','Vano / paso',12,2],['valla','Valla',8,99],['calle','Calle',220,99],['acera','Acera',70,99],['camino','Camino',70,99],['rio','Río / canal',120,99]];
+const adef=k=>ARCH.find(a=>a[0]===k)||ARCH[0];
+let plDrawArch=null;
+function pathD(P,curve){if(!P.length)return'';if(!curve||P.length<3)return'M'+P.map(p=>fx(p.x)+' '+fx(p.y)).join(' L');
+  let d=`M${fx(P[0].x)} ${fx(P[0].y)}`;for(let i=0;i<P.length-1;i++){const p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||p2;const c1x=p1.x+(p2.x-p0.x)/6,c1y=p1.y+(p2.y-p0.y)/6,c2x=p2.x-(p3.x-p1.x)/6,c2y=p2.y-(p3.y-p1.y)/6;d+=` C${fx(c1x)} ${fx(c1y)} ${fx(c2x)} ${fx(c2y)} ${fx(p2.x)} ${fx(p2.y)}`}return d}
+function archG(a,ui,on){const P=a.pts||[];if(P.length<1)return'';const w=a.w??adef(a.k)[2],d=pathD(P,a.curve);let g='';
+  if(P.length===1)g=`<circle cx="${fx(P[0].x)}" cy="${fx(P[0].y)}" r="6" fill="#2851d6"/>`;
+  else switch(a.k){
+  case'calle':g=`<path d="${d}" stroke="#b9b9b9" stroke-width="${fx(w+8)}" fill="none" stroke-linejoin="round"/><path d="${d}" stroke="#d9d9d9" stroke-width="${fx(w)}" fill="none" stroke-linejoin="round"/><path d="${d}" stroke="#fff" stroke-width="5" fill="none" stroke-dasharray="36 26" stroke-linejoin="round"/>`;break;
+  case'acera':g=`<path d="${d}" stroke="#c9c6bf" stroke-width="${fx(w+4)}" fill="none" stroke-linejoin="round"/><path d="${d}" stroke="#efece6" stroke-width="${fx(w)}" fill="none" stroke-linejoin="round"/>`;break;
+  case'camino':g=`<path d="${d}" stroke="#e6d9bd" stroke-width="${fx(w)}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`;break;
+  case'rio':g=`<path d="${d}" stroke="#a9cdea" stroke-width="${fx(w+6)}" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" stroke="#cfe3f5" stroke-width="${fx(w)}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`;break;
+  case'muro':g=`<path d="${d}" stroke="#2b2b2b" stroke-width="${fx(w)}" fill="none" stroke-linejoin="miter" stroke-linecap="square"/>`;break;
+  case'valla':g=`<path d="${d}" stroke="#8a7a62" stroke-width="3" fill="none"/><path d="${d}" stroke="#8a7a62" stroke-width="${fx(w+6)}" fill="none" stroke-dasharray="3 22"/>`;break;
+  case'ventana':g=`<path d="${d}" stroke="#7fb3e6" stroke-width="${fx(w)}" fill="none"/><path d="${d}" stroke="#fff" stroke-width="3" fill="none"/>`;break;
+  case'vano':g=`<path d="${d}" stroke="#fff" stroke-width="${fx(w+4)}" fill="none"/><path d="${d}" stroke="#2b2b2b" stroke-width="1.5" fill="none" stroke-dasharray="6 5"/>`;break;
+  case'puerta':{const p1=P[0],p2=P[P.length-1],L=Math.hypot(p2.x-p1.x,p2.y-p1.y),ang=Math.atan2(p2.y-p1.y,p2.x-p1.x),n=ang+(a.flip?-1:1)*Math.PI/2,ex=p1.x+L*Math.cos(n),ey=p1.y+L*Math.sin(n);
+    g=`<path d="M${fx(p1.x)} ${fx(p1.y)} L${fx(p2.x)} ${fx(p2.y)}" stroke="#fff" stroke-width="${fx(w+4)}"/><path d="M${fx(p1.x)} ${fx(p1.y)} L${fx(ex)} ${fx(ey)}" stroke="#6d665c" stroke-width="3"/><path d="M${fx(p2.x)} ${fx(p2.y)} A${fx(L)} ${fx(L)} 0 0 ${a.flip?0:1} ${fx(ex)} ${fx(ey)}" fill="none" stroke="#8a8378" stroke-width="1.5" stroke-dasharray="5 4"/>`;break}
+  default:g=`<path d="${d}" stroke="#2b2b2b" stroke-width="${fx(w)}" fill="none"/>`}
+  let sel='';if(on){sel=`<path d="${d}" stroke="#2851d6" stroke-width="2" fill="none" stroke-dasharray="6 5" pointer-events="none"/>`;
+    for(let i=0;i<P.length-1;i++){const m={x:(P[i].x+P[i+1].x)/2,y:(P[i].y+P[i+1].y)/2},len=Math.hypot(P[i+1].x-P[i].x,P[i+1].y-P[i].y)/100;sel+=`<text x="${fx(m.x)}" y="${fx(m.y-10)}" text-anchor="middle" font-size="13" font-weight="600" fill="#2851d6" font-family="sans-serif" paint-order="stroke" stroke="#fff" stroke-width="4" pointer-events="none">${len.toFixed(2).replace('.',',')} m</text>`}}
+  const hit=ui&&P.length>1?`<path d="${d}" stroke="transparent" stroke-width="${fx(Math.max(w,26))}" fill="none" pointer-events="stroke"/>`:'';
+  return`<g${ui?` data-pid="${a.id}" data-kind="arch" class="pl-it"`:''}>${g}${hit}</g>${sel}`}
+function archSVG(B,ui,sel,ground){const A=B.arch||[],gr=a=>['calle','acera','camino','rio'].includes(a.k),ord=a=>['muro','valla'].includes(a.k)?1:2;return A.filter(a=>gr(a)===!!ground).sort((x,y)=>ord(x)-ord(y)).map(a=>archG(a,ui,ui&&sel===a.id)).join('')}
+function snapPt(p,B,a,idx){let q={x:Math.round(p.x/10)*10,y:Math.round(p.y/10)*10};let best=18;
+  for(const o of B.arch||[])(o.pts||[]).forEach((r,i)=>{if(o===a&&i===idx)return;const dd=Math.hypot(r.x-p.x,r.y-p.y);if(dd<best){best=dd;q={x:r.x,y:r.y}}});
+  if(best===18&&a&&a.pts){const prev=idx==null?a.pts[a.pts.length-1]:a.pts[idx-1];if(prev){const dx=q.x-prev.x,dy=q.y-prev.y;if(Math.abs(dy)<Math.abs(dx)*.09)q.y=prev.y;else if(Math.abs(dx)<Math.abs(dy)*.09)q.x=prev.x}}
+  return{x:Math.max(0,Math.min(PW,q.x)),y:Math.max(0,Math.min(PH,q.y))}}
+function finishArch(B){if(!plDrawArch)return;const a=(B.arch||[]).find(x=>x.id===plDrawArch);plDrawArch=null;if(a&&a.pts.length<2){B.arch=B.arch.filter(x=>x!==a);if(plItem===a.id)plItem=null}}
+/* fotos de la localización */
+function locKey(h){let s=NA(String(h||'').toUpperCase()).replace(/^\s*(INT\.?\s*\/\s*EXT\.?|EXT\.?\s*\/\s*INT\.?|I\/E\.?|INT\.?|EXT\.?)\s*/,'');const parts=s.split(/\s+[-–—]\s+/);if(parts.length>1)parts.pop();return parts.join(' - ').replace(/\s+/g,' ').trim()||s.trim()}
+function locPhotos(S,make){const A=blkAll();if(!A.__loc||typeof A.__loc!=='object')A.__loc={};const k=locKey(S.x);if(make&&!A.__loc[k])A.__loc[k]=[];return A.__loc[k]||[]}
+const phKey=id=>`${st.docId}|loc|${id}`;
+function photosHTML(S){const ph=locPhotos(S),k=locKey(S.x);return`<div class="plphotos"><div class="plph-h"><b>Fotos de la localización</b><span class="mute">${esc(k||'')}${ph.length?' · '+ph.length:''}</span><button class="btn sm" data-pl="phadd">Añadir fotos</button></div>${ph.length?`<div class="plph-g">${ph.map((p,i)=>`<button class="plph" data-ph="${i}" aria-label="Ver foto ${i+1}"><img alt="" data-phk="${esc(p.id)}"></button>`).join('')}</div>`:'<p class="note" style="margin:6px 0 0">Sube fotos del lugar real de rodaje. Se comparten con todas las escenas de esta localización.</p>'}</div>`}
+async function fillPhotos(){for(const im of $$('#plview img[data-phk]')){const v=await imgGet(phKey(im.dataset.phk));if(v)im.src=v}}
+async function addPhotos(files){const S=curScene();if(!S)return;if(!st.docId)st.docId=nid();const ph=locPhotos(S,true);let n=0;
+  for(const f of files){try{const u=URL.createObjectURL(f),i=await loadImg(u),mx=1600,sc=Math.min(1,mx/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*sc);c.height=Math.round(i.height*sc);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    const id=nid();await imgPut(phKey(id),c.toDataURL('image/jpeg',.85));ph.push({id,name:f.name.replace(/\.[^.]+$/,'')});n++}catch(e){toast('No se pudo leer '+f.name)}}
+  changed(true);renderPlan();if(n)toast(n===1?'Foto añadida':`${n} fotos añadidas`)}
+async function showPhoto(i){const S=curScene(),ph=locPhotos(S),p=ph[i];if(!p)return;const v=await imgGet(phKey(p.id));
+  modal(`<h2>${esc(locKey(S.x))} · ${i+1} de ${ph.length}</h2><div class="bd"><img class="phbig" src="${v||''}" alt="Foto de la localización"><label class="fld"><span>Nota</span><input type="text" id="phNote" value="${esc(p.note||'')}" placeholder="Ej.: vista desde la puerta, luz de tarde"></label></div><div class="ft"><button class="btn danger" id="phDel">Quitar foto</button>${ph.length>1?`<button class="btn" id="phPrev">Anterior</button><button class="btn" id="phNext">Siguiente</button>`:''}<button class="btn pri" data-x="close">Cerrar</button></div>`,true);
+  const save=()=>{const n=$('#phNote');if(n&&n.value!==(p.note||'')){p.note=n.value;changed(true)}};
+  $('#phNote').onchange=save;
+  $('#phDel').onclick=()=>{ph.splice(i,1);imgDel(phKey(p.id));changed(true);closeModal();renderPlan()};
+  if($('#phPrev')){$('#phPrev').onclick=()=>{save();showPhoto((i-1+ph.length)%ph.length)};$('#phNext').onclick=()=>{save();showPhoto((i+1)%ph.length)}}}
 /* elementos */
 const CH_COL=['#ffe1d6','#dbe8ff','#e2f5d9','#fbe3f6','#fff1c2','#e0f4f4'];
 function camFov(l){const f=parseFloat(l)||35;return 2*r2d(Math.atan(18/f))}
@@ -1437,9 +1505,11 @@ function pathG(it,c,ci,ui){const P=pathPts(it);if(P.length<2)return'';const a=P[
   return o+(ui?`<g data-pid="${it.id}" data-h="end" class="pl-it" pointer-events="visiblePainted">${gh}</g>`:gh)}
 function planSVG(sid,mode,ui,shot){const B=blkFix(blkAll()[sid]);if(!B)return'';const SS=sceneShots(sid),SH=shot?SS.find(x=>x.id===shot):null;const sel=ui?plItem:null;
   let defs='',beams='',lights='',fov='',moves='',items='',hand='';const set=setSVG(B.tpl);
-  const furnUI=ui&&mode==='bl'&&plEdit==='mueble',itUI=ui&&mode==='bl'&&plEdit==='escena';
-  const furn=B.furn.map(f=>furnG(f,furnUI,furnUI&&sel===f.id)).join('');
-  if(furnUI){const f=B.furn.find(x=>x.id===sel);if(f){const R=f.w/2+(fdef(f.k)[4]?24:30),a=d2r(f.rot||0),hx=f.x+R*Math.cos(a),hy=f.y+R*Math.sin(a);hand+=`<path d="M${fx(f.x)} ${fx(f.y)} L${fx(hx)} ${fx(hy)}" stroke="#2851d6" stroke-width="1.5"/><circle data-pid="${f.id}" data-kind="furn" data-h="rot" class="pl-h" cx="${fx(hx)}" cy="${fx(hy)}" r="10" fill="#fff" stroke="#2851d6" stroke-width="3"/>`}}
+  const furnUI=ui&&mode==='bl'&&plEdit==='mueble',decUI=ui&&mode==='bl'&&plEdit==='decor',itUI=ui&&mode==='bl'&&plEdit==='escena';const isZ=f=>!!fdef(f.k)[5];
+  const zones=B.furn.filter(isZ).map(f=>furnG(f,decUI,decUI&&sel===f.id)).join(''),furn=B.furn.filter(f=>!isZ(f)).map(f=>furnG(f,furnUI,furnUI&&sel===f.id)).join('');
+  const arch=archSVG(B,decUI,sel,true)+zones+archSVG(B,decUI,sel,false);
+  if(decUI){const a=B.arch.find(x=>x.id===sel);if(a)(a.pts||[]).forEach((p,i)=>{hand+=`<circle data-pid="${a.id}" data-kind="arch" data-h="ap:${i}" class="pl-h" cx="${fx(p.x)}" cy="${fx(p.y)}" r="9" fill="#fff" stroke="#2851d6" stroke-width="3"/>`})}
+  if(furnUI||decUI){const f=B.furn.find(x=>x.id===sel&&(decUI?isZ(x):!isZ(x)));if(f){const R=f.w/2+(fdef(f.k)[4]?24:30),a=d2r(f.rot||0),hx=f.x+R*Math.cos(a),hy=f.y+R*Math.sin(a);hand+=`<path d="M${fx(f.x)} ${fx(f.y)} L${fx(hx)} ${fx(hy)}" stroke="#2851d6" stroke-width="1.5"/><circle data-pid="${f.id}" data-kind="furn" data-h="rot" class="pl-h" cx="${fx(hx)}" cy="${fx(hy)}" r="10" fill="#fff" stroke="#2851d6" stroke-width="3"/>`}}
   const grid=`<pattern id="pg" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0 L0 0 0 50" fill="none" stroke="#eceae5" stroke-width="1"/></pattern>`;
   const chars=B.items.filter(i=>i.t==='char');
   B.items.forEach(it=>{const isC=it.t==='cam',ci=chars.indexOf(it),c=isC?camColor(it.ref):'#555',on=itUI&&sel===it.id,pid=itUI?` data-pid="${it.id}"`:'',off=SH&&isC&&it.ref!==SH.cam;
@@ -1460,11 +1530,11 @@ function planSVG(sid,mode,ui,shot){const B=blkFix(blkAll()[sid]);if(!B)return'';
     if(on&&!p.anch&&k[2]>0&&k[2]<360){const hx=p.x+55*Math.cos(a),hy=p.y+55*Math.sin(a);hand+=`<path d="M${fx(p.x)} ${fx(p.y)} L${fx(hx)} ${fx(hy)}" stroke="#2851d6" stroke-width="1.5"/><circle data-pid="${l.id}" data-kind="light" data-h="rot" class="pl-h" cx="${fx(hx)}" cy="${fx(hy)}" r="10" fill="#fff" stroke="#2851d6" stroke-width="3"/>`}});
   const dim=mode==='li'?`<rect width="${PW}" height="${PH}" fill="#0c1020" opacity=".18"/>`:'';
   const shotTag=SH?`<g font-family="sans-serif"><rect x="16" y="14" width="${fx(24+8.2*(`Plano ${SH.n} · ${SH.size} · Cámara ${SH.cam}`).length)}" height="30" rx="6" fill="#1b1c1e" opacity=".82"/><text x="28" y="34" font-size="15" font-weight="600" fill="#fff">${esc(`Plano ${SH.n} · ${SH.size} · Cámara ${SH.cam}`)}</text></g>`:'';
-  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${PW} ${PH}" id="plsvg"${ui&&plDraw?' class="drawing"':''}><defs>${grid}${defs}</defs><rect width="${PW}" height="${PH}" fill="#fff"/><rect width="${PW}" height="${PH}" fill="url(#pg)"/>${set}<g opacity="${mode==='bl'&&plEdit==='escena'&&ui?.85:1}">${furn}</g><g pointer-events="none">${dim}${beams}${fov}${moves}</g><g opacity="${mode==='li'?.92:furnUI?.45:1}"${furnUI?' pointer-events="none"':''}>${items}</g>${lights}${hand}<g pointer-events="none">${shotTag}</g><g pointer-events="none" font-family="sans-serif"><path d="M${PW-150} ${PH-24} L${PW-50} ${PH-24}" stroke="#555" stroke-width="3"/><path d="M${PW-150} ${PH-30} L${PW-150} ${PH-18} M${PW-50} ${PH-30} L${PW-50} ${PH-18}" stroke="#555" stroke-width="3"/><text x="${PW-100}" y="${PH-32}" text-anchor="middle" font-size="13" fill="#555">1 m</text></g></svg>`}
+  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${PW} ${PH}" id="plsvg"${ui&&(plDraw||plDrawArch)?' class="drawing"':''}><defs>${grid}${defs}</defs><rect width="${PW}" height="${PH}" fill="#fff"/><rect width="${PW}" height="${PH}" fill="url(#pg)"/>${set}<g opacity="${mode==='bl'&&plEdit==='escena'&&ui?.85:1}">${arch}${furn}</g><g pointer-events="none">${dim}${beams}${fov}${moves}</g><g opacity="${mode==='li'?.92:furnUI||decUI?.4:1}"${furnUI||decUI?' pointer-events="none"':''}>${items}</g>${lights}${hand}<g pointer-events="none">${shotTag}</g><g pointer-events="none" font-family="sans-serif"><path d="M${PW-150} ${PH-24} L${PW-50} ${PH-24}" stroke="#555" stroke-width="3"/><path d="M${PW-150} ${PH-30} L${PW-150} ${PH-18} M${PW-50} ${PH-30} L${PW-50} ${PH-18}" stroke="#555" stroke-width="3"/><text x="${PW-100}" y="${PH-32}" text-anchor="middle" font-size="13" fill="#555">1 m</text></g></svg>`}
 /* vista */
 function sceneShots(sid){try{return sbPanels().filter(p=>p.sc.id===sid&&p.key.startsWith('sh:')).map(p=>({id:p.key.slice(3),n:p.n,size:p.size||'PG',cam:p.cam||'A',names:p.names||[]}))}catch{return[]}}
 function shotLbl(x){return`Plano ${x.n} · ${x.size}${x.names&&x.names.length?' '+x.names.slice(0,2).map(capN).join(' y '):''} · Cám. ${x.cam}`}
-function tplThumb(t){return`<svg viewBox="0 0 ${PW} ${PH}" aria-hidden="true"><rect width="${PW}" height="${PH}" fill="#fff"/>${setSVG(t)}${tplFurn(t).map(f=>furnG(f)).join('')}</svg>`}
+function tplThumb(t){if(t==='propio')return`<svg viewBox="0 0 ${PW} ${PH}" aria-hidden="true"><rect width="${PW}" height="${PH}" fill="#fff"/><path d="M200 520 L200 180 L640 180 L640 300" stroke="#2b2b2b" stroke-width="14" fill="none" stroke-linecap="square" stroke-dasharray="0"/><path d="M640 300 L640 520 L420 520" stroke="#2b2b2b" stroke-width="14" fill="none" stroke-dasharray="24 18"/><path d="M360 180 L500 180" stroke="#7fb3e6" stroke-width="14"/><path d="M360 180 L500 180" stroke="#fff" stroke-width="4"/><circle cx="780" cy="420" r="70" fill="#2851d6"/><path d="M780 385 L780 455 M745 420 L815 420" stroke="#fff" stroke-width="14" stroke-linecap="round"/></svg>`;return`<svg viewBox="0 0 ${PW} ${PH}" aria-hidden="true"><rect width="${PW}" height="${PH}" fill="#fff"/>${setSVG(t)}${tplFurn(t).map(f=>furnG(f)).join('')}</svg>`}
 function renderPlan(svgOnly){const v=$('#plview');if(st.space!=='bl'&&st.space!=='li'){v.hidden=true;return}v.hidden=false;const mode=plMode();
   const sc=plScenes();if(!sc.length){v.innerHTML='<p class="empty" style="text-align:center;padding:40px">El guion no tiene escenas todavía.</p>';return}
   const S=curScene(),B=curBlk();const SS=sceneShots(S.id);if(plShot&&!SS.find(x=>x.id===plShot))plShot=null;const shot=mode==='li'?plShot:null;
@@ -1476,20 +1546,16 @@ function renderPlan(svgOnly){const v=$('#plview');if(st.space!=='bl'&&st.space!=
     else{const sug=suggestTpl(S.x);stage=`<div class="plhead"><div><h2>Escena ${S.n} · elige el decorado</h2><p class="mute">${esc(S.x.toUpperCase())}</p></div></div><div class="pltpls">${TPLS.map(([id,n])=>`<button class="pltpl${id===sug?' sug':''}" data-tpl2="${id}">${tplThumb(id)}<b>${n}</b>${id===sug?'<small>Recomendada</small>':''}</button>`).join('')}</div>`}}
   else{
     const filt=mode==='li'?`<div class="plfilt"><span>Ver luces de</span><select class="plshot" aria-label="Ver luces de"><option value="">Todos los planos a la vez</option>${SS.map(x=>`<option value="${esc(x.id)}"${x.id===plShot?' selected':''}>${esc(shotLbl(x))}</option>`).join('')}</select></div>`:'';
-    const note=mode==='bl'?(plEdit==='mueble'?'Arrastra los muebles para recolocarlos. El punto blanco los gira.':plDraw?'Toca el plano para marcar cada punto del recorrido. Pulsa «Terminar recorrido» (o Esc) al acabar.':'Arrastra para colocar. Con un elemento elegido, el punto blanco lo gira y los puntos azules marcan su recorrido. Arrastra la silueta final para cambiar dónde acaba y su punto blanco para orientarla.'):(SS.length?'Elige un plano arriba para ver y editar solo su iluminación. Las luces marcadas para «todos los planos» aparecen siempre.':'Arrastra las luces para colocarlas. Raya el guion para poder separar la iluminación por plano.');
-    stage=`<div class="plhead"><div><h2>Escena ${S.n} · ${mode==='li'?'Iluminación':'Blocking'}</h2><p class="mute">${esc(S.x.toUpperCase())} · ${esc((TPLS.find(t=>t[0]===B.tpl)||['', ''])[1])}</p></div><div class="sbact">${filt}${mode==='bl'?'<button class="btn" data-pl="tpl">Cambiar decorado</button>':''}<button class="btn pri" data-pl="pdf">Exportar PDF</button></div></div><div class="plsheet" id="plsheet">${planSVG(S.id,mode,true,shot)}</div><p class="note">${note}</p>`;
+    const note=mode==='bl'?(plEdit==='decor'?(plDrawArch?'Toca el plano para marcar los puntos. Pulsa «Terminar» o Esc al acabar.':'Construye el espacio real: muros, ventanas, puertas, calles, caminos y zonas. Elige un elemento para ajustarlo.'):plEdit==='mueble'?'Arrastra los muebles para recolocarlos. El punto blanco los gira.':plDraw?'Toca el plano para marcar cada punto del recorrido. Pulsa «Terminar recorrido» (o Esc) al acabar.':'Arrastra para colocar. Con un elemento elegido, el punto blanco lo gira y los puntos azules marcan su recorrido. Arrastra la silueta final para cambiar dónde acaba y su punto blanco para orientarla.'):(SS.length?'Elige un plano arriba para ver y editar solo su iluminación. Las luces marcadas para «todos los planos» aparecen siempre.':'Arrastra las luces para colocarlas. Raya el guion para poder separar la iluminación por plano.');
+    stage=`<div class="plhead"><div><h2>Escena ${S.n} · ${mode==='li'?'Iluminación':'Blocking'}</h2><p class="mute">${esc(S.x.toUpperCase())} · ${esc((TPLS.find(t=>t[0]===B.tpl)||['', ''])[1])}</p></div><div class="sbact">${filt}${mode==='bl'?'<button class="btn" data-pl="tpl">Cambiar decorado</button>':''}<button class="btn pri" data-pl="pdf">Exportar PDF</button></div></div><div class="plsheet" id="plsheet">${planSVG(S.id,mode,true,shot)}</div><p class="note">${note}</p>${photosHTML(S)}`;
     side=mode==='bl'?blSide(S,B):liSide(S,B,SS)}
-  v.innerHTML=`<div class="plwrap">${list}<div class="plstage">${stage}</div>${side?`<aside class="plside">${side}</aside>`:''}</div>`}
+  v.innerHTML=`<div class="plwrap">${list}<div class="plstage">${stage}</div>${side?`<aside class="plside">${side}</aside>`:''}</div>`;fillPhotos()}
 const degN=r=>Math.round(((r%360)+360)%360);
-function blSide(S,B){let h=`<div class="plseg" role="group"><button data-pl="edit:escena" aria-pressed="${plEdit==='escena'}">Puesta en escena</button><button data-pl="edit:mueble" aria-pressed="${plEdit==='mueble'}">Mobiliario</button></div>`;
-  if(plEdit==='mueble'){const f=B.furn.find(x=>x.id===plItem);
-    h+=`<h3>Añadir mueble</h3><div class="fixgrid">${FURN.map(([id,n])=>`<button data-pl="addf:${id}">${n}</button>`).join('')}</div>`;
-    if(f){const d=fdef(f.k),round=d[4];h+=`<h3>${esc(f.label||d[1])}</h3>
-     <label class="fld"><span>Nombre en el plano</span><input type="text" value="${esc(f.label||'')}" placeholder="${esc(d[1])}" data-fk="label"></label>
-     <label class="fld"><span>${round?'Diámetro':'Ancho'} (${(f.w/100).toFixed(2)} m)</span><input type="range" min="15" max="700" step="5" value="${Math.round(f.w)}" data-fk="w"></label>
-     ${round?'':`<label class="fld"><span>Fondo (${(f.h/100).toFixed(2)} m)</span><input type="range" min="15" max="500" step="5" value="${Math.round(f.h)}" data-fk="h"></label>`}
-     ${round?'':`<label class="fld"><span>Orientación (${degN(f.rot||0)}°)</span><input type="range" min="0" max="355" step="5" value="${degN(f.rot||0)}" data-fk="rot"></label>`}
-     <div class="plbtns"><button class="btn sm" data-pl="fdup">Duplicar</button><button class="btn sm danger" data-pl="fdel">Quitar</button></div>`}
+function blSide(S,B){let h=`<div class="plseg three" role="group"><button data-pl="edit:escena" aria-pressed="${plEdit==='escena'}">Escena</button><button data-pl="edit:mueble" aria-pressed="${plEdit==='mueble'}">Muebles</button><button data-pl="edit:decor" aria-pressed="${plEdit==='decor'}">Decorado</button></div>`;
+  if(plEdit==='decor')return h+decorSide(S,B);
+  if(plEdit==='mueble'){const f=B.furn.find(x=>x.id===plItem&&!fdef(x.k)[5]);
+    h+=`<h3>Añadir mueble</h3><div class="fixgrid">${FURN.filter(x=>!x[5]).map(([id,n])=>`<button data-pl="addf:${id}">${n}</button>`).join('')}</div>`;
+    if(f)h+=furnProps(f);
     else h+='<p class="note">Elige un mueble en el plano para moverlo, girarlo, cambiar su tamaño o quitarlo.</p>';
     h+=`<h3>Decorado</h3><div class="plbtns"><button class="btn sm" data-pl="freset">Restaurar mobiliario</button><button class="btn sm" data-pl="fclear">Vaciar</button></div>`;
     return h}
@@ -1505,6 +1571,27 @@ function blSide(S,B){let h=`<div class="plseg" role="group"><button data-pl="edi
    ${np?`<label class="fld" style="margin-top:8px"><span>Orientación al final (${it.mrot!=null?degN(it.mrot)+'°':'automática'})</span><input type="range" min="0" max="359" value="${degN(endRot(it))}" data-plk="mrot"></label>${it.mrot!=null?'<div class="plbtns"><button class="btn sm" data-pl="mrotauto">Orientación automática</button></div>':''}<label class="fld" style="margin-top:8px"><span>Acción</span><input type="text" value="${esc(it.mnote||'')}" placeholder="${isC?'Ej.: travelling acompañando a Marta':'Ej.: cruza hasta la ventana y se sienta'}" data-plk="mnote"></label>`:''}
    <div class="plbtns" style="margin-top:10px"><button class="btn sm danger" data-pl="del">Quitar del plano</button></div>`}
   else h+='<p class="note">Elige un personaje o una cámara para girarlo, marcar su recorrido o cambiar la lente.</p>';
+  return h}
+function furnProps(f){const d=fdef(f.k),round=d[4];return`<h3>${esc(f.label||d[1])}</h3>
+     <label class="fld"><span>Nombre en el plano</span><input type="text" value="${esc(f.label||'')}" placeholder="${esc(d[1])}" data-fk="label"></label>
+     <label class="fld"><span>${round?'Diámetro':'Ancho'} (${(f.w/100).toFixed(2)} m)</span><input type="range" min="15" max="700" step="5" value="${Math.round(f.w)}" data-fk="w"></label>
+     ${round?'':`<label class="fld"><span>Fondo (${(f.h/100).toFixed(2)} m)</span><input type="range" min="15" max="500" step="5" value="${Math.round(f.h)}" data-fk="h"></label>`}
+     ${round?'':`<label class="fld"><span>Orientación (${degN(f.rot||0)}°)</span><input type="range" min="0" max="355" step="5" value="${degN(f.rot||0)}" data-fk="rot"></label>`}
+     <div class="plbtns"><button class="btn sm" data-pl="fdup">Duplicar</button><button class="btn sm danger" data-pl="fdel">Quitar</button></div>`}
+
+function decorSide(S,B){const a=(B.arch||[]).find(x=>x.id===plItem),z=B.furn.find(x=>x.id===plItem&&fdef(x.k)[5]);
+  let h=`<h3>Construir</h3><div class="fixgrid">${ARCH.map(([k,n])=>`<button data-pl="arch:${k}"${plDrawArch&&(B.arch.find(x=>x.id===plDrawArch)||{}).k===k?' class="on"':''}>${n}</button>`).join('')}</div>
+  ${plDrawArch?`<p class="note">Toca el plano para marcar cada punto${adef((B.arch.find(x=>x.id===plDrawArch)||{}).k)[3]===2?' (dos puntos: inicio y final)':''}. Los puntos se ajustan a la cuadrícula de 10 cm, a las esquinas cercanas y a líneas rectas.</p><div class="plbtns"><button class="btn sm pri" data-pl="aend">Terminar</button></div>`:'<p class="note">Elige qué construir y toca el plano para marcar sus puntos. Los muros, vallas, calles y caminos pueden tener tantos puntos como quieras.</p>'}
+  <h3>Zonas y estructura</h3><div class="fixgrid">${FURN.filter(x=>x[5]).map(([id,n])=>`<button data-pl="addf:${id}">${n}</button>`).join('')}</div>`;
+  if(a&&!plDrawArch){const d=adef(a.k),line=['calle','acera','camino','rio','muro','valla'].includes(a.k),P=a.pts||[];let L=0;for(let i=0;i<P.length-1;i++)L+=Math.hypot(P[i+1].x-P[i].x,P[i+1].y-P[i].y);
+    h+=`<h3>${d[1]} · ${(L/100).toFixed(2).replace('.',',')} m</h3>
+    <label class="fld"><span>${['calle','acera','camino','rio'].includes(a.k)?'Anchura':'Grosor'} (${((a.w??d[2])/100).toFixed(2).replace('.',',')} m)</span><input type="range" min="${['calle','acera','camino','rio'].includes(a.k)?30:4}" max="${['calle','acera','camino','rio'].includes(a.k)?600:40}" step="2" value="${a.w??d[2]}" data-ak="w"></label>
+    ${line&&P.length>2?`<label class="chk"><input type="checkbox" data-ak="curve"${a.curve?' checked':''}> Trazado curvo</label>`:''}
+    <div class="plbtns">${a.k==='puerta'?'<button class="btn sm" data-pl="aflip">Abrir hacia el otro lado</button><button class="btn sm" data-pl="arev">Cambiar bisagra</button>':''}${d[3]>2?'<button class="btn sm" data-pl="amore">Añadir puntos</button>':''}${P.length>2?'<button class="btn sm" data-pl="apop">Quitar último punto</button>':''}<button class="btn sm" data-pl="adup">Duplicar</button><button class="btn sm danger" data-pl="adel">Quitar</button></div>
+    <p class="note">Arrastra los puntos blancos para ajustar. Arrastra la línea para moverlo entero.</p>`}
+  else if(z)h+=furnProps(z);
+  else if(!plDrawArch)h+='<p class="note">Elige un elemento del plano para cambiar su tamaño, girarlo o quitarlo.</p>';
+  h+=`<h3>Decorado</h3><div class="plbtns">${(B.arch||[]).length?'<button class="btn sm" data-pl="aclear">Borrar construcción</button>':''}<button class="btn sm" data-pl="tpl">Cambiar plantilla</button></div>`;
   return h}
 function liSide(S,B,SS){const l=B.lights.find(x=>x.id===plItem),chars=B.items.filter(i=>i.t==='char').map(i=>i.ref),cams=B.items.filter(i=>i.t==='cam').map(i=>i.ref),SH=SS.find(x=>x.id===plShot);
   const vis=lightsFor(B,plShot);
@@ -1570,30 +1657,53 @@ function applyScheme(id,who){const S=curScene(),B=curBlk(),SH=sceneShots(S.id).f
   plItem=null;changed(true);renderPlan();toast(`${sc[1]}: ${n} aparatos para ${chars.map(x=>capN(x.ref)).join(', ')}${SH?' en el plano '+SH.n:''}`)}
 function auto3(){const B=curBlk();applyScheme('tres',B.items.filter(i=>i.t==='char').map(i=>i.ref))}
 
-async function planPDF(){await hasFS(true);const mode=plMode(),sc=plScenes().filter(s=>blkAll()[s.id]&&blkAll()[s.id].tpl);if(!sc.length){toast('Aún no hay escenas con blocking');return}
+function pdfDialog(){const mode=plMode(),sc=plScenes().filter(s=>blkAll()[s.id]&&blkAll()[s.id].tpl);if(!sc.length){toast('Aún no hay escenas con blocking');return}
+  const anyPh=sc.some(s=>locPhotos(s).length);
+  const rows=sc.map(s=>{const SS=sceneShots(s.id),B=blkAll()[s.id],nl=mode==='li'?(B.lights||[]).length:0;return`<div class="pdfsc"><label class="pdfh"><input type="checkbox" data-psc="${esc(s.id)}" checked><b>Escena ${s.n}</b><span>${esc(s.x.toUpperCase())}</span>${mode==='li'?`<small>${nl} luces</small>`:''}</label>
+    <div class="pdfshots"><label><input type="checkbox" data-pgen="${esc(s.id)}" checked> Vista general${mode==='li'&&SS.length?' (todos los planos a la vez)':''}</label>${SS.map(x=>`<label><input type="checkbox" data-pshot="${esc(s.id)}" value="${esc(x.id)}" checked> ${esc(shotLbl(x))}${mode==='li'?` <small>· ${lightsFor(B,x.id).length} luces</small>`:''}</label>`).join('')}${SS.length?'':'<small class="mute">Sin planos rayados en esta escena</small>'}</div></div>`}).join('');
+  modal(`<h2>Exportar ${mode==='li'?'plano de luces':'plano de cámara'}</h2><div class="bd"><p class="note" style="margin-top:0">Elige qué escenas y qué planos quieres en el PDF. Cada elemento marcado es una página.</p>
+    <div class="plbtns" style="margin-bottom:10px"><button class="btn sm" id="pdfAll">Marcar todo</button><button class="btn sm" id="pdfNone">Desmarcar todo</button><button class="btn sm" id="pdfGen">Solo vistas generales</button></div>
+    <div class="pdflist">${rows}</div>${anyPh?'<label class="chk"><input type="checkbox" id="pdfPh" checked> Incluir las fotos de la localización</label>':''}<p class="note" id="pdfCount"></p></div>
+    <div class="ft"><button class="btn" data-x="close">Cancelar</button><button class="btn pri" id="pdfGo">Exportar PDF</button></div>`,true);
+  const d=$('#dlg'),cbs=()=>[...d.querySelectorAll('[data-pgen],[data-pshot]')];
+  const count=()=>{const n=cbs().filter(c=>c.checked).length;$('#pdfCount').textContent=n?`${n} ${n===1?'página':'páginas'} de plano${$('#pdfPh')&&$('#pdfPh').checked?' más las fotos':''}`:'No hay nada marcado';$('#pdfGo').disabled=!n;
+    d.querySelectorAll('[data-psc]').forEach(h=>{const k=cbs().filter(c=>(c.dataset.pgen||c.dataset.pshot)===h.dataset.psc);const on=k.filter(c=>c.checked).length;h.checked=on>0;h.indeterminate=on>0&&on<k.length})};
+  d.addEventListener('change',e=>{const h=e.target.dataset.psc;if(h)cbs().filter(c=>(c.dataset.pgen||c.dataset.pshot)===h).forEach(c=>c.checked=e.target.checked);count()});
+  $('#pdfAll').onclick=()=>{cbs().forEach(c=>c.checked=true);count()};$('#pdfNone').onclick=()=>{cbs().forEach(c=>c.checked=false);count()};$('#pdfGen').onclick=()=>{cbs().forEach(c=>c.checked=!!c.dataset.pgen);count()};
+  $('#pdfGo').onclick=()=>{const sel=sc.map(s=>({s,gen:!!d.querySelector(`[data-pgen="${CSS.escape(s.id)}"]:checked`),shots:[...d.querySelectorAll(`[data-pshot="${CSS.escape(s.id)}"]:checked`)].map(c=>c.value)})).filter(x=>x.gen||x.shots.length);const ph=!!($('#pdfPh')&&$('#pdfPh').checked);closeModal();planPDF(sel,ph)};
+  count()}
+async function planPDF(sel,withPh){await hasFS(true);const mode=plMode();
   try{toast('Generando PDF…');const jsPDF=await loadPDF();const pdf=new jsPDF({unit:'in',format:st.paper==='a4'?'a4':'letter',orientation:'landscape'});const W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight(),M=.5;
-    const pages=[];for(const s of sc){const B=blkFix(blkAll()[s.id]);const SS=sceneShots(s.id);const per=mode==='li'&&B.lights.some(l=>l.shots&&l.shots.length);
-      if(per){const used=SS.filter(x=>B.lights.some(l=>l.shots&&l.shots.includes(x.id)));pages.push({s,shot:null,only:'common'});used.forEach(x=>pages.push({s,shot:x.id,SH:x}))}else pages.push({s,shot:null})}
-    for(let k=0;k<pages.length;k++){const {s,shot,SH,only}=pages[k],B=blkAll()[s.id];if(k)pdf.addPage();
-      pdf.setFont('helvetica','bold');pdf.setFontSize(13);pdf.setTextColor(25,25,25);pdf.text(`${mode==='li'?'Plano de luces':'Plano de cámara'} · Escena ${s.n}${SH?' · Plano '+SH.n:only?' · Luces comunes':''}`,M,M+.1);pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.setTextColor(110,110,110);pdf.text(`${s.x.toUpperCase()} · ${tabName(cur)}`,M,M+.32);
-      let svg;if(only){const keep=B.lights;B.lights=keep.filter(l=>!(l.shots&&l.shots.length));svg=planSVG(s.id,mode,false,null);B.lights=keep}else svg=planSVG(s.id,mode,false,shot);
+    const pages=[];for(const x of sel){const SS=sceneShots(x.s.id);if(x.gen)pages.push({s:x.s,shot:null,gen:x.shots.length>0||SS.length>0});x.shots.forEach(id=>{const SH=SS.find(z=>z.id===id);if(SH)pages.push({s:x.s,shot:id,SH})})}
+    let first=true;
+    for(const {s,shot,SH,gen} of pages){const B=blkFix(blkAll()[s.id]);if(!first)pdf.addPage();first=false;
+      pdf.setFont('helvetica','bold');pdf.setFontSize(13);pdf.setTextColor(25,25,25);pdf.text(`${mode==='li'?'Plano de luces':'Plano de cámara'} · Escena ${s.n}${SH?' · Plano '+SH.n:gen?' · Vista general':''}`,M,M+.1);pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.setTextColor(110,110,110);pdf.text(`${s.x.toUpperCase()} · ${tabName(cur)}`,M,M+.32);
+      const svg=planSVG(s.id,mode,false,shot);
       const iw=W*.66-M,ih=iw*PH/PW,jpg=await toJPG(svgURL(svg),PW/PH,false);pdf.addImage(jpg,'JPEG',M,M+.5,iw,ih);pdf.setDrawColor(200,200,200);pdf.rect(M,M+.5,iw,ih);
       let y=M+.62;const x=M+iw+.25,tw=W-x-M;const ln=(t,b,sz=9,c=40)=>{pdf.setFont('helvetica',b?'bold':'normal');pdf.setFontSize(sz);pdf.setTextColor(c,c,c);for(const l of pdf.splitTextToSize(t,tw)){if(y>H-M)return;pdf.text(l,x,y);y+=sz/72*1.35}};
       const cams=B.items.filter(i=>i.t==='cam'),chs=B.items.filter(i=>i.t==='char');
-      if(SH)ln(shotLbl(SH),1,10,20),y+=.08;
-      if(cams.length){ln('Cámaras',1,10,20);cams.forEach(c=>ln(`Cámara ${c.ref} · ${c.lens||'35 mm'}${c.path&&c.path.length?' · '+(c.mnote||'con movimiento'):''}`));y+=.08}
+      if(SH){ln(shotLbl(SH),1,10,20);y+=.08}
+      if(cams.length){ln('Cámaras',1,10,20);cams.forEach(c=>ln(`Cámara ${c.ref} · ${c.lens||'35 mm'}${SH&&c.ref===SH.cam?' (rueda este plano)':''}${c.path&&c.path.length?' · '+(c.mnote||'con movimiento'):''}`));y+=.08}
       if(chs.length){ln('Personajes',1,10,20);chs.forEach(c=>ln(`${capN(c.ref)}${c.path&&c.path.length?' · '+(c.mnote||'se desplaza'):''}`));y+=.08}
-      if(mode==='li'){const L=only?B.lights.filter(l=>!(l.shots&&l.shots.length)):lightsFor(B,shot);ln('Luces',1,10,20);if(!L.length)ln('Sin luces');L.forEach(l=>{const t=TEMPS.find(z=>z[0]===l.temp)||TEMPS[0];ln(`${lightName(l)}${l.role?' ('+ROLES[l.role]+')':''} · ${l.int??70} % · ${t[1]}${l.target?' · sobre '+capN(l.target):''}${!shot&&!only&&l.shots&&l.shots.length?' · solo plano '+l.shots.map(id=>(sceneShots(s.id).find(z=>z.id===id)||{}).n).join(', '):''}`)})}
+      if(mode==='li'){const L=lightsFor(B,shot);ln('Luces',1,10,20);if(!L.length)ln('Sin luces');L.forEach(l=>{const t=TEMPS.find(z=>z[0]===l.temp)||TEMPS[0];ln(`${lightName(l)}${l.role?' ('+ROLES[l.role]+')':''} · ${l.int??70} % · ${t[1]}${l.target?' · sobre '+capN(l.target):''}${!shot&&l.shots&&l.shots.length?' · solo plano '+l.shots.map(id=>(sceneShots(s.id).find(z=>z.id===id)||{}).n).join(', '):''}`)})}
       else if(B.furn&&B.furn.length){y+=.04;ln('Mobiliario',1,10,20);const cnt={};B.furn.forEach(f=>{const n=f.label||fdef(f.k)[1];cnt[n]=(cnt[n]||0)+1});ln(Object.entries(cnt).map(([n,c])=>c>1?`${n} ×${c}`:n).join(', '))}}
+    if(withPh){const done=new Set();for(const {s} of sel){const ph=locPhotos(s),k=locKey(s.x);if(!ph.length||done.has(k))continue;done.add(k);
+      for(let i=0;i<ph.length;i+=4){if(!first)pdf.addPage();first=false;pdf.setFont('helvetica','bold');pdf.setFontSize(13);pdf.setTextColor(25,25,25);pdf.text(`Fotos de la localización · ${k}`,M,M+.1);
+        const gw=(W-2*M-.25)/2,gh=(H-2*M-.55-.25)/2-.2;
+        for(let j=0;j<4&&i+j<ph.length;j++){const p=ph[i+j],v=await imgGet(phKey(p.id));if(!v)continue;const im=await loadImg(v),sc2=Math.min(gw/im.width,gh/im.height),w=im.width*sc2,h=im.height*sc2,x=M+(j%2)*(gw+.25),y=M+.45+Math.floor(j/2)*(gh+.45);
+          pdf.addImage(v,'JPEG',x+(gw-w)/2,y,w,h);if(p.note){pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.setTextColor(90,90,90);pdf.text(pdf.splitTextToSize(p.note,gw)[0],x,y+h+.18)}}}}}
     await writeOut(fileBase()+(mode==='li'?' - plano de luces.pdf':' - plano de camara.pdf'),pdf.output('blob'),{open:true})}catch(e){toast(e.message||String(e))}}
 /* eventos */
 $('#plview').addEventListener('pointerdown',e=>{const svg=e.target.closest('#plsvg');if(!svg)return;const h=e.target.closest('[data-pid]');const mode=plMode();
+  if(plDrawArch&&mode==='bl'&&plEdit==='decor'&&!(h&&h.dataset.h&&h.dataset.kind!=='arch')){const B=curBlk(),a=B.arch.find(x=>x.id===plDrawArch);if(a){const q=snapPt(svgPt(e),B,a,null),f0=a.pts[0];a.pts.push(q);if((adef(a.k)[3]===2&&a.pts.length>=2)||(a.pts.length>=4&&f0&&q.x===f0.x&&q.y===f0.y)){finishArch(B);if(a.pts.length>=4&&q.x===f0.x&&q.y===f0.y)toast('Forma cerrada')}changed(true);renderPlan();e.preventDefault();return}}
   if(plDraw&&mode==='bl'&&plEdit==='escena'&&!(h&&h.dataset.h)){const B=curBlk(),it=B.items.find(i=>i.id===plItem);if(it){const p=svgPt(e);(it.path=it.path||[]).push(p);changed(true);renderPlan();e.preventDefault();return}}
   if(!h){if(plItem){plItem=null;plDraw=false;renderPlan()}return}
+  if(plDrawArch){finishArch(curBlk())}
   if(plItem!==h.dataset.pid)plDraw=false;
-  plItem=h.dataset.pid;plDrag={id:h.dataset.pid,h:h.dataset.h||'body',light:h.dataset.kind==='light',furn:h.dataset.kind==='furn',x0:null};try{svg.setPointerCapture(e.pointerId)}catch{}e.preventDefault();renderPlan()});
+  plItem=h.dataset.pid;plDrag={id:h.dataset.pid,h:h.dataset.h||'body',light:h.dataset.kind==='light',furn:h.dataset.kind==='furn',arch:h.dataset.kind==='arch',p0:svgPt(e)};try{svg.setPointerCapture(e.pointerId)}catch{}e.preventDefault();renderPlan()});
 $('#plview').addEventListener('pointermove',e=>{if(!plDrag||!$('#plsvg'))return;const p=svgPt(e),B=curBlk();
-  if(plDrag.furn){const f=B.furn.find(x=>x.id===plDrag.id);if(!f)return;if(plDrag.h==='rot'){f.rot=Math.round(r2d(Math.atan2(p.y-f.y,p.x-f.x))/5)*5}else{f.x=p.x;f.y=p.y}}
+  if(plDrag.arch){const a=B.arch.find(x=>x.id===plDrag.id);if(!a)return;if(plDrag.h.startsWith('ap:')){const i=+plDrag.h.slice(3);a.pts[i]=snapPt(p,B,a,i)}else{const dx=Math.round((p.x-plDrag.p0.x)/10)*10,dy=Math.round((p.y-plDrag.p0.y)/10)*10;if(dx||dy){a.pts=a.pts.map(q=>({x:q.x+dx,y:q.y+dy}));plDrag.p0={x:plDrag.p0.x+dx,y:plDrag.p0.y+dy}}}}
+  else if(plDrag.furn){const f=B.furn.find(x=>x.id===plDrag.id);if(!f)return;if(plDrag.h==='rot'){f.rot=Math.round(r2d(Math.atan2(p.y-f.y,p.x-f.x))/5)*5}else{f.x=p.x;f.y=p.y}}
   else if(plDrag.light){const l=B.lights.find(x=>x.id===plDrag.id);if(!l)return;const pos=lightPos(l,B);
     if(plDrag.h==='rot'){l.rot=r2d(Math.atan2(p.y-pos.y,p.x-pos.x))}
     else if(pos.anch){const ch=B.items.find(i=>i.t==='char'&&i.ref===l.target),cam=B.items.find(i=>i.t==='cam'&&i.ref===l.cam)||B.items.find(i=>i.t==='cam');const ax=cam?Math.atan2(cam.y-ch.y,cam.x-ch.x):d2r(90);l.dist=Math.max(40,Math.hypot(p.x-ch.x,p.y-ch.y));l.rel=r2d(Math.atan2(p.y-ch.y,p.x-ch.x)-ax)}
@@ -1603,13 +1713,16 @@ $('#plview').addEventListener('pointermove',e=>{if(!plDrag||!$('#plsvg'))return;
   renderPlan(true)});
 const plUp=()=>{if(plDrag){plDrag=null;changed(true);renderPlan()}};
 $('#plview').addEventListener('pointerup',plUp);$('#plview').addEventListener('pointercancel',plUp);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&plDraw&&(st.space==='bl')){plDraw=false;renderPlan()}});
-$('#plview').addEventListener('click',e=>{const t=e.target.closest('[data-sc]');if(t){plWho=null;plSel=t.dataset.sc;plItem=null;plDraw=false;plShot=null;renderPlan();return}
-  const tp=e.target.closest('[data-tpl2]');if(tp){const B=curBlk();B.tpl=tp.dataset.tpl2;B.furn=tplFurn(B.tpl);changed(true);renderPlan();return}
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||st.space!=='bl')return;if(plDrawArch){finishArch(curBlk());changed(true);renderPlan()}else if(plDraw){plDraw=false;renderPlan()}});
+$('#plview').addEventListener('click',e=>{const t=e.target.closest('[data-sc]');if(t){plDrawArch=null;plWho=null;plSel=t.dataset.sc;plItem=null;plDraw=false;plShot=null;renderPlan();return}
+  const tp=e.target.closest('[data-tpl2]');if(tp){const B=curBlk();B.tpl=tp.dataset.tpl2;B.furn=tplFurn(B.tpl);if(B.tpl==='propio'){plEdit='decor';plItem=null;toast('Empieza por los muros: elige «Muro» y toca el plano')}else if(plEdit==='decor')plEdit='escena';changed(true);renderPlan();return}
+  const phb=e.target.closest('[data-ph]');if(phb){showPhoto(+phb.dataset.ph);return}
   const b=e.target.closest('[data-pl]');if(!b)return;const a=b.dataset.pl,S=curScene(),B=curBlk();if(a!=='lclear')plClr=0;
   if(a==='tpl'){B.tpl=null;renderPlan();return}
-  if(a==='pdf'){planPDF();return}
-  if(a.startsWith('edit:')){plEdit=a.slice(5);plItem=null;plDraw=false;renderPlan();return}
+  if(a==='pdf'){finishArch(B);pdfDialog();return}
+  if(a.startsWith('edit:')){finishArch(B);plEdit=a.slice(5);plItem=null;plDraw=false;renderPlan();return}
+  if(a==='phadd'){$('#plFile').click();return}
+  if(a!=='aend'&&!a.startsWith('arch:')&&plDrawArch)finishArch(B);
   if(a.startsWith('lay:')){layout(a.slice(4));return}
   if(a.startsWith('lsel:')){plItem=a.slice(5);renderPlan();return}
   if(a==='draw'){plDraw=true;renderPlan();toast('Toca el plano para marcar los puntos del recorrido');return}
@@ -1620,6 +1733,15 @@ $('#plview').addEventListener('click',e=>{const t=e.target.closest('[data-sc]');
   else if(a==='mrotauto'){const it=B.items.find(i=>i.id===plItem);if(it)delete it.mrot}
   else if(a==='mvdel'){const it=B.items.find(i=>i.id===plItem);if(it){delete it.path;delete it.mnote;delete it.mrot}plDraw=false}
   else if(a==='del'){const it=B.items.find(i=>i.id===plItem);B.items=B.items.filter(i=>i.id!==plItem);if(it&&it.t==='char')B.lights.forEach(l=>{if(l.target===it.ref){const p=lightPos(l,{items:[...B.items,it]});l.target='';l.x=p.x;l.y=p.y;l.rot=p.rot}});plItem=null;plDraw=false}
+  else if(a.startsWith('arch:')){finishArch(B);const k=a.slice(5),o={id:nid(),k,pts:[],w:adef(k)[2]};B.arch.push(o);plDrawArch=o.id;plItem=o.id;renderPlan();return}
+  else if(a==='aend'){finishArch(B)}
+  else if(a==='amore'){const o=B.arch.find(x=>x.id===plItem);if(o){plDrawArch=o.id;renderPlan();return}}
+  else if(a==='apop'){const o=B.arch.find(x=>x.id===plItem);if(o&&o.pts.length>2)o.pts.pop()}
+  else if(a==='aflip'){const o=B.arch.find(x=>x.id===plItem);if(o)o.flip=!o.flip}
+  else if(a==='arev'){const o=B.arch.find(x=>x.id===plItem);if(o){o.pts.reverse();o.flip=!o.flip}}
+  else if(a==='adup'){const o=B.arch.find(x=>x.id===plItem);if(o){const c={...o,id:nid(),pts:o.pts.map(q=>({x:Math.min(PW,q.x+40),y:Math.min(PH,q.y+40)}))};B.arch.push(c);plItem=c.id}}
+  else if(a==='adel'){B.arch=B.arch.filter(x=>x.id!==plItem);plItem=null}
+  else if(a==='aclear'){B.arch=[];plItem=null;toast('Construcción borrada')}
   else if(a.startsWith('addf:')){const k=a.slice(5),f=mkF(k,PW/2+(Math.random()-.5)*160,PH/2+(Math.random()-.5)*120);B.furn.push(f);plItem=f.id}
   else if(a==='fdup'){const f=B.furn.find(x=>x.id===plItem);if(f){const g={...f,id:nid(),x:Math.min(PW-20,f.x+40),y:Math.min(PH-20,f.y+40)};B.furn.push(g);plItem=g.id}}
   else if(a==='fdel'){B.furn=B.furn.filter(x=>x.id!==plItem);plItem=null}
@@ -1636,7 +1758,9 @@ $('#plview').addEventListener('click',e=>{const t=e.target.closest('[data-sc]');
     plItem=null;const n=n0-B.lights.length;toast(plShot?(n?`Quitadas ${n} luces del plano (las comunes se mantienen)`:'Este plano no tenía luces propias'):'Escena sin luces')}
   else if(a==='ldel'){B.lights=B.lights.filter(l=>l.id!==plItem);plItem=null}
   changed(true);renderPlan()});
+const lbl0=o=>`${['calle','acera','camino','rio'].includes(o.k)?'Anchura':'Grosor'} (${(o.w/100).toFixed(2).replace('.',',')} m)`;
 $('#plview').addEventListener('input',e=>{const B=curBlk();if(!B)return;const lbl=t=>{const s=e.target.closest('label')?.querySelector('span');if(s)s.textContent=t};
+  if(e.target.dataset.ak){const o=B.arch.find(x=>x.id===plItem);if(!o)return;const k=e.target.dataset.ak;if(k==='curve')return;o.w=+e.target.value;lbl(lbl0(o));renderPlan(true);changed(true);return}
   if(e.target.dataset.fk){const f=B.furn.find(x=>x.id===plItem);if(!f)return;const k=e.target.dataset.fk;if(k==='label')f.label=e.target.value;else{f[k]=+e.target.value;if(fdef(f.k)[4]&&k==='w')f.h=f.w}
     renderPlan(true);const rd=fdef(f.k)[4];if(k==='w')lbl(`${rd?'Diámetro':'Ancho'} (${(f.w/100).toFixed(2)} m)`);if(k==='h')lbl(`Fondo (${(f.h/100).toFixed(2)} m)`);if(k==='rot')lbl(`Orientación (${f.rot}°)`);changed(true);return}
   if(e.target.dataset.plk){const it=B.items.find(i=>i.id===plItem);if(!it)return;const k=e.target.dataset.plk;if(k==='rot')it.rot=+e.target.value;else if(k==='mrot')it.mrot=+e.target.value;else it[k]=e.target.value;renderPlan(true);if(k==='rot')lbl(`Orientación (${e.target.value}°)`);if(k==='mrot')lbl(`Orientación al final (${e.target.value}°)`);changed(true)}
@@ -1652,7 +1776,9 @@ $('#plview').addEventListener('change',e=>{if(e.target.classList.contains('plsel
     if(v==='*'){if(e.target.checked)delete l.shots;else l.shots=plShot?[plShot]:[]}else{const s2=new Set(l.shots||[]);e.target.checked?s2.add(v):s2.delete(v);l.shots=[...s2];if(!l.shots.length)delete l.shots}
     if(l.shots&&l.shots.length&&l.target){const SH=sceneShots(curScene().id).find(x=>x.id===l.shots[0]);if(SH&&l.shots.length===1)l.cam=SH.cam}
     if(plShot&&!lightsFor(B,plShot).includes(l))plItem=null;changed(true);renderPlan();return}
+  if(e.target.dataset.ak==='curve'){const o=curBlk().arch.find(x=>x.id===plItem);if(o){o.curve=e.target.checked;changed(true)}renderPlan();return}
   if(e.target.dataset.llk||e.target.dataset.plk==='lens'||e.target.dataset.fk==='label')renderPlan()});
+$('#plFile').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)addPhotos(f)});
 
 /* ---------- buscar ---------- */
 function openFind(){$('#find').hidden=false;const s=getSelection().toString();if(s&&!s.includes('\n'))$('#fq').value=s;$('#fq').focus();$('#fq').select();countFind()}
