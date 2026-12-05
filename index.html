@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="toma-build" content="749016cf26">
+<meta charset="utf-8"><meta name="toma-build" content="78011223f0">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Toma01</title>
@@ -257,6 +257,11 @@ body.sbmode .status>*:not(#st-save):not(.sp){display:none}
 .strip .spg{font-weight:600;text-align:right}.strip .scast{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.strip .ssh{font-size:11px;color:#0008}
 .stripact{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px 10px 28px;font-size:13px}.stripact select,.stripact input{height:32px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);padding:0 6px;font:inherit}.stripact input{flex:1;min-width:180px}
 .sscast{position:sticky;top:0}.sscast ol{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:4px;font-size:13px}.sscast li b{display:inline-block;min-width:22px}
+.csed details{border:1px solid var(--line);border-radius:10px;padding:6px 12px;margin:8px 0}.csed summary{font-weight:600;cursor:pointer;padding:4px 0}
+.csg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px 12px;margin:8px 0}
+.csf{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute)}.csf input,.csrow input{height:32px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);padding:0 8px;font:inherit;font-size:14px;min-width:0}
+.csscn{display:flex;flex-direction:column;gap:6px;margin:8px 0}.csrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0}.csrow>span{min-width:140px;font-size:13px}.csrow>input:not([style]){flex:1;min-width:150px}
+.cst{display:flex;flex-direction:column;font-size:11px;color:var(--mute)}.cst input{width:96px}
 .ssxo{display:flex;flex-direction:column;gap:8px}
 .ssxopt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}.ssxopt:has(input:checked){border-color:var(--acc);background:var(--accbg)}
 .ssxopt input{margin-top:3px}.ssxopt span{display:flex;flex-direction:column;gap:2px}.ssxopt small{color:var(--mute);font-size:13px;line-height:1.35}
@@ -1927,37 +1932,19 @@ async function ssPDF(un){await hasFS(true);const S=ssState(),D=ssData();ssClean(
       y+=.18});
     if(y>H-M-.4-D.castOrder.length*.16){pdf.addPage();head()}pdf.setFont('helvetica','bold');pdf.setFontSize(10);pdf.setTextColor(20,20,20);pdf.text('Reparto',M,y+.1);y+=.28;pdf.setFont('helvetica','normal');pdf.setFontSize(9);D.castOrder.forEach(n=>{if(y>H-M){pdf.addPage();head()}pdf.text(`${D.castId.get(n)}  ${capN(n)}`,M,y);y+=.17});
     await writeOut(fileBase()+' - stripboard.pdf',pdf.output('blob'),{open:true})}catch(e){toast(e.message||String(e))}}
-async function callSheetPDF(list){await hasFS(true);const S=ssState(),D=ssData();ssClean(D);list=(Array.isArray(list)?list:[list]).filter(i=>S.days[i]);if(!list.length)return;
-  try{toast('Generando call sheet…');const jsPDF=await loadPDF();const pdf=new jsPDF({unit:'in',format:st.paper==='a4'?'a4':'letter'});const W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight(),M=.55;let y=M;
-    for(let li=0;li<list.length;li++){const i=list[li],d=S.days[i];if(li)pdf.addPage();y=M;
-    const sc=d.sc.map(id=>D.map.get(id)).filter(Boolean),e=sc.reduce((a,s)=>a+s.eighths,0),cast=[...new Set(sc.flatMap(s=>s.cast))].sort((a,b)=>D.castId.get(a)-D.castId.get(b)),locs=[...new Set(sc.map(s=>s.loc).filter(Boolean))],call=d.call||S.call;
-    const ln=(t,sz=10,b=0,c=20,x=M)=>{pdf.setFont('helvetica',b?'bold':'normal');pdf.setFontSize(sz);pdf.setTextColor(c,c,c);pdf.text(t,x,y)};
-    pdf.setFillColor(30,30,30);pdf.rect(0,0,W,1.05,'F');pdf.setTextColor(255,255,255);pdf.setFont('helvetica','bold');pdf.setFontSize(20);pdf.text('CALL SHEET · ORDEN DE RODAJE',M,.5);pdf.setFontSize(11);pdf.setFont('helvetica','normal');pdf.text(`${tabName(cur)} · Día ${i+1} de ${S.days.length}`,M,.78);
-    pdf.setFont('helvetica','bold');pdf.setFontSize(22);pdf.text(call,W-M,.55,{align:'right'});pdf.setFontSize(9);pdf.setFont('helvetica','normal');pdf.text('CITACIÓN GENERAL',W-M,.78,{align:'right'});
-    y=1.4;ln(ssDate(i)?fmtDate(ssDate(i)):'Fecha por definir',13,1);y+=.3;ln(`${sc.length} escenas · ${eighthsTxt(e)} páginas`,10,0,80);y+=.35;
-    ln('LOCALIZACIONES',9,1,110);y+=.2;locs.forEach(l=>{ln(l,11,1);y+=.2});y+=.15;
-    ln('ESCENAS',9,1,110);y+=.12;
-    const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
-    sc.forEach(s=>{if(y>H-1.5){pdf.addPage();y=M}const rh=.46;pdf.setFillColor(...hex(ssColor(s)));pdf.setDrawColor(180,180,180);pdf.rect(M,y,W-2*M,rh,'FD');
-      pdf.setFont('helvetica','bold');pdf.setFontSize(11);pdf.setTextColor(20,20,20);pdf.text(String(s.n),M+.08,y+.19);pdf.setFontSize(9);pdf.text(`${s.ie} · ${s.loc} · ${s.tod||s.dn}`.slice(0,90),M+.5,y+.19);
-      pdf.setFont('helvetica','normal');pdf.setFontSize(8.5);pdf.setTextColor(70,70,70);pdf.text((pdf.splitTextToSize((s.syn||'')+(S.notes[s.id]?' · Nota: '+S.notes[s.id]:''),W-2*M-2.2)[0])||'',M+.5,y+.37);
-      pdf.setTextColor(20,20,20);pdf.text(`${eighthsTxt(s.eighths)} pág.`,W-M-1.5,y+.19);pdf.text(`Reparto: ${s.cast.map(n=>D.castId.get(n)).join(', ')||'—'}`,W-M-1.5,y+.37);y+=rh+.06});
-    y+=.25;if(y>H-1.2-cast.length*.22){pdf.addPage();y=M}ln('REPARTO',9,1,110);y+=.12;
-    pdf.setFont('helvetica','bold');pdf.setFontSize(8);pdf.setTextColor(110,110,110);pdf.text('Nº',M+.05,y+.12);pdf.text('PERSONAJE',M+.45,y+.12);pdf.text('CITACIÓN',M+3.2,y+.12);pdf.text('ESCENAS',M+4.3,y+.12);y+=.18;
-    cast.forEach(n=>{pdf.setDrawColor(210,210,210);pdf.line(M,y,W-M,y);pdf.setFont('helvetica','bold');pdf.setFontSize(10);pdf.setTextColor(20,20,20);pdf.text(String(D.castId.get(n)),M+.05,y+.17);pdf.text(capN(n),M+.45,y+.17);pdf.setFont('helvetica','normal');pdf.text(call,M+3.2,y+.17);pdf.text(sc.filter(s=>s.cast.includes(n)).map(s=>s.n).join(', '),M+4.3,y+.17);y+=.26});
-    if(d.note){y+=.3;ln('NOTAS',9,1,110);y+=.2;pdf.setFont('helvetica','normal');pdf.setFontSize(10);pdf.splitTextToSize(d.note,W-2*M).forEach(l=>{pdf.text(l,M,y);y+=.18})}}
-    await writeOut(fileBase()+(list.length===1?` - call sheet dia ${list[0]+1}.pdf`:` - call sheets dias ${list.map(i=>i+1).join('-')}.pdf`),pdf.output('blob'),{open:true})}catch(e){toast(e.message||String(e))}}
 /* exportaciones del plan de rodaje */
 function ssExportDialog(){const S=ssState(),D=ssData();ssClean(D);if(!S.days.length){toast('Primero crea los días de rodaje');return}
-  const opts=[['schedule','Shooting schedule','El plan completo: qué escenas se ruedan cada día, en qué localización y con qué actores (con sus nombres), con descripción y notas.'],['strip','Stripboard','La versión en tiras: una tira de color por escena, agrupadas por día. También llamado production board.'],['call','Call sheet','La hoja de citación (orden de rodaje) de cada día elegido: horario, localizaciones, escenas y reparto con su hora.'],['oneliner','One-liner','Un resumen del plan con una sola línea por escena.']];
+  const opts=[['schedule','Shooting schedule','El plan completo: qué escenas se ruedan cada día, en qué localización y con qué actores (con sus nombres), con descripción y notas.'],['strip','Stripboard','La versión en tiras: una tira de color por escena, agrupadas por día. También llamado production board.'],['call','Call sheet','La orden de rodaje de cada día elegido: equipo, meteorología, horario, localizaciones, secuencias, actores con sus horas, figuración, citación del equipo y notas por departamento.'],['oneliner','One-liner','Un resumen del plan con una línea por escena y un corte «Fin del día» entre jornadas.']];
   modal(`<h2>Exportar plan de rodaje</h2><div class="bd"><div class="ssxo">${opts.map(([k,n,d],i)=>`<label class="ssxopt"><input type="radio" name="ssx" value="${k}"${i===0?' checked':''}><span><b>${n}</b><small>${d}</small></span></label>`).join('')}</div>
     <div id="ssxDays" hidden><p class="note" style="margin:10px 0 6px">Días de la hoja de citación</p><div class="plbtns" style="margin-bottom:6px"><button class="btn sm" id="ssxAll">Todos</button><button class="btn sm" id="ssxNone">Ninguno</button></div><div class="ssxd">${S.days.map((d,i)=>`<label><input type="checkbox" data-ssxd="${i}"${i===0?' checked':''}> Día ${i+1}${ssDate(i)?' · '+fmtDate(ssDate(i)):''} <small>· ${d.sc.length} esc.</small></label>`).join('')}</div></div>
+    <div id="ssxOL" hidden class="ssxd" style="margin-top:8px"><label><input type="checkbox" id="olTwo" checked> Tiras de dos líneas (con sinopsis y reparto)</label><label><input type="checkbox" id="olCol" checked> Colores de las tiras</label><label><input type="checkbox" id="olNP"> Nueva página por cada día</label><label><input type="checkbox" id="olCov"> Portada con el reparto numerado</label></div>
+    <p class="note" id="ssxCSn" hidden>Para rellenar equipo, actores, meteorología, horarios y figuración, usa el botón «Call sheet» de cada día.</p>
     <label class="chk" id="ssxUnW"><input type="checkbox" id="ssxUn"${D.scenes.length>S.days.reduce((a,d)=>a+d.sc.length,0)?' checked':''}> Incluir las escenas sin programar al final</label></div>
     <div class="ft"><button class="btn" data-x="close">Cancelar</button><button class="btn pri" id="ssxGo">Exportar PDF</button></div>`,true);
-  const d=$('#dlg'),upd=()=>{const k=d.querySelector('[name=ssx]:checked').value;$('#ssxDays').hidden=k!=='call';$('#ssxUnW').hidden=k==='call';$('#ssxGo').disabled=k==='call'&&!d.querySelector('[data-ssxd]:checked')};
+  const d=$('#dlg'),upd=()=>{const k=d.querySelector('[name=ssx]:checked').value;$('#ssxDays').hidden=k!=='call';$('#ssxCSn').hidden=k!=='call';$('#ssxOL').hidden=k!=='oneliner';$('#ssxUnW').hidden=k==='call';$('#ssxGo').disabled=k==='call'&&!d.querySelector('[data-ssxd]:checked')};
   d.addEventListener('change',upd);$('#ssxAll').onclick=()=>{d.querySelectorAll('[data-ssxd]').forEach(c=>c.checked=true);upd()};$('#ssxNone').onclick=()=>{d.querySelectorAll('[data-ssxd]').forEach(c=>c.checked=false);upd()};
   $('#ssxGo').onclick=()=>{const k=d.querySelector('[name=ssx]:checked').value,days=[...d.querySelectorAll('[data-ssxd]:checked')].map(c=>+c.dataset.ssxd),un=$('#ssxUn').checked;closeModal();
-    if(k==='strip')ssPDF(un);else if(k==='call')callSheetPDF(days);else if(k==='schedule')ssSchedulePDF(un);else ssOneLinerPDF(un)};upd()}
+    if(k==='strip')ssPDF(un);else if(k==='call')callSheetPDF(days);else if(k==='schedule')ssSchedulePDF(un);else ssOneLinerPDF(un,{two:$('#olTwo').checked,color:$('#olCol').checked,newpage:$('#olNP').checked,cover:$('#olCov').checked})};upd()}
 const hexRGB=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 function ssGroups(D,un){const S=ssState(),g=S.days.map((d,i)=>({i,d,sc:d.sc.map(id=>D.map.get(id)).filter(Boolean)}));if(un){const used=new Set(S.days.flatMap(d=>d.sc)),rest=D.scenes.filter(s=>!used.has(s.id));if(rest.length)g.push({i:-1,d:null,sc:rest})}return g}
 async function ssSchedulePDF(un){await hasFS(true);const S=ssState(),D=ssData();ssClean(D);
@@ -1980,25 +1967,104 @@ async function ssSchedulePDF(un){await hasFS(true);const S=ssState(),D=ssData();
     if(y>H-1-D.castOrder.length*.17)np();pdf.setFont('helvetica','bold');pdf.setFontSize(11);pdf.setTextColor(20,20,20);pdf.text('REPARTO',M,y+.1);y+=.32;pdf.setFont('helvetica','normal');pdf.setFontSize(10);
     D.castOrder.forEach(n=>{if(y>H-.8)np();const days=S.days.map((d,i)=>d.sc.some(id=>D.map.get(id)?.cast.includes(n))?i+1:0).filter(Boolean);pdf.text(`${D.castId.get(n)}. ${capN(n)}`,M,y);pdf.setTextColor(100,100,100);pdf.text(days.length?`Días: ${days.join(', ')}`:'',M+2.4,y);pdf.setTextColor(20,20,20);y+=.19});
     foot();await writeOut(fileBase()+' - shooting schedule.pdf',pdf.output('blob'),{open:true})}catch(e){toast(e.message||String(e))}}
-async function ssOneLinerPDF(un){await hasFS(true);const S=ssState(),D=ssData();ssClean(D);
-  try{toast('Generando one-liner…');const jsPDF=await loadPDF();const pdf=new jsPDF({unit:'in',format:st.paper==='a4'?'a4':'letter'});const W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight(),M=.55;let y=M;
-    const C=[[0,'ESC'],[.45,'I/E'],[.95,'LOCALIZACIÓN'],[4.3,'MOMENTO'],[5.5,'PÁG.'],[6.05,'REPARTO']],sx=(W-2*M)/7.3;
-    const head=()=>{pdf.setFont('helvetica','bold');pdf.setFontSize(13);pdf.setTextColor(20,20,20);pdf.text(`ONE-LINER · ${tabName(cur)}`,M,y+.1);y+=.32;pdf.setFontSize(7.5);pdf.setTextColor(120,120,120);C.forEach(c=>pdf.text(c[1],M+c[0]*sx,y));y+=.08;pdf.setDrawColor(160,160,160);pdf.line(M,y,W-M,y);y+=.17};
+/* call sheet (orden de rodaje) y one-liner según plantillas */
+const CS_EQ=[['director','Director'],['dirteam','Equipo dirección'],['prod','Producción'],['sonido','Sonido'],['maqcab','Maquinistas cabeza caliente'],['dirfoto','Director de fotografía'],['camara','Cámara'],['elec','Eléctricos / maq.'],['vest','Vestuario'],['deco','Decoración'],['atrezo','Atrezo'],['mup','Make-up'],['esp','Coord. acc. / especialistas']];
+const CS_DEP=[['deco','Deco. / atrezo'],['veh','Vehículos'],['vest','Vestuario'],['mup','Make-up'],['foto','Fotog. / cámara'],['sonido','Sonido'],['efx','Efectos especiales']];
+const CS_CREW=[['productora','Productora'],['director','Director/a'],['dirprod','Director/a de producción'],['dirfoto','Director/a de fotografía'],['dirarte','Director/a de arte'],['figurinista','Figurinista'],['maquillaje','Maquillaje / peluquería'],['sonido','Jefe/a de sonido']];
+const tAdd=(t,m)=>{const[a,b]=String(t||'08:00').split(':').map(Number);let x=(a*60+(b||0)+m+1440)%1440;return`${String(Math.floor(x/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`};
+const hh=t=>t?String(t).replace(':','h'):'';
+function csRoot(i){const S=ssState(),d=S.days[i];S.prod=S.prod||{};S.actors=S.actors||{};S.crono=S.crono||{};d.cs=d.cs||{};const c=d.cs;c.act=c.act||{};c.fig=c.fig||[];c.eq=c.eq||{};c.dep=c.dep||{};return{prod:S.prod,actors:S.actors,crono:S.crono,cs:c}}
+function getP(o,p){return p.split('.').reduce((a,k)=>a==null?a:a[k],o)}
+function setP(o,p,v){const k=p.split('.');let a=o;for(let i=0;i<k.length-1;i++){if(a[k[i]]==null||typeof a[k[i]]!=='object')a[k[i]]=/^\d+$/.test(k[i+1])?[]:{};a=a[k[i]]}a[k[k.length-1]]=v}
+function csActTimes(c,call,n){const a=c.act[n]||{};return{recog:a.recog||tAdd(call,-10),mup:a.mup||call,vest:a.vest||tAdd(call,20),listos:a.listos||tAdd(call,55)}}
+function csEditor(i){const S=ssState(),D=ssData();ssClean(D);const d=S.days[i];if(!d)return;const R=csRoot(i),c=R.cs,call=d.call||S.call;
+  const sc=d.sc.map(id=>D.map.get(id)).filter(Boolean),cast=[...new Set(sc.flatMap(s=>s.cast))].sort((a,b)=>D.castId.get(a)-D.castId.get(b));
+  const inp=(k,ph='',type='text',w='')=>`<input type="${type}" data-k="${k}" value="${esc(getP(R,k)??'')}" placeholder="${esc(ph)}"${w?` style="width:${w}"`:''}>`;
+  const F=(l,h)=>`<label class="csf"><span>${l}</span>${h}</label>`;
+  const figRows=()=>c.fig.map((f,j)=>`<div class="csrow">${inp(`cs.fig.${j}.desc`,'Periodistas, 2 policías')}${inp(`cs.fig.${j}.sec`,'Sec.','text','70px')}${inp(`cs.fig.${j}.tipo`,'Tipo (PPM…)','text','90px')}${inp(`cs.fig.${j}.cit`,call,'time','110px')}${inp(`cs.fig.${j}.listos`,'','time','110px')}<button class="btn sm" data-csdel="${j}" aria-label="Quitar">✕</button></div>`).join('');
+  modal(`<h2>Call sheet · Día ${i+1}${ssDate(i)?' · '+fmtDate(ssDate(i)):''}</h2><div class="bd csed">
+   <p class="note" style="margin-top:0">Los campos vacíos usan valores por defecto (la hora de citación ${call}). Los datos de <b>Producción</b> y <b>Reparto</b> son comunes a todos los días.</p>
+   <details open><summary>Producción y equipo técnico</summary><div class="csg">${CS_CREW.map(([k,l])=>F(l,inp('prod.'+k))).join('')}${F('Móviles producción',inp('prod.movprod','Nombre: 600 000 000 · Nombre: …'))}${F('Móviles dirección',inp('prod.movdir','Nombre: 600 000 000 · …'))}</div></details>
+   <details open><summary>Jornada</summary><div class="csg">${F('Citación',`<input type="time" value="${esc(call)}" data-dcall="1">`)}${F('Fin de jornada',inp('cs.fin','','time'))}${F('Listos para rodar',inp('cs.listos','','time'))}${F('Previsión meteo',inp('cs.meteo','Sol, nubes…'))}${F('Tª mín. (ºC)',inp('cs.tmin','','text'))}${F('Tª máx. (ºC)',inp('cs.tmax','','text'))}${F('Amanece',inp('cs.amanece','','time'))}${F('Atardece',inp('cs.atardece','','time'))}${F('Prob. de lluvia (%)',inp('cs.lluvia'))}${F('Make-up / vestuario',inp('cs.mupLoc','Dirección'))}${F('Descanso de actores',inp('cs.descanso','Lugar'))}</div>${F('Nota',inp('cs.nota','Ej.: apagar móviles en rodaje'))}</details>
+   <details open><summary>Secuencias del día</summary><div class="csscn">${sc.map(s=>`<div class="csrow"><b>${s.n}</b><span>${esc(s.ie)} · ${esc(s.loc)}</span>${inp(`crono.${s.id}.ano`,'Año','text','70px')}${inp(`crono.${s.id}.dia`,'Día','text','60px')}</div>`).join('')}</div><p class="note">Crono: año y día del relato en que ocurre cada secuencia (opcional).</p></details>
+   <details open><summary>Reparto</summary><div class="csscn">${cast.map(n=>{const t=csActTimes(c,call,n);return`<div class="csrow"><b>${D.castId.get(n)}</b><span>${esc(capN(n))}</span>${inp('actors.'+n,'Actor / actriz')}${['recog','mup','vest','listos'].map(k=>`<label class="cst"><small>${{recog:'Recog.',mup:'M/up',vest:'Vest.',listos:'Listos'}[k]}</small><input type="time" data-k="cs.act.${n}.${k}" value="${esc((c.act[n]||{})[k]||'')}" placeholder="${t[k]}"></label>`).join('')}</div>`}).join('')||'<p class="mute">Sin personajes este día</p>'}</div><p class="note">Horas vacías: recogida 10 min antes de la citación, maquillaje a la citación, vestuario +20 min y listos +55 min.</p></details>
+   <details><summary>Figuración especial</summary><div id="csFig">${figRows()}</div><button class="btn sm" id="csFigAdd">Añadir figuración</button></details>
+   <details><summary>Citación del equipo</summary><div class="csg">${CS_EQ.map(([k,l])=>F(l,inp('cs.eq.'+k,call))).join('')}</div></details>
+   <details><summary>Notas por departamento</summary>${CS_DEP.map(([k,l])=>`<div class="csrow"><b style="min-width:120px">${l}</b>${inp(`cs.dep.${k}.sec`,'Sec.','text','80px')}${inp(`cs.dep.${k}.txt`,'')}</div>`).join('')}</details>
+  </div><div class="ft"><button class="btn" data-x="close">Cerrar</button><button class="btn pri" id="csGo">Exportar call sheet</button></div>`,true);
+  const dlg=$('#dlg');
+  dlg.addEventListener('change',e=>{const t=e.target;if(t.dataset.k){setP(R,t.dataset.k,t.value);changed(true)}else if(t.dataset.dcall){d.call=t.value;changed(true)}});
+  dlg.addEventListener('click',e=>{const x=e.target.closest('[data-csdel]');if(x){c.fig.splice(+x.dataset.csdel,1);changed(true);$('#csFig').innerHTML=figRows()}});
+  $('#csFigAdd').onclick=()=>{c.fig.push({});changed(true);$('#csFig').innerHTML=figRows()};
+  $('#csGo').onclick=()=>{dlg.querySelectorAll('input[data-k]').forEach(t=>{if(getP(R,t.dataset.k)!==t.value&&!(t.value===''&&getP(R,t.dataset.k)==null))setP(R,t.dataset.k,t.value)});changed(true);closeModal();callSheetPDF([i])}}
+function csTable(pdf,x,y,cols,rows,o={}){const fs=o.fs||9,rh=o.rh||.24,hh2=o.hh||.24,M=.5,H=pdf.internal.pageSize.getHeight();let yy=y;
+  const cell=(t,cx,cw,cy,h,al,bold,ital)=>{pdf.setFont('helvetica',bold&&ital?'bolditalic':bold?'bold':ital?'italic':'normal');const L=Array.isArray(t)?t:[t];const n=L.length;L.forEach((l,k)=>{const ty=cy+h/2+(k-(n-1)/2)*fs/72*1.1+fs/72*.35;const s=pdf.splitTextToSize(String(l??''),cw-.08)[0]||'';pdf.text(s,al==='left'?cx+.06:cx+cw/2,ty,{align:al==='left'?'left':'center'})})};
+  if(o.head!==false){pdf.setFontSize(o.hfs||fs);pdf.setTextColor(20,20,20);if(o.hfill){pdf.setFillColor(...o.hfill);pdf.rect(x,yy,cols.reduce((a,c)=>a+c.w,0),hh2,'F')}let cx=x;cols.forEach(c=>{pdf.setDrawColor(40,40,40);pdf.rect(cx,yy,c.w,hh2);cell(c.l,cx,c.w,yy,hh2,'center',true);cx+=c.w});yy+=hh2}
+  rows.forEach(r=>{const h=r.h||rh;if(yy+h>H-M){pdf.addPage();yy=M}let cx=x;pdf.setFontSize(fs);pdf.setTextColor(20,20,20);cols.forEach((c,k)=>{pdf.setDrawColor(o.lc||120,o.lc||120,o.lc||120);pdf.rect(cx,yy,c.w,h);const v=r.c?r.c[k]:r[k];if(v&&typeof v==='object'&&!Array.isArray(v)){cell(v.t,cx,c.w,yy,h,v.al||c.al,v.b,v.i)}else cell(v,cx,c.w,yy,h,c.al,c.b,c.i);cx+=c.w});yy+=h});
+  pdf.setLineWidth(.012);pdf.setDrawColor(20,20,20);pdf.rect(x,y,cols.reduce((a,c)=>a+c.w,0),yy-y);pdf.setLineWidth(.007);return yy}
+function callSheetPage(pdf,i,S,D){const d=S.days[i],R=csRoot(i),c=R.cs,P=R.prod,call=d.call||S.call,W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight(),M=.5,CW=W-2*M;let y=.55;
+  const sc=d.sc.map(id=>D.map.get(id)).filter(Boolean),cast=[...new Set(sc.flatMap(s=>s.cast))].sort((a,b)=>D.castId.get(a)-D.castId.get(b)),locs=[...new Set(sc.map(s=>s.loc).filter(Boolean))],e=sc.reduce((a,s)=>a+s.eighths,0);
+  const T=(t,x,yy,sz,st2='normal',al='left',col=20)=>{pdf.setFont('helvetica',st2);pdf.setFontSize(sz);pdf.setTextColor(col,col,col);pdf.text(String(t??''),x,yy,{align:al})};
+  // cabecera
+  pdf.setFont('helvetica','normal');pdf.setFontSize(14);pdf.splitTextToSize((P.productora||'NOMBRE DE LA PRODUCTORA').toUpperCase(),2.1).slice(0,2).forEach((l,k)=>T(l,M,y+.18+k*.24,14));
+  const crewL=[['DIRECTOR/A','director'],['DIR. PRODUCCIÓN','dirprod'],['DIR. FOTOGRAFÍA','dirfoto'],['DIR. ARTE','dirarte']],crewR=[['FIGURINISTA','figurinista'],['MAQUILLAJE/PELUQ.','maquillaje'],['JEFE/A SONIDO','sonido']];
+  crewL.forEach(([l,k],j)=>{T(l+':',M,y+.82+j*.14,6.5);T(P[k]||'',M+1.15,y+.82+j*.14,6.5)});crewR.forEach(([l,k],j)=>{T(l+':',W-M-2.35,y+.82+j*.14,6.5);T(P[k]||'',W-M-1.15,y+.82+j*.14,6.5)});
+  let tfs=26,tl;do{pdf.setFont('helvetica','bold');pdf.setFontSize(tfs);tl=pdf.splitTextToSize((tabName(cur)||'').toUpperCase(),2.75);tfs-=1}while((tl.length>3||tl.some(l=>(pdf.getTextWidth?pdf.getTextWidth(l):0)>2.8))&&tfs>12);tfs++;const tlh=tfs/72*1.08;tl.slice(0,3).forEach((l,k)=>T(l,W/2,y+.32+k*tlh+(3-Math.min(3,tl.length))*tlh/2,tfs,'bold','center'));
+  y=1.88;pdf.setFillColor(128,128,128);pdf.rect(M,y,CW,.48,'F');T(`ORDEN DE RODAJE ${i+1}`,W/2,y+.2,12,'bold','center',255);const dt=ssDate(i);T(dt?dt.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).replace(/^./,m=>m.toUpperCase()):'Fecha por definir',W/2,y+.4,11,'bold','center',255);y+=.62;
+  T(`Prev. Meteo.: ${c.meteo||'—'}   Tª mín: ${c.tmin?c.tmin+' ºC':'—'} / Tª máx: ${c.tmax?c.tmax+' ºC':'—'}`,M+.12,y,8.5);T(`Amanece: ${c.amanece?hh(c.amanece):'—'}   /  Atardece: ${c.atardece?hh(c.atardece):'—'}   Prob. de lluvia: ${c.lluvia?c.lluvia+'%':'—'}`,M+.12,y+.17,8.5);
+  pdf.setFont('helvetica','normal');pdf.setFontSize(12.5);const hs=`HORARIO: `,hv=`${hh(call)}${c.fin?' – '+hh(c.fin):''}`;const wv=pdf.getTextWidth?pdf.getTextWidth(hv):1.2;T(hs,W-M-wv-.05,y+.02,12.5,'normal','right');T(hv,W-M,y+.02,12.5,'bold','right');pdf.setDrawColor(20,20,20);pdf.line(W-M-wv-1,y+.06,W-M,y+.06);T(`listos para rodar: ${hh(c.listos||tAdd(call,60))}`,W-M-.15,y+.24,9.5,'bold','right');y+=.42;
+  // móviles
+  pdf.setDrawColor(20,20,20);pdf.setLineWidth(.012);pdf.rect(M,y,CW,.5);pdf.setLineWidth(.007);T('Móviles :',M+.12,y+.17,9,'bold');T('PRODUCCIÓN :',M+1.0,y+.17,8.5);T(P.movprod||'',M+2.1,y+.17,8.5);T('DIRECCIÓN :',M+1.0,y+.34,8.5);T(P.movdir||'',M+2.1,y+.34,8.5);y+=.72;
+  // localizaciones
+  T('Localizaciones :',M+.12,y,9,'bold');locs.forEach((l,k)=>T(`${k+1}. ${l}`,M+1.2,y+k*.16,8.5));T('Make/Up – Vest. :',W/2+.6,y,9,'bold');T(c.mupLoc||'—',W/2+2.05,y,8.5);T('Descanso de actores:',W/2+.6,y+.16,9,'bold');T(c.descanso||'—',W/2+2.05,y+.16,8.5);
+  y+=Math.max(2,locs.length)*.16+.22;if(c.nota){T('NOTA:',M+.12,y,9,'bold');T(pdf.splitTextToSize('- '+c.nota,CW-.6)[0],M+.6,y+.18,8.5,'bold');y+=.36}else y+=.05;
+  // secuencias
+  const sCols=[{l:'SECUENCIA',w:.85,al:'c'},{l:'EFECTO',w:.85},{l:['DECORADO / SINOPSIS'],w:2.85},{l:'PERSONAJES',w:1.15},{l:'Crono',w:.85},{l:'PGS.',w:.55},{l:'LOC.',w:.4}];
+  y=csTable(pdf,M,y,sCols,sc.map(s=>{const cr=R.crono[s.id]||{};return{h:.34,c:[String(s.n),`${s.ie}/${s.dn==='NOCHE'?'NOCHE':s.dn==='CREPÚSCULO'?(s.tod||'DÍA'):'DÍA'}`,{t:[s.loc,s.syn.length>60?s.syn.slice(0,58)+'…':s.syn],b:false},s.cast.map(n=>D.castId.get(n)).join(', ')||'—',(cr.ano||cr.dia)?[cr.ano?'Año: '+cr.ano:'',cr.dia?'Día: '+cr.dia:''].filter(Boolean):'',eighthsTxt(s.eighths),String(locs.indexOf(s.loc)+1)]}}),{fs:8.5});
+  pdf.setLineWidth(.012);pdf.rect(W-M-2.6,y,2.6,.2);pdf.setLineWidth(.007);T('TOTAL PAGS:',W-M-2.5,y+.14,8,'bold');T(eighthsTxt(e),W-M-.7,y+.14,9,'bold','center');y+=.34;
+  // actores
+  const aCols=[{l:'ACTOR/ACTRIZ',w:1.6},{l:'PERSONAJE',w:1.25},{l:'SECUENCIAS',w:1.2},{l:'RECOG.',w:.72},{l:'M/UP',w:.62},{l:'VEST.',w:.62},{l:'LISTOS',w:.72},{l:'LOC',w:.77}];
+  y=csTable(pdf,M,y,aCols,cast.map(n=>{const t=csActTimes(c,call,n),ss=sc.filter(s=>s.cast.includes(n));return[(R.actors[n]||'').toUpperCase(),`${D.castId.get(n)}. ${capN(n)}`,ss.map(s=>s.n).join(','),hh(t.recog),{t:hh(t.mup),b:true},hh(t.vest),hh(t.listos),String(locs.indexOf(ss[0]?.loc)+1||'')]}),{fs:10,hfs:10,rh:.21,hh:.3});y+=.2;
+  // figuración
+  if(y>H-1.2){pdf.addPage();y=M}
+  const fig=c.fig.filter(f=>f&&(f.desc||f.sec));const fCols=[{l:`FIGURACIÓN ESPECIAL   Total: ${fig.length}`,w:3.0},{l:'Sec.',w:.8},{l:'',w:.8},{l:'Citación',w:1.5},{l:'Listos',w:.8},{l:'LOC.',w:.6}];
+  y=csTable(pdf,M,y,fCols,(fig.length?fig:[{}]).map(f=>[{t:f.desc||'',al:'left'},f.sec||'',f.tipo||'',f.cit?hh(f.cit)+(c.mupLoc?' en M/up-Vest':''):'',f.listos?hh(f.listos):'',f.desc?'1':'']),{fs:9,rh:.21,hh:.21});y+=.24;
+  // equipo
+  if(y>H-1.6){pdf.addPage();y=M}T('CITACIÓN EQUIPO',W/2,y,11,'bold','center');y+=.08;
+  const eq=CS_EQ.map(([k,l])=>[l.toUpperCase(),hh(c.eq[k]||call)]),rowsEq=[];for(let k=0;k<eq.length;k+=3)rowsEq.push([eq[k]?.[0]||'',{t:eq[k]?.[1]||'',b:true},eq[k+1]?.[0]||'',{t:eq[k+1]?.[1]||'',b:true},eq[k+2]?.[0]||'',{t:eq[k+2]?.[1]||'',b:true}]);
+  y=csTable(pdf,M,y,[{l:'',w:1.75},{l:'',w:.75},{l:'',w:1.75},{l:'',w:.75},{l:'',w:1.75},{l:'',w:.75}],rowsEq,{fs:7.5,rh:.165,head:false});y+=.3;
+  // departamentos
+  const deps=CS_DEP.filter(([k])=>c.dep[k]&&(c.dep[k].txt||c.dep[k].sec)),empt=CS_DEP.filter(([k])=>!(c.dep[k]&&(c.dep[k].txt||c.dep[k].sec)));empt.forEach(x=>{if(y+(deps.length+1)*.34<H-.45)deps.push(x)});
+  deps.forEach(([k,l])=>{const dp=c.dep[k]||{};if(y>H-.5){pdf.addPage();y=M}T(l.toUpperCase(),M,y,9,'bold');T(dp.sec?'SEC: '+dp.sec:'',M+1.45,y,9,'bold');T(pdf.splitTextToSize(dp.txt||'',CW-2.5)[0]||'',M+2.4,y,9);pdf.setFillColor(150,150,150);pdf.rect(M,y+.12,CW,.06,'F');y+=.34})}
+async function callSheetPDF(list){await hasFS(true);const S=ssState(),D=ssData();ssClean(D);list=(Array.isArray(list)?list:[list]).filter(i=>S.days[i]);if(!list.length)return;
+  try{toast('Generando call sheet…');const jsPDF=await loadPDF();const pdf=new jsPDF({unit:'in',format:st.paper==='a4'?'a4':'letter'});
+    list.forEach((i,k)=>{if(k)pdf.addPage();callSheetPage(pdf,i,S,D)});
+    await writeOut(fileBase()+(list.length===1?` - orden de rodaje ${list[0]+1}.pdf`:` - ordenes de rodaje ${list.map(i=>i+1).join('-')}.pdf`),pdf.output('blob'),{open:true})}catch(e){toast(e.message||String(e))}}
+async function ssOneLinerPDF(un,o={}){await hasFS(true);const S=ssState(),D=ssData();ssClean(D);const two=o.two!==false,col=o.color!==false,brk=!!o.newpage,cover=!!o.cover;
+  try{toast('Generando one-liner…');const jsPDF=await loadPDF();const pdf=new jsPDF({unit:'in',format:st.paper==='a4'?'a4':'letter'});const W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight(),M=.5,CW=W-2*M;let y=M,pg=1;
+    const T=(t,x,yy,sz,b,al='left',c2=20)=>{pdf.setFont('helvetica',b?'bold':'normal');pdf.setFontSize(sz);pdf.setTextColor(c2,c2,c2);pdf.text(String(t??''),x,yy,{align:al})};
+    const head=()=>{T('One-Line Schedule',M,y+.12,14,1);T(tabName(cur),W-M,y+.12,10,0,'right',80);y+=.25;pdf.setDrawColor(20,20,20);pdf.setLineWidth(.015);pdf.line(M,y,W-M,y);pdf.setLineWidth(.007);y+=.18};
+    const foot=()=>{T(`Página ${pg}`,W-M,H-.3,8,0,'right',130);T(new Date().toLocaleDateString('es-ES'),M,H-.3,8,0,'left',130)};
+    const np=()=>{foot();pdf.addPage();pg++;y=M;head()};
+    if(cover){T('One-Line Schedule',W/2,2.2,24,1,'center');T(tabName(cur),W/2,2.6,14,0,'center',80);T('REPARTO',M+1,3.4,11,1);D.castOrder.forEach((n,k)=>{T(`${D.castId.get(n)}.`,M+1.2,3.7+k*.22,11,1,'right');T(capN(n)+(S.actors&&S.actors[n]?'  —  '+S.actors[n]:''),M+1.35,3.7+k*.22,11)});foot();pdf.addPage();pg++}
     head();
-    for(const G of ssGroups(D,un)){const e=G.sc.reduce((a,s)=>a+s.eighths,0);if(y>H-.9){pdf.addPage();y=M;head()}
-      pdf.setFont('helvetica','bold');pdf.setFontSize(9);pdf.setTextColor(20,20,20);pdf.text(G.i<0?'SIN PROGRAMAR':`DÍA ${G.i+1}${ssDate(G.i)?' · '+fmtDate(ssDate(G.i)):''}${G.d?' · Citación '+(G.d.call||S.call):''}`,M,y);pdf.text(`${eighthsTxt(e)} pág.`,W-M,y,{align:'right'});y+=.2;
-      for(const s of G.sc){if(y>H-.6){pdf.addPage();y=M;head()}pdf.setFillColor(...hexRGB(ssColor(s)));pdf.rect(M-.12,y-.11,.07,.15,'F');pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.setTextColor(25,25,25);
-        const cells=[String(s.n),s.ie,s.loc,(s.tod||s.dn),eighthsTxt(s.eighths),s.cast.map(n=>D.castId.get(n)).join(', ')||'—'];cells.forEach((t,k)=>{const w=((C[k+1]?C[k+1][0]:7.3)-C[k][0])*sx-.08;pdf.text(pdf.splitTextToSize(t,w)[0]||'',M+C[k][0]*sx,y)});y+=.19}
-      pdf.setDrawColor(200,200,200);pdf.line(M,y-.08,W-M,y-.08);y+=.14}
-    y+=.1;if(y>H-.8){pdf.addPage();y=M}pdf.setFont('helvetica','normal');pdf.setFontSize(8.5);pdf.setTextColor(80,80,80);pdf.text(pdf.splitTextToSize('Reparto: '+D.castOrder.map(n=>`${D.castId.get(n)} ${capN(n)}`).join(' · '),W-2*M),M,y);
-    await writeOut(fileBase()+' - one-liner.pdf',pdf.output('blob'),{open:true})}catch(e){toast(e.message||String(e))}}
+    const G=ssGroups(D,un);G.forEach((g,gi)=>{const e=g.sc.reduce((a,s)=>a+s.eighths,0);
+      g.sc.forEach(s=>{const h=two?.42:.24;if(y+h>H-.6)np();
+        if(col){pdf.setFillColor(...hexRGB(ssColor(s)));pdf.rect(M,y,CW,h-.04,'F')}pdf.setDrawColor(170,170,170);pdf.rect(M,y,CW,h-.04);
+        const yy=y+.16;T(`Esc. ${s.n}`,M+.08,yy,9.5,1);T(`${s.ie}`,M+.85,yy,9.5,1);T(pdf.splitTextToSize(`${s.loc}`,3.6)[0]||'',M+1.55,yy,9.5,1);T(s.tod||s.dn,M+5.25,yy,9,0);T(`${eighthsTxt(s.eighths)} pgs.`,W-M-.08,yy,9.5,1,'right');
+        if(two){T(pdf.splitTextToSize(s.syn||'',4.4)[0]||'',M+1.55,yy+.18,8.5,0,'left',60);T(`Reparto: ${s.cast.map(n=>D.castId.get(n)).join(', ')||'—'}`,W-M-.08,yy+.18,8.5,0,'right',60)}else T(s.cast.map(n=>D.castId.get(n)).join(', '),M+6.2,yy,8.5,0,'left',60);
+        y+=h});
+      if(y+.36>H-.6)np();pdf.setFillColor(40,40,40);pdf.rect(M,y+.02,CW,.28,'F');
+      T(g.i<0?`Sin programar — ${g.sc.length} escenas`:`Fin del día ${g.i+1}${ssDate(g.i)?' — '+ssDate(g.i).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):''}`,M+.1,y+.21,9.5,1,'left',255);T(`${eighthsTxt(e)} páginas`,W-M-.1,y+.21,9.5,1,'right',255);y+=.44;
+      if(brk&&gi<G.length-1)np()});
+    foot();await writeOut(fileBase()+' - one-liner.pdf',pdf.output('blob'),{open:true})}catch(e){toast(e.message||String(e))}}
 /* eventos */
 $('#ssview').addEventListener('click',e=>{const b=e.target.closest('[data-ss]');const strip=e.target.closest('[data-strip]');const S=ssState();
   if(b){const a=b.dataset.ss;
     if(a==='auto'){if(S.days.some(d=>d.sc.length)&&!b.dataset.arm){b.dataset.arm='1';b.textContent='Pulsa otra vez: rehace todos los días';b.classList.add('danger');setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Organizar automáticamente';b.classList.remove('danger')}},4000);return}ssAuto();return}
     if(a==='addday'){S.days.push({id:nid(),sc:[]});changed(true);renderSS();return}
     if(a==='pdf'){ssExportDialog();return}
-    if(a.startsWith('cs:')){callSheetPDF(+a.slice(3));return}
+    if(a.startsWith('cs:')){csEditor(+a.slice(3));return}
     if(a.startsWith('dd:')){const i=+a.slice(3);S.days.splice(i,1);changed(true);renderSS();toast('Día quitado: sus escenas pasan a «Sin programar»');return}
     if(a==='up'||a==='down'){const d=S.days.find(x=>x.sc.includes(ssSel));if(d){const i=d.sc.indexOf(ssSel),j=a==='up'?i-1:i+1;if(j>=0&&j<d.sc.length){[d.sc[i],d.sc[j]]=[d.sc[j],d.sc[i]];changed(true);renderSS()}}return}
     if(a==='goto'){const id=ssSel;setSpace('guion');const el=[...ed.children].find(x=>x.dataset.id===id);if(el){el.scrollIntoView({block:'center'});try{const r=document.createRange();r.setStart(el,0);r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r);el.focus?.()}catch{}}return}
