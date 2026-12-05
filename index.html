@@ -2,16 +2,17 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Toma Uno</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Toma01</title>
 <meta name="theme-color" content="#2851d6">
 <meta name="description" content="Editor de guiones con formato estándar, separatas e informes.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
-<link rel="apple-touch-icon" id="ati" href="icon.svg">
+<link rel="apple-touch-icon" id="ati" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Toma Uno">
+<meta name="apple-mobile-web-app-title" content="Toma01">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -29,7 +30,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "IBM Plex Sans",system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;height:100dvh}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "IBM Plex Sans",system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;height:100dvh;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -139,13 +140,13 @@ select.el-sel{height:34px;border:1px solid var(--line);border-radius:8px;backgro
 .lines .hit{pointer-events:stroke;stroke:transparent;stroke-width:14;fill:none;cursor:pointer}
 .lines g.hit{pointer-events:all}
 .lines text{font:600 11px "IBM Plex Sans",sans-serif;fill:#fff}
-@media(max-width:760px){.main.lined,.main.noside.lined{grid-template-columns:0 minmax(0,1fr)}.shots{position:fixed;right:0;top:84px;bottom:32px;width:min(320px,92vw);z-index:20;box-shadow:-8px 0 24px #0003}}
+@media(max-width:1100px){.main.lined,.main.noside.lined{grid-template-columns:0 minmax(0,1fr)}.shots{position:fixed;right:0;top:calc(84px + env(safe-area-inset-top,0px));bottom:32px;width:min(320px,92vw);z-index:20;box-shadow:-8px 0 24px #0003}}
 /* espacios y storyboard */
 .space{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:2px;gap:2px;flex:none;margin-right:6px}
 .space button{height:30px;padding:0 12px;border:0;border-radius:7px;background:none;font-weight:600;font-size:12px;letter-spacing:.04em;color:var(--mute)}
 .space button[aria-selected=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 2px #0002}
 .main[hidden],.sbview[hidden]{display:none}
-body.sbmode .bar>:is(#elsel,#fontsel,#sizesel,.fmtg,[data-a=hl],[data-a=lined],[data-a=find],[data-a=title],[data-a=reports],[data-a=sides],[data-a=export],[data-a=prefs],[data-a=side],.sep){display:none}
+body.sbmode .bar>:is([data-a=more],#elsel,#fontsel,#sizesel,.fmtg,[data-a=hl],[data-a=lined],[data-a=find],[data-a=title],[data-a=reports],[data-a=sides],[data-a=export],[data-a=prefs],[data-a=side],.sep){display:none}
 .sbview{overflow:auto;padding:22px clamp(12px,3vw,40px) 80px;min-height:0}
 .sbhead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;max-width:1100px;margin:0 auto 18px}
 .sbhead h2{margin:0;font-size:26px;line-height:1.1}.sbhead p{margin:4px 0 0}.mute{color:var(--mute)}
@@ -180,6 +181,31 @@ body.sbmode .status>*:not(#st-save):not(.sp){display:none}
 .ptext p{margin:0}.ptext .ex{color:#666;font-style:italic;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ptext textarea{font:12px "IBM Plex Sans",sans-serif;border:1px dashed #ccc;border-radius:5px;padding:4px 6px;resize:none;background:#fff;color:#222;min-height:32px;flex:1}
 @media(prefers-reduced-motion:reduce){.fbtns{transition:none}}
+/* tablet */
+.main>.side{grid-column:1;grid-row:1}.main>.work{grid-column:2;grid-row:1}.main>.shots{grid-column:3;grid-row:1}
+.tb.more{display:none}
+@media(max-width:1100px){.brand{font-size:0;gap:0;margin-right:2px}}
+@media(max-width:900px){.tb.pri .lb,.tb[data-a=lined] .lb,.tb.more .lb{display:none!important}.space button{padding:0 9px}}
+@media(max-width:1100px){.tb.more{display:inline-flex}.bar>:is(#fontsel,#sizesel,[data-a=find],[data-a=title],[data-a=reports],[data-a=sides],[data-a=hl],[data-a=prefs],[data-a=keys]){display:none}
+  .main,.main.noside{grid-template-columns:0 minmax(0,1fr)}.main .side{border:0}
+  .main.showside .side{position:fixed;left:0;top:calc(84px + env(safe-area-inset-top,0px));bottom:32px;width:min(300px,85vw);z-index:25;box-shadow:8px 0 24px #0003;border-right:1px solid var(--line)}}
+.morepop{position:fixed;z-index:45;background:var(--bar);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px #0003;padding:6px;display:grid;min-width:240px}
+.morepop[hidden]{display:none}
+.morepop button{height:44px;text-align:left;padding:0 12px;border:0;border-radius:8px;background:none;font-size:15px;color:var(--ink)}
+.morepop button:hover{background:var(--accbg)}
+.morepop label{display:grid;grid-template-columns:70px 1fr;align-items:center;gap:8px;padding:6px 12px;font-size:13px;color:var(--mute)}
+.morepop select{height:40px;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:0 8px;font-size:16px;color:var(--ink)}
+.ebar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--ebb,40px) + env(safe-area-inset-bottom,0px));z-index:35;display:flex;gap:4px;padding:5px;background:var(--bar);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px #0003;max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none}
+.ebar[hidden]{display:none}
+.ebar button{height:44px;min-width:44px;padding:0 12px;border:0;border-radius:10px;background:none;font:500 14px "IBM Plex Sans",sans-serif;color:var(--ink);white-space:nowrap;flex:none}
+.ebar button[aria-pressed=true]{background:var(--acc);color:#fff}
+.ebar .esep{width:1px;background:var(--line);margin:6px 2px;flex:none}
+button,select,.dtab,.list li{touch-action:manipulation}
+body.touch .scroll{padding-bottom:240px}
+body.touch select.el-sel{display:none}
+body.touch .dtab button{width:32px;height:32px}
+body.touch .tb{min-height:40px}
+@media(hover:none){.fbtns{opacity:1}}
 /* pestañas */
 .tabsbar{display:flex;align-items:flex-end;gap:2px;padding:4px 8px 0;background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;min-height:36px}
 .dtab{display:flex;align-items:center;gap:6px;height:32px;padding:0 6px 0 12px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;font-size:13px;color:var(--mute);cursor:pointer;max-width:220px;flex:none;position:relative;top:1px}
@@ -241,12 +267,24 @@ kbd{font:12px "IBM Plex Sans",sans-serif;background:var(--paper);border:1px soli
 .toast.show{opacity:1;transform:translateX(-50%)}
 .toast button{background:none;border:0;color:inherit;text-decoration:underline;padding:0}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
-@media(max-width:760px){.main{grid-template-columns:0 minmax(0,1fr)}.main.showside{grid-template-columns:220px minmax(0,1fr)}.scroll{padding:16px 8px 100px}.doct{display:none}select.el-sel{min-width:120px}}
+@media(max-width:760px){.scroll{padding:16px 8px 100px}.doct{display:none}select.el-sel{min-width:120px}}
 </style>
 </head>
 <body>
 <header class="bar" id="bar">
-  <div class="brand"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="#2851d6"/><path d="M7 6h7l3 3v9H7z" fill="#fff"/><path d="M9 11h6M9 13.5h4M9 16h6" stroke="#2851d6" stroke-width="1.2"/></svg>Toma Uno</div>
+  <div class="brand"><svg viewBox="24 24 464 464" aria-hidden="true"><rect x="24" y="24" width="464" height="464" rx="112" fill="#2851d6"/>
+<g>
+<rect x="136" y="236" width="240" height="140" rx="18" fill="#ffffff"/>
+<rect x="136" y="236" width="240" height="38" fill="#1b1c1e"/>
+<path d="M150 236 L186 274 M206 236 L242 274 M262 236 L298 274 M318 236 L354 274" stroke="#ffffff" stroke-width="20"/>
+<rect x="136" y="236" width="240" height="38" fill="none"/>
+<g transform="rotate(-12 140 228)">
+<rect x="136" y="192" width="244" height="38" rx="6" fill="#ffffff"/>
+<path d="M164 192 L200 230 M220 192 L256 230 M276 192 L312 230 M332 192 L368 230" stroke="#1b1c1e" stroke-width="20"/>
+</g>
+<circle cx="146" cy="232" r="9" fill="#1b1c1e"/>
+<text x="256" y="356" text-anchor="middle" font-family="Courier New, Liberation Mono, DejaVu Sans Mono, monospace" font-weight="700" font-size="92" fill="#2851d6">1</text>
+</g></svg>Toma01</div>
   <div class="space" role="tablist" aria-label="Espacio de trabajo"><button role="tab" data-space="guion" aria-selected="true">GUION</button><button role="tab" data-space="sb" aria-selected="false">STORYBOARD</button></div>
   <div class="doct" id="doct">Sin título</div>
   <div class="sp"></div>
@@ -267,6 +305,7 @@ kbd{font:12px "IBM Plex Sans",sans-serif;background:var(--paper);border:1px soli
   <button class="tb" data-a="reports" title="Informes (⇧⌘L)"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="lb">Informes</span></button>
   <button class="tb" data-a="sides" title="Separatas (⇧⌘K)"><svg viewBox="0 0 24 24"><path d="M8 3h10v14H8z"/><path d="M5 7v14h10"/></svg><span class="lb">Separatas</span></button>
   <button class="tb pri" data-a="export" title="Exportar (⇧⌘E)"><svg viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M4 14v6h16v-6"/></svg><span class="lb">Exportar</span></button>
+  <button class="tb more" data-a="more" aria-haspopup="true" title="Más opciones"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg><span class="lb">Más</span></button>
   <button class="tb" data-a="prefs" title="Ajustes de Enter (⌘,)"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
   <button class="tb" data-a="keys" title="Atajos de teclado (⌘/)"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button>
   <button class="tb" id="inst" hidden></button>
@@ -303,6 +342,8 @@ kbd{font:12px "IBM Plex Sans",sans-serif;background:var(--paper);border:1px soli
   <span class="sp"></span>
   <span id="st-save">Borrador guardado en este navegador</span>
 </footer>
+<div class="ebar" id="ebar" role="toolbar" aria-label="Elementos del guion" hidden></div>
+<div class="morepop" id="morepop" role="menu" hidden></div>
 <div class="ac" id="ac" hidden></div>
 <div class="modal" id="modal" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status"></div>
@@ -547,7 +588,7 @@ function renderNav(bs,scenes){
 }
 function navMark(){if(tab!=='sc')return;let cur=-1;const kids=ed.children;for(let i=Math.min(lastCaret.i,kids.length-1);i>=0;i--)if(kids[i].dataset.t==='s'){cur=i;break}$$('#nav li').forEach(li=>li.classList.toggle('on',+li.dataset.i===cur))}
 function goBlock(i,o=0){const el=ed.children[i];if(!el)return;setCaret(i,o);el.scrollIntoView({block:'center'})}
-$('#nav').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;if(li.dataset.i)goBlock(+li.dataset.i);else if(li.dataset.c){const n=li.dataset.c,kids=[...ed.children];const idx=kids.map((k,i)=>i).filter(i=>kids[i].dataset.t==='c'&&clean(txt(kids[i]))===n);const nx=idx.find(i=>i>lastCaret.i)??idx[0];if(nx!=null)goBlock(nx)}});
+$('#nav').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;if(innerWidth<=1100&&li.dataset.i)$('#main').classList.remove('showside');if(li.dataset.i)goBlock(+li.dataset.i);else if(li.dataset.c){const n=li.dataset.c,kids=[...ed.children];const idx=kids.map((k,i)=>i).filter(i=>kids[i].dataset.t==='c'&&clean(txt(kids[i]))===n);const nx=idx.find(i=>i>lastCaret.i)??idx[0];if(nx!=null)goBlock(nx)}});
 $$('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;$$('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));refresh()});
 // reordenar escenas arrastrando
 let dragI=null;
@@ -689,7 +730,7 @@ const toCSV=rep=>'\ufeff'+[rep.cols,...rep.rows].map(r=>r.map(v=>{v=String(v);re
 const DIR='~/Documents/Toma Uno';
 const slug=s=>(s||'guion').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,' ')||'guion';
 async function hasFS(ask){if(!desk?.fs)return false;try{let s=await desk.permissions.state('full-access');
-  if(s==='prompt'&&ask){try{s=(await desk.permissions.request(['full-access']))['full-access']}catch(e){if(/ENOTSUP/.test(e.message))toast('Haz clic dentro de la ventana de Toma Uno y vuelve a intentarlo para dar permiso de guardado.');}}
+  if(s==='prompt'&&ask){try{s=(await desk.permissions.request(['full-access']))['full-access']}catch(e){if(/ENOTSUP/.test(e.message))toast('Haz clic dentro de la ventana de Toma01 y vuelve a intentarlo para dar permiso de guardado.');}}
   diskChip(s);return s==='granted'}catch{return false}}
 function diskChip(s){const b=$('#ch-disk');if(!b||!desk?.fs)return;b.hidden=s==='granted';b.textContent=s==='denied'?'Guardado en disco desactivado · Activar':'Permitir guardar en disco'}
 const MIME={pdf:'application/pdf',fdx:'application/xml',fountain:'text/plain',txt:'text/plain',csv:'text/csv'};
@@ -717,7 +758,7 @@ function zip(files){
 }
 
 /* ---------- importar PDF ---------- */
-// Convierte el texto posicionado de un PDF de guion en bloques de Toma Uno.
+// Convierte el texto posicionado de un PDF de guion en bloques de Toma01.
 // pages: [{w,h,items:[{s,x,y,w,size}]}]  (puntos PDF; y desde abajo)
 function parseScreenplay(pages){
   const HEAD=/^(INT|EXT|EST|INT\.?\s*\/\s*EXT|EXT\.?\s*\/\s*INT|I\/E)[\.\s]/i;
@@ -1090,7 +1131,7 @@ async function renameFile(){const nn=fileBase()+'.fdx';
   if(typeof fileHandle!=='undefined'&&fileHandle){try{if(fileHandle.move){await fileHandle.move(nn);st.path=nn;return}}catch{}fileHandle=null;st.path=null;return}
   if(st.path&&desk?.fs&&st.path.startsWith(DIR)){const np=DIR+'/'+nn;try{if(await desk.fs.exists(st.path)&&!(await desk.fs.exists(np))){await desk.fs.rename(st.path,np);st.path=np}}catch{}}}
 $('#tabsbar').addEventListener('dblclick',e=>{const t=e.target.closest('[data-ti]');if(t&&!e.target.closest('button,input'))renameTab(+t.dataset.ti)});
-$('#tabsbar').addEventListener('click',e=>{if(e.target.closest('input'))return;const c=e.target.closest('[data-tc]');if(c){e.stopPropagation();closeTab(+c.dataset.tc);return}const t=e.target.closest('[data-ti]');if(t)showTab(+t.dataset.ti)});
+$('#tabsbar').addEventListener('click',e=>{if(e.target.closest('input'))return;const c=e.target.closest('[data-tc]');if(c){e.stopPropagation();closeTab(+c.dataset.tc);return}const t=e.target.closest('[data-ti]');if(t){const i=+t.dataset.ti;if(i===cur&&coarse.matches&&e.target.closest('[data-tn]'))renameTab(i);else showTab(i)}});
 
 /* ---------- storyboard ---------- */
 const SBT=[{id:'t6',n:'Clásica',d:'6 viñetas 16:9 con notas',a:16/9,c:2,r:3,o:'p',nt:'below'},{id:'t4w',n:'Cinemascope',d:'4 viñetas 2.39:1, notas al lado',a:2.39,c:1,r:4,o:'p',nt:'right'},{id:'t9',n:'Miniaturas',d:'9 viñetas 16:9 por página',a:16/9,c:3,r:3,o:'l',nt:'below'},{id:'t2',n:'Presentación',d:'2 viñetas grandes 16:9',a:16/9,c:2,r:1,o:'l',nt:'below'},{id:'t43',n:'Televisión',d:'6 viñetas 4:3 con notas',a:4/3,c:2,r:3,o:'p',nt:'below'},{id:'tv',n:'Vertical',d:'4 viñetas 9:16 para redes',a:9/16,c:4,r:1,o:'l',nt:'below'}];
@@ -1173,7 +1214,7 @@ async function renderSB(){const v=$('#sbview');if(st.space!=='sb'){v.hidden=true
   ${P.length?'':'<p class="empty" style="text-align:center">El guion no tiene escenas todavía.</p>'}
   <div class="sbpages">${pages.map((pg,k)=>`<section class="sbpage${T2.o==='l'?' land':''}" style="--c:${T2.c};--r:${T2.r}"><header><span>${esc(tabName(cur))} · Storyboard</span><span>${k+1}/${pages.length}</span></header><div class="sbgrid ${T2.nt}">${pg.map(p=>panelHTML(p,S.p[p.key]||{},T2)).join('')}</div></section>`).join('')}</div>`;
   for(const p of P){const q=S.p[p.key];if(q&&q.img){const u=await imgGet(st.docId+'|'+p.key);const f=v.querySelector(`[data-pk="${CSS.escape(p.key)}"] .frame`);if(f&&u)f.innerHTML=`<img src="${u}" alt="Viñeta ${esc(p.n)}">`+frameBtns(true)}}}
-function setSpace(sp){st.space=sp==='sb'?'sb':'guion';document.body.classList.toggle('sbmode',st.space==='sb');$$('.space button').forEach(b=>b.setAttribute('aria-selected',b.dataset.space===st.space));$('#main').hidden=st.space==='sb';acClose();renderSB();if(st.space!=='sb')setTimeout(fit,0);try{refresh()}catch{}}
+function setSpace(sp){st.space=sp==='sb'?'sb':'guion';document.body.classList.toggle('sbmode',st.space==='sb');$$('.space button').forEach(b=>b.setAttribute('aria-selected',b.dataset.space===st.space));$('#main').hidden=st.space==='sb';acClose();renderSB();if(st.space!=='sb')setTimeout(fit,0);try{refresh()}catch{};if(typeof ebarShow==='function')ebarShow()}
 const loadImg=u=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('No se pudo leer la imagen'));i.src=u});
 async function toJPG(src,a,cover=true){const i=await loadImg(src),W=1280,H=Math.round(1280/a),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
   const sc=cover?Math.max(W/i.width,H/i.height):Math.min(W/i.width,H/i.height),w=i.width*sc,h=i.height*sc;x.drawImage(i,(W-w)/2,(H-h)/2,w,h);return c.toDataURL('image/jpeg',.86)}
@@ -1208,6 +1249,28 @@ $('#sbFile').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
     const d=c.toDataURL('image/jpeg',.86),S=sbState();await imgPut(st.docId+'|'+key,d);(S.p[key]||(S.p[key]={})).img=1;changed(true);renderSB();toast('Imagen cargada')}catch(err){toast(err.message||'No se pudo cargar la imagen')}});
 document.addEventListener('click',e=>{const s=e.target.closest('[data-space]');if(s)setSpace(s.dataset.space)});
 
+/* ---------- tablet ---------- */
+const coarse=matchMedia('(pointer:coarse)');
+function ebarRender(){$('#ebar').innerHTML=ORDER.map(t=>`<button data-et="${t}" aria-pressed="false">${t==='s'?'Escena':T[t]}</button>`).join('')+`<span class="esep"></span><button data-ea="tab" title="Cambiar tipo (Tab)" aria-label="Cambiar tipo de elemento">⇥</button><button data-ea="undo" aria-label="Deshacer">↶</button><button data-ea="redo" aria-label="Rehacer">↷</button><button data-ea="kb" aria-label="Ocultar teclado">⌨︎ ↓</button>`}
+function ebarSync(){if($('#ebar').hidden)return;const el=curEl()||ed.children[lastCaret.i],t=el&&el.dataset.t;$$('#ebar [data-et]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.et===t))}
+function ebarShow(){document.body.classList.toggle('touch',coarse.matches);$('#ebar').hidden=!(coarse.matches&&st.space!=='sb');ebarSync()}
+$('#ebar').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
+$('#ebar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.et){if(!curEl())setCaret(lastCaret.i,lastCaret.o);setType(b.dataset.et);ebarSync();return}
+  const a=b.dataset.ea;if(a==='tab'){if(!curEl())setCaret(lastCaret.i,lastCaret.o);const el=curEl();if(el)setType(TAB[el.dataset.t]);ebarSync()}
+  else if(a==='undo')undo();else if(a==='redo')redo();else if(a==='kb'){ed.blur();getSelection().removeAllRanges()}});
+document.addEventListener('selectionchange',ebarSync);
+if(window.visualViewport){const vv=visualViewport,place=()=>{const kb=Math.max(0,innerHeight-vv.height-vv.offsetTop);document.documentElement.style.setProperty('--ebb',(kb>40?kb+8:40)+'px');if(kb>40)setTimeout(keepVisible,60)};vv.addEventListener('resize',place);vv.addEventListener('scroll',place)}
+if(coarse.addEventListener)coarse.addEventListener('change',ebarShow);
+function openMore(btn){const p=$('#morepop');if(!p.hidden){p.hidden=true;return}
+  p.innerHTML=[['find','Buscar y reemplazar'],['title','Portada'],['reports','Informes'],['sides','Separatas'],['hl','Resaltar personajes'],['prefs','Ajustes de Enter'],['keys','Atajos de teclado']].map(([a,l])=>`<button role="menuitem" data-a="${a}">${l}</button>`).join('')+`<label>Fuente<select id="mp-font">${$('#fontsel').innerHTML}</select></label><label>Tamaño<select id="mp-size">${$('#sizesel').innerHTML}</select></label>`;
+  $('#mp-font').value=$('#fontsel').value;$('#mp-size').value=$('#sizesel').value;
+  $('#mp-font').onchange=e=>{$('#fontsel').value=e.target.value;$('#fontsel').dispatchEvent(new Event('change'))};
+  $('#mp-size').onchange=e=>{$('#sizesel').value=e.target.value;$('#sizesel').dispatchEvent(new Event('change'))};
+  const r=btn.getBoundingClientRect();p.style.top=(r.bottom+6)+'px';p.style.right=Math.max(8,innerWidth-r.right)+'px';p.style.left='auto';p.hidden=false}
+document.addEventListener('click',e=>{const p=$('#morepop');if(p.hidden)return;if(e.target.closest('#morepop [data-a]'))p.hidden=true;else if(!e.target.closest('#morepop,[data-a=more]'))p.hidden=true},true);
+ebarRender();ebarShow();
+
 /* ---------- buscar ---------- */
 function openFind(){$('#find').hidden=false;const s=getSelection().toString();if(s&&!s.includes('\n'))$('#fq').value=s;$('#fq').focus();$('#fq').select();countFind()}
 function countFind(){const q=$('#fq').value.toLowerCase();if(!q){$('#fc').textContent='';return 0}let n=0;for(const b of blocks()){let k=b.x.toLowerCase().indexOf(q);while(k>=0){n++;k=b.x.toLowerCase().indexOf(q,k+q.length)}}$('#fc').textContent=n?n+' coincidencias':'Sin resultados';return n}
@@ -1232,15 +1295,15 @@ function sizeWrap(){const w=$('#pwrap');w.style.width=816*scale+'px';w.style.hei
 new ResizeObserver(sizeWrap).observe(page);
 function toggleNums(v){st.nums=v??!st.nums;ed.parentElement.classList.toggle('nums',st.nums);$('#ch-num').setAttribute('aria-pressed',st.nums);refresh()}
 const A={new:doNew,open:doOpen,save:()=>doSave(false),saveas:()=>doSave(true),pdf:quickPDF,export:dlgExport,find:openFind,next:()=>findNext(1),prev:()=>findNext(-1),rep:replaceOne,repall:replaceAll,closefind:closeFind,
-  title:dlgTitle,reports:dlgReports,sbtpl:()=>{sbState().tpl=null;changed(true);renderSB()},sbgen:()=>{const S=sbState();let n=0;for(const p of sbPanels()){const q=S.p[p.key]||(S.p[p.key]={});if(!q.img&&!q.gen){q.gen=1;n++}}changed(true);renderSB();toast(n?n+' viñetas dibujadas':'Todas las viñetas ya estaban dibujadas')},sbpdf:sbPDF,tabclose:()=>closeTab(cur),tabnext:()=>tabs.length>1&&showTab((cur+1)%tabs.length),tabprev:()=>tabs.length>1&&showTab((cur-1+tabs.length)%tabs.length),prefs:dlgPrefs,fbold:()=>fmtCmd('bold'),fital:()=>fmtCmd('italic'),fnormal:fmtNormal,fupper:()=>caseSel(true),flower:()=>caseSel(false),lined:toggleLined,shotnew:newShotSel,shotauto:autoCover,shotclose:toggleLined,shotlist:()=>{repKind='pl';dlgReports()},linedpdf:linedPDF,shotstart:()=>shotEdge('a'),shotend:()=>shotEdge('b'),shotsel:shotToSel,shotdel:delShot,hl:dlgHL,fontmenu:()=>{$('#fontsel').focus();try{$('#fontsel').showPicker()}catch{}},sides:dlgSides,keys:dlgKeys,nums:()=>toggleNums(),undo,redo,
-  side:()=>{const m=$('#main');if(innerWidth<=760)m.classList.toggle('showside');else m.classList.toggle('noside');setTimeout(fit,0)},
+  title:dlgTitle,reports:dlgReports,more:()=>openMore($('[data-a=more]')),sbtpl:()=>{sbState().tpl=null;changed(true);renderSB()},sbgen:()=>{const S=sbState();let n=0;for(const p of sbPanels()){const q=S.p[p.key]||(S.p[p.key]={});if(!q.img&&!q.gen){q.gen=1;n++}}changed(true);renderSB();toast(n?n+' viñetas dibujadas':'Todas las viñetas ya estaban dibujadas')},sbpdf:sbPDF,tabclose:()=>closeTab(cur),tabnext:()=>tabs.length>1&&showTab((cur+1)%tabs.length),tabprev:()=>tabs.length>1&&showTab((cur-1+tabs.length)%tabs.length),prefs:dlgPrefs,fbold:()=>fmtCmd('bold'),fital:()=>fmtCmd('italic'),fnormal:fmtNormal,fupper:()=>caseSel(true),flower:()=>caseSel(false),lined:toggleLined,shotnew:newShotSel,shotauto:autoCover,shotclose:toggleLined,shotlist:()=>{repKind='pl';dlgReports()},linedpdf:linedPDF,shotstart:()=>shotEdge('a'),shotend:()=>shotEdge('b'),shotsel:shotToSel,shotdel:delShot,hl:dlgHL,fontmenu:()=>{$('#fontsel').focus();try{$('#fontsel').showPicker()}catch{}},sides:dlgSides,keys:dlgKeys,nums:()=>toggleNums(),undo,redo,
+  side:()=>{const m=$('#main');if(innerWidth<=1100)m.classList.toggle('showside');else m.classList.toggle('noside');setTimeout(fit,0)},
   zin:()=>setZoom(zoomU+.1),zout:()=>setZoom(zoomU-.1),z0:()=>setZoom(1),scnext:()=>sceneJump(1),scprev:()=>sceneJump(-1)};
 ORDER.forEach(t=>A['el'+t]=()=>setType(t));
 function act(n){const now=Date.now();if(n===lastAct&&now-lastT<250)return;lastAct=n;lastT=now;A[n]?.()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a)});
 $('#elsel').onchange=e=>{setCaret(lastCaret.i,lastCaret.o);setType(e.target.value)};
 $('#ch-num').onclick=()=>toggleNums();
-$('#ch-disk').onclick=async()=>{const s=await desk?.permissions.state('full-access').catch(()=>'');if(s==='denied'){await desk.permissions.manage().catch(()=>{});diskChip(await desk.permissions.state('full-access'))}else if(await hasFS(true))toast('Listo: Toma Uno ya puede guardar en Documentos › Toma Uno')};
+$('#ch-disk').onclick=async()=>{const s=await desk?.permissions.state('full-access').catch(()=>'');if(s==='denied'){await desk.permissions.manage().catch(()=>{});diskChip(await desk.permissions.state('full-access'))}else if(await hasFS(true))toast('Listo: Toma01 ya puede guardar en Documentos › Toma Uno')};
 $('#ch-pb').onclick=()=>{st.pb=!st.pb;$('#ch-pb').setAttribute('aria-pressed',st.pb);refresh()};
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!$('#modal').hidden){e.preventDefault();closeModal();return}
@@ -1298,18 +1361,17 @@ function drawIcon(full){const c=document.createElement('canvas');c.width=c.heigh
   return c.toDataURL('image/png')}
 
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-try{$('#ati').href=drawIcon(true)}catch{}
 if('launchQueue' in window)launchQueue.setConsumer(async p=>{const h=p.files?.[0];if(!h)return;const f=await h.getFile();importText(f.name,await f.text(),/\.fdx$/i.test(f.name)?f.name:null);if(/\.fdx$/i.test(f.name))fileHandle=h});
 {const b=$('#inst'),ico='<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>';let ev=null;
  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
  const show=lbl=>{b.hidden=false;b.innerHTML=ico+'<span class="lb">'+lbl+'</span>'};
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;show('Instalar')});
- addEventListener('appinstalled',()=>{b.hidden=true;toast('Toma Uno instalada')});
+ addEventListener('appinstalled',()=>{b.hidden=true;toast('Toma01 instalada')});
  const safari=/^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
  if(!standalone&&safari)show('Instalar');
  b.onclick=async()=>{if(ev){ev.prompt();await ev.userChoice;ev=null;b.hidden=true;return}
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent));
-  modal(`<h2>Instalar Toma Uno</h2><div class="bd"><p>${ios?'Toca el botón <b>Compartir</b> de Safari y elige <b>Añadir a pantalla de inicio</b>.':'En Safari, abre el menú <b>Archivo</b> y elige <b>Añadir al Dock</b>.'}</p><p class="note">Tus guiones se guardan solo en este dispositivo.</p></div><div class="ft"><button class="btn pri" data-x="close">Entendido</button></div>`)};
+  modal(`<h2>Instalar Toma01</h2><div class="bd"><p>${ios?'Toca el botón <b>Compartir</b> de Safari y elige <b>Añadir a pantalla de inicio</b>.':'En Safari, abre el menú <b>Archivo</b> y elige <b>Añadir al Dock</b>.'}</p><p class="note">Tus guiones se guardan solo en este dispositivo.</p></div><div class="ft"><button class="btn pri" data-x="close">Entendido</button></div>`)};
 }
 }
 </script>
