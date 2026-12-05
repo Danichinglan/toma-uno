@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta name="toma-build" content="9e2208d88e">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Toma01</title>
@@ -220,8 +220,11 @@ body.sbmode .status>*:not(#st-save):not(.sp){display:none}
 .pllights .sw{width:12px;height:12px;border-radius:50%;border:1px solid #0004}
 .plchk{display:flex;flex-direction:column;gap:4px;margin-top:4px;font-size:13px}.plchk label{display:flex;gap:6px;align-items:center}
 #plsvg.drawing{cursor:crosshair}
+.plwho{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:13px}.plwho label{display:flex;gap:6px;align-items:center}
 .clrall{width:100%;margin-top:8px;justify-content:center;height:auto;min-height:34px;white-space:normal}.clrall.armed{background:#d93a3a;color:#fff;border-color:#d93a3a}
 @media(max-width:1100px){.plwrap{grid-template-columns:minmax(0,1fr)}.pllist{display:none}.plselect{display:block;height:44px;border:1px solid var(--line);border-radius:9px;background:var(--paper);padding:0 10px;font-size:16px;color:var(--ink);width:100%}.plside{position:static}}
+.updbar{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:300;display:flex;align-items:center;gap:10px;background:#1b1c1e;color:#fff;padding:8px 8px 8px 16px;border-radius:12px;box-shadow:0 10px 30px #0005;font-size:14px;max-width:calc(100vw - 24px)}
+.updbar .btn:not(.pri){background:#ffffff1a;color:#fff;border-color:#ffffff33}
 /* tablet */
 .main>.side{grid-column:1;grid-row:1}.main>.work{grid-column:2;grid-row:1}.main>.shots{grid-column:3;grid-row:1}
 .tb.more{display:none}
@@ -1336,10 +1339,10 @@ ebarRender();ebarShow();$('#lenslist').innerHTML=LENSES.map(l=>`<option value="$
 /* ---------- blocking y lighting ---------- */
 const PW=1000,PH=700;
 const TPLS=[['salon','Salón'],['cocina','Cocina'],['dormitorio','Dormitorio'],['oficina','Oficina'],['bar','Bar / restaurante'],['pasillo','Pasillo'],['coche','Interior coche'],['calle','Calle'],['campo','Exterior abierto'],['vacio','Plató vacío']];
-const FIX=[['fresnel','Fresnel',34,0],['hmi','HMI',30,0],['led','Panel LED',70,1],['tubo','Tubo LED',100,1],['soft','Softbox',80,1],['kino','Kino Flo',90,1],['dedo','Dedolight',18,0],['par','PAR',24,0],['globo','Globo',360,1],['practica','Práctica',360,1],['sol','Sol / ventana',46,0],['reflector','Rebotador',60,1],['bandera','Bandera',0,0]];
+const FIX=[['fresnel','Fresnel',34,0],['hmi','HMI',30,0],['led','Panel LED',70,1],['tubo','Tubo LED',100,1],['soft','Softbox',80,1],['kino','Kino Flo',90,1],['dedo','Dedolight',18,0],['par','PAR',24,0],['globo','Globo',360,1],['practica','Práctica',360,1],['sol','Sol / ventana',46,0],['reflector','Rebotador',60,1],['difusor','Difusor / bastidor',0,1],['bandera','Bandera / negativo',0,0]];
 const TEMPS=[['tung','Tungsteno 3200 K','#ffaa4d'],['mix','Mixta 4300 K','#ffd98a'],['dia','Día 5600 K','#8fcfff'],['azul','Gel azul (noche)','#4f7bff'],['rojo','Gel rojo','#ff4d4d'],['verde','Gel verde','#46c76a'],['magenta','Gel magenta','#e04fd0']];
-const ROLES={key:'Principal',fill:'Relleno',back:'Contra'};
-let plClr=0,plSel=null,plItem=null,plDrag=null,plEdit='escena',plDraw=false,plShot=null;
+const ROLES={key:'Principal',fill:'Relleno',back:'Contra',kick:'Recorte',top:'Cenital',src:'Fuente',bounce:'Rebote',dif:'Difusión',neg:'Negativo',bg:'Fondo',prac:'Práctica'};
+let plScheme='tres',plWho=null,plClr=0,plSel=null,plItem=null,plDrag=null,plEdit='escena',plDraw=false,plShot=null;
 const r2d=a=>a*180/Math.PI,d2r=a=>a*Math.PI/180,fx=v=>(+v).toFixed(1);
 function plMode(){return st.space==='li'?'li':'bl'}
 function blkAll(){if(!st.blk||typeof st.blk!=='object')st.blk={};return st.blk}
@@ -1412,6 +1415,7 @@ function lightIcon(l,col){const S='stroke="#1b1c1e"';switch(l.k){
   case'sol':{let ry='';for(let i=0;i<8;i++){const a=i*Math.PI/4;ry+=`<path d="M${fx(17*Math.cos(a))} ${fx(17*Math.sin(a))} L${fx(26*Math.cos(a))} ${fx(26*Math.sin(a))}" stroke="#e8a317" stroke-width="3.5" stroke-linecap="round"/>`}
     return{r:0,g:`${ry}<circle r="12" fill="#ffd24d" stroke="#e8a317" stroke-width="2.5"/>`}}
   case'reflector':return{r:1,g:`<rect x="-4" y="-28" width="8" height="56" rx="1" fill="#fff" stroke="#888" stroke-width="2"/><path d="M-1 -24 L-1 24" stroke="#c9c9c9" stroke-width="1"/><path d="M-4 0 L-14 0 M-14 -8 L-14 8" stroke="#888" stroke-width="2"/>`};
+  case'difusor':return{r:1,g:`<rect x="-3" y="-34" width="6" height="68" fill="#fff" stroke="#9aa0a8" stroke-width="2" stroke-dasharray="4 3"/><path d="M0 -30 L0 30" stroke="#d7dbe0" stroke-width="2"/>`};
   case'bandera':return{r:1,g:`<rect x="-4" y="-30" width="8" height="60" fill="#1b1c1e"/><path d="M-4 0 L-16 0 M-16 -8 L-16 8" stroke="#555" stroke-width="2"/>`};
   default:return{r:1,g:`<rect x="-16" y="-12" width="26" height="24" rx="4" fill="#2b2b2b"/><rect x="8" y="-13" width="8" height="26" rx="2" fill="${col}"/>`}}}
 function fixThumb(k){const T=k==='sol'?'#ffd24d':'#ffaa4d',ic=lightIcon({k,tubes:4},T);return`<svg viewBox="-34 -42 68 84" aria-hidden="true"><g transform="${ic.r?'rotate(-90)':''}">${ic.g}</g></svg>`}
@@ -1419,16 +1423,18 @@ function lightName(l){const k=FIX.find(f=>f[0]===l.k)||FIX[0];return k[1]+(l.k==
 /* elementos */
 const CH_COL=['#ffe1d6','#dbe8ff','#e2f5d9','#fbe3f6','#fff1c2','#e0f4f4'];
 function camFov(l){const f=parseFloat(l)||35;return 2*r2d(Math.atan(18/f))}
-function lightPos(l,B){if(l.target){const ch=B.items.find(i=>i.t==='char'&&i.ref===l.target);if(ch){const cam=B.items.find(i=>i.t==='cam'&&i.ref===l.cam)||B.items.find(i=>i.t==='cam');const ax=cam?Math.atan2(cam.y-ch.y,cam.x-ch.x):d2r(90),a=ax+d2r(l.rel||0);return{x:ch.x+(l.dist||180)*Math.cos(a),y:ch.y+(l.dist||180)*Math.sin(a),rot:r2d(a)+180,anch:true}}}return{x:l.x??PW/2,y:l.y??PH/2,rot:l.rot??90,anch:false}}
+function lightPos(l,B,dp){const P=lightPos0(l,B);if(l.aim&&!dp){const A=B.lights.find(x=>x.id===l.aim);if(A){const q=lightPos(A,B,1);P.rot=r2d(Math.atan2(q.y-P.y,q.x-P.x))}}return P}
+function lightPos0(l,B){if(l.target){const ch=B.items.find(i=>i.t==='char'&&i.ref===l.target);if(ch){const cam=B.items.find(i=>i.t==='cam'&&i.ref===l.cam)||B.items.find(i=>i.t==='cam');const ax=cam?Math.atan2(cam.y-ch.y,cam.x-ch.x):d2r(90),a=ax+d2r(l.rel||0);return{x:ch.x+(l.dist||180)*Math.cos(a),y:ch.y+(l.dist||180)*Math.sin(a),rot:r2d(a)+180,anch:true}}}return{x:l.x??PW/2,y:l.y??PH/2,rot:l.rot??90,anch:false}}
 function camG(it,x,y,rot,ghost){const c=camColor(it.ref);return`<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(rot)})" opacity="${ghost?.45:1}"><rect x="-20" y="-13" width="34" height="26" rx="5" fill="${c}" stroke="#1b1c1e" stroke-width="2"/><rect x="14" y="-8" width="12" height="16" rx="2" fill="#1b1c1e"/></g><text x="${fx(x)}" y="${fx(y+5)}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="sans-serif" opacity="${ghost?.6:1}">${esc(it.ref)}</text>`}
 function charG(it,x,y,rot,ghost,ci){return`<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(rot)})" opacity="${ghost?.45:1}"><circle r="22" fill="${CH_COL[ci%CH_COL.length]}" stroke="#1b1c1e" stroke-width="2.5"/><path d="M20 -9 L34 0 L20 9 Z" fill="#1b1c1e"/></g><text x="${fx(x)}" y="${fx(y+44)}" text-anchor="middle" font-size="14" font-weight="600" fill="#1b1c1e" font-family="sans-serif" paint-order="stroke" stroke="#fff" stroke-width="4" opacity="${ghost?.6:1}">${esc(capN(it.ref))}</text>`}
 function lightsFor(B,shot){return B.lights.filter(l=>!shot||!(l.shots&&l.shots.length)||l.shots.includes(shot))}
 function pathPts(it){return[{x:it.x,y:it.y},...(it.path||[])]}
-function endRot(it){const P=pathPts(it);if(it.t==='cam'||P.length<2)return it.rot;const a=P[P.length-2],b=P[P.length-1];return r2d(Math.atan2(b.y-a.y,b.x-a.x))}
-function pathG(it,c,ci){const P=pathPts(it);if(P.length<2)return'';const a=P[P.length-2],b=P[P.length-1],ang=Math.atan2(b.y-a.y,b.x-a.x),s=14;
+function endRot(it){if(it.mrot!=null)return it.mrot;const P=pathPts(it);if(it.t==='cam'||P.length<2)return it.rot;const a=P[P.length-2],b=P[P.length-1];return r2d(Math.atan2(b.y-a.y,b.x-a.x))}
+function pathG(it,c,ci,ui){const P=pathPts(it);if(P.length<2)return'';const a=P[P.length-2],b=P[P.length-1],ang=Math.atan2(b.y-a.y,b.x-a.x),s=14;
   let o=`<path d="M${P.map(p=>fx(p.x)+' '+fx(p.y)).join(' L')}" stroke="${c}" stroke-width="3" stroke-dasharray="10 7" fill="none" stroke-linejoin="round"/><path d="M${fx(b.x)} ${fx(b.y)} L${fx(b.x-s*Math.cos(ang-.45))} ${fx(b.y-s*Math.sin(ang-.45))} M${fx(b.x)} ${fx(b.y)} L${fx(b.x-s*Math.cos(ang+.45))} ${fx(b.y-s*Math.sin(ang+.45))}" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
   for(let k=1;k<P.length-1;k++)o+=`<circle cx="${fx(P[k].x)}" cy="${fx(P[k].y)}" r="9" fill="#fff" stroke="${c}" stroke-width="2"/><text x="${fx(P[k].x)}" y="${fx(P[k].y+4)}" text-anchor="middle" font-size="11" font-weight="700" fill="${c}" font-family="sans-serif">${k}</text>`;
-  return o+(it.t==='cam'?camG(it,b.x,b.y,endRot(it),1):charG(it,b.x,b.y,endRot(it),1,ci))}
+  const gh=it.t==='cam'?camG(it,b.x,b.y,endRot(it),1):charG(it,b.x,b.y,endRot(it),1,ci);
+  return o+(ui?`<g data-pid="${it.id}" data-h="end" class="pl-it" pointer-events="visiblePainted">${gh}</g>`:gh)}
 function planSVG(sid,mode,ui,shot){const B=blkFix(blkAll()[sid]);if(!B)return'';const SS=sceneShots(sid),SH=shot?SS.find(x=>x.id===shot):null;const sel=ui?plItem:null;
   let defs='',beams='',lights='',fov='',moves='',items='',hand='';const set=setSVG(B.tpl);
   const furnUI=ui&&mode==='bl'&&plEdit==='mueble',itUI=ui&&mode==='bl'&&plEdit==='escena';
@@ -1438,9 +1444,10 @@ function planSVG(sid,mode,ui,shot){const B=blkFix(blkAll()[sid]);if(!B)return'';
   const chars=B.items.filter(i=>i.t==='char');
   B.items.forEach(it=>{const isC=it.t==='cam',ci=chars.indexOf(it),c=isC?camColor(it.ref):'#555',on=itUI&&sel===it.id,pid=itUI?` data-pid="${it.id}"`:'',off=SH&&isC&&it.ref!==SH.cam;
     if(isC){const f=camFov(it.lens)/2,L=430,a=d2r(it.rot);fov+=`<path d="M${fx(it.x)} ${fx(it.y)} L${fx(it.x+L*Math.cos(a-d2r(f)))} ${fx(it.y+L*Math.sin(a-d2r(f)))} A${L} ${L} 0 0 1 ${fx(it.x+L*Math.cos(a+d2r(f)))} ${fx(it.y+L*Math.sin(a+d2r(f)))} Z" fill="${c}" fill-opacity="${off?.03:SH?.16:.09}" stroke="${c}" stroke-opacity="${off?.2:.55}" stroke-width="${SH&&!off?2.5:1.5}" stroke-dasharray="6 5"/>`}
-    if(it.path&&it.path.length)moves+=`<g opacity="${off?.3:1}">${pathG(it,isC?camColor(it.ref):'#555',ci)}</g>`;
+    if(it.path&&it.path.length)moves+=`<g opacity="${off?.3:1}">${pathG(it,isC?camColor(it.ref):'#555',ci,itUI)}</g>`;
     items+=`<g${pid} class="${itUI?'pl-it':''}" opacity="${off?.35:1}">${isC?camG(it,it.x,it.y,it.rot):charG(it,it.x,it.y,it.rot,0,ci)}${on?`<circle cx="${fx(it.x)}" cy="${fx(it.y)}" r="36" fill="none" stroke="#2851d6" stroke-width="2" stroke-dasharray="5 4"/>`:''}</g>`;
     if(on){const hx=it.x+58*Math.cos(d2r(it.rot)),hy=it.y+58*Math.sin(d2r(it.rot));hand+=`<path d="M${fx(it.x)} ${fx(it.y)} L${fx(hx)} ${fx(hy)}" stroke="#2851d6" stroke-width="1.5"/><circle data-pid="${it.id}" data-h="rot" class="pl-h" cx="${fx(hx)}" cy="${fx(hy)}" r="10" fill="#fff" stroke="#2851d6" stroke-width="3"/>`;
+      if(it.path&&it.path.length){const e=it.path[it.path.length-1],er=d2r(endRot(it)),ex=e.x+58*Math.cos(er),ey=e.y+58*Math.sin(er);hand+=`<path d="M${fx(e.x)} ${fx(e.y)} L${fx(ex)} ${fx(ey)}" stroke="#2851d6" stroke-width="1.5" stroke-dasharray="4 3"/><circle data-pid="${it.id}" data-h="erot" class="pl-h" cx="${fx(ex)}" cy="${fx(ey)}" r="10" fill="#fff" stroke="#2851d6" stroke-width="3"/>`}
       (it.path||[]).forEach((p,k)=>{hand+=`<circle data-pid="${it.id}" data-h="pt:${k}" class="pl-h" cx="${fx(p.x)}" cy="${fx(p.y)}" r="${k===it.path.length-1?12:10}" fill="#2851d6" stroke="#fff" stroke-width="3"/>`})}});
   if(mode==='li')lightsFor(B,shot).forEach(l=>{const p=lightPos(l,B),k=FIX.find(f=>f[0]===l.k)||FIX[0],T=TEMPS.find(t=>t[0]===l.temp)||TEMPS[0],col=l.k==='reflector'?'#ffffff':T[2],I=(l.int??70)/100,on=ui&&sel===l.id,pid=ui?` data-pid="${l.id}" data-kind="light"`:'';
     const L=90+300*I,a=d2r(p.rot);
@@ -1449,7 +1456,7 @@ function planSVG(sid,mode,ui,shot){const B=blkFix(blkAll()[sid]);if(!B)return'';
       else{const h=d2r(k[2]/2);let pts=`${fx(p.x)},${fx(p.y)}`;for(let s=-1;s<=1.001;s+=.25){const aa=a+h*s;pts+=` ${fx(p.x+L*Math.cos(aa))},${fx(p.y+L*Math.sin(aa))}`}beams+=`<polygon points="${pts}" fill="url(#lg${l.id})"/>`}}
     const ic=lightIcon(l,col);
     const tag=l.shots&&l.shots.length&&!shot?' · P'+l.shots.map(id=>(SS.find(x=>x.id===id)||{}).n).filter(Boolean).join(','):'';
-    lights+=`<g${pid} class="${ui?'pl-it':''}"><g transform="translate(${fx(p.x)} ${fx(p.y)})${ic.r?` rotate(${fx(p.rot)})`:''}">${ic.g}</g><text x="${fx(p.x)}" y="${fx(p.y+(l.k==='kino'||l.k==='tubo'?50:36))}" text-anchor="middle" font-size="12" fill="#1b1c1e" font-family="sans-serif" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(lightName(l))}${l.role?' · '+ROLES[l.role]:''}${esc(tag)}</text>${on?`<circle cx="${fx(p.x)}" cy="${fx(p.y)}" r="${l.k==='kino'||l.k==='tubo'?44:32}" fill="none" stroke="#2851d6" stroke-width="2" stroke-dasharray="5 4"/>`:''}</g>`;
+    lights+=`<g${pid} class="${ui?'pl-it':''}"><g transform="translate(${fx(p.x)} ${fx(p.y)})${ic.r?` rotate(${fx(p.rot)})`:''}">${ic.g}</g><text x="${fx(p.x)}" y="${fx(p.y+(l.k==='kino'||l.k==='tubo'?50:36))}" text-anchor="middle" font-size="12" fill="#1b1c1e" font-family="sans-serif" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(l.k==='bandera'&&l.role==='neg'?'Negativo':l.k==='difusor'&&l.role==='dif'?'Difusor':lightName(l)+(l.role?' · '+ROLES[l.role]:''))}${esc(tag)}</text>${on?`<circle cx="${fx(p.x)}" cy="${fx(p.y)}" r="${l.k==='kino'||l.k==='tubo'?44:32}" fill="none" stroke="#2851d6" stroke-width="2" stroke-dasharray="5 4"/>`:''}</g>`;
     if(on&&!p.anch&&k[2]>0&&k[2]<360){const hx=p.x+55*Math.cos(a),hy=p.y+55*Math.sin(a);hand+=`<path d="M${fx(p.x)} ${fx(p.y)} L${fx(hx)} ${fx(hy)}" stroke="#2851d6" stroke-width="1.5"/><circle data-pid="${l.id}" data-kind="light" data-h="rot" class="pl-h" cx="${fx(hx)}" cy="${fx(hy)}" r="10" fill="#fff" stroke="#2851d6" stroke-width="3"/>`}});
   const dim=mode==='li'?`<rect width="${PW}" height="${PH}" fill="#0c1020" opacity=".18"/>`:'';
   const shotTag=SH?`<g font-family="sans-serif"><rect x="16" y="14" width="${fx(24+8.2*(`Plano ${SH.n} · ${SH.size} · Cámara ${SH.cam}`).length)}" height="30" rx="6" fill="#1b1c1e" opacity=".82"/><text x="28" y="34" font-size="15" font-weight="600" fill="#fff">${esc(`Plano ${SH.n} · ${SH.size} · Cámara ${SH.cam}`)}</text></g>`:'';
@@ -1469,7 +1476,7 @@ function renderPlan(svgOnly){const v=$('#plview');if(st.space!=='bl'&&st.space!=
     else{const sug=suggestTpl(S.x);stage=`<div class="plhead"><div><h2>Escena ${S.n} · elige el decorado</h2><p class="mute">${esc(S.x.toUpperCase())}</p></div></div><div class="pltpls">${TPLS.map(([id,n])=>`<button class="pltpl${id===sug?' sug':''}" data-tpl2="${id}">${tplThumb(id)}<b>${n}</b>${id===sug?'<small>Recomendada</small>':''}</button>`).join('')}</div>`}}
   else{
     const filt=mode==='li'?`<div class="plfilt"><span>Ver luces de</span><select class="plshot" aria-label="Ver luces de"><option value="">Todos los planos a la vez</option>${SS.map(x=>`<option value="${esc(x.id)}"${x.id===plShot?' selected':''}>${esc(shotLbl(x))}</option>`).join('')}</select></div>`:'';
-    const note=mode==='bl'?(plEdit==='mueble'?'Arrastra los muebles para recolocarlos. El punto blanco los gira.':plDraw?'Toca el plano para marcar cada punto del recorrido. Pulsa «Terminar recorrido» (o Esc) al acabar.':'Arrastra para colocar. Con un elemento elegido, el punto blanco lo gira y los puntos azules marcan su recorrido.'):(SS.length?'Elige un plano arriba para ver y editar solo su iluminación. Las luces marcadas para «todos los planos» aparecen siempre.':'Arrastra las luces para colocarlas. Raya el guion para poder separar la iluminación por plano.');
+    const note=mode==='bl'?(plEdit==='mueble'?'Arrastra los muebles para recolocarlos. El punto blanco los gira.':plDraw?'Toca el plano para marcar cada punto del recorrido. Pulsa «Terminar recorrido» (o Esc) al acabar.':'Arrastra para colocar. Con un elemento elegido, el punto blanco lo gira y los puntos azules marcan su recorrido. Arrastra la silueta final para cambiar dónde acaba y su punto blanco para orientarla.'):(SS.length?'Elige un plano arriba para ver y editar solo su iluminación. Las luces marcadas para «todos los planos» aparecen siempre.':'Arrastra las luces para colocarlas. Raya el guion para poder separar la iluminación por plano.');
     stage=`<div class="plhead"><div><h2>Escena ${S.n} · ${mode==='li'?'Iluminación':'Blocking'}</h2><p class="mute">${esc(S.x.toUpperCase())} · ${esc((TPLS.find(t=>t[0]===B.tpl)||['', ''])[1])}</p></div><div class="sbact">${filt}${mode==='bl'?'<button class="btn" data-pl="tpl">Cambiar decorado</button>':''}<button class="btn pri" data-pl="pdf">Exportar PDF</button></div></div><div class="plsheet" id="plsheet">${planSVG(S.id,mode,true,shot)}</div><p class="note">${note}</p>`;
     side=mode==='bl'?blSide(S,B):liSide(S,B,SS)}
   v.innerHTML=`<div class="plwrap">${list}<div class="plstage">${stage}</div>${side?`<aside class="plside">${side}</aside>`:''}</div>`}
@@ -1495,13 +1502,20 @@ function blSide(S,B){let h=`<div class="plseg" role="group"><button data-pl="edi
    ${isC?`<label class="fld"><span>Lente</span><select data-plk="lens">${LENSES.filter(l=>parseFloat(l)).map(l=>`<option${(it.lens||'35 mm')===l?' selected':''}>${l}</option>`).join('')}</select></label>`:''}
    <h3>${isC?'Movimiento de cámara':'Movimiento'}${np?` · ${np} ${np===1?'punto':'puntos'}`:''}</h3>
    <div class="plbtns">${plDraw?'<button class="btn sm pri" data-pl="drawend">Terminar recorrido</button>':`<button class="btn sm" data-pl="draw">${np?'Añadir puntos':'Marcar recorrido'}</button>`}${np?'<button class="btn sm" data-pl="ptpop">Quitar último punto</button><button class="btn sm" data-pl="mvdel">Quitar recorrido</button>':''}</div>
-   ${np?`<label class="fld" style="margin-top:8px"><span>Acción</span><input type="text" value="${esc(it.mnote||'')}" placeholder="${isC?'Ej.: travelling acompañando a Marta':'Ej.: cruza hasta la ventana y se sienta'}" data-plk="mnote"></label>`:''}
+   ${np?`<label class="fld" style="margin-top:8px"><span>Orientación al final (${it.mrot!=null?degN(it.mrot)+'°':'automática'})</span><input type="range" min="0" max="359" value="${degN(endRot(it))}" data-plk="mrot"></label>${it.mrot!=null?'<div class="plbtns"><button class="btn sm" data-pl="mrotauto">Orientación automática</button></div>':''}<label class="fld" style="margin-top:8px"><span>Acción</span><input type="text" value="${esc(it.mnote||'')}" placeholder="${isC?'Ej.: travelling acompañando a Marta':'Ej.: cruza hasta la ventana y se sienta'}" data-plk="mnote"></label>`:''}
    <div class="plbtns" style="margin-top:10px"><button class="btn sm danger" data-pl="del">Quitar del plano</button></div>`}
   else h+='<p class="note">Elige un personaje o una cámara para girarlo, marcar su recorrido o cambiar la lente.</p>';
   return h}
 function liSide(S,B,SS){const l=B.lights.find(x=>x.id===plItem),chars=B.items.filter(i=>i.t==='char').map(i=>i.ref),cams=B.items.filter(i=>i.t==='cam').map(i=>i.ref),SH=SS.find(x=>x.id===plShot);
   const vis=lightsFor(B,plShot);
-  let h=`<h3>Iluminación automática</h3><button class="btn pri" data-pl="auto3" style="width:100%;height:auto;min-height:36px;padding:8px 10px;line-height:1.25">${SH?'Esquema de 3 puntos para el plano '+esc(SH.n):'Esquema de 3 puntos'}</button><p class="note">${SH?'Solo para este plano, respecto a la cámara '+esc(SH.cam)+'.':'Principal, relleno y contra para cada personaje, ancladas a él y a la cámara.'}</p>
+  const placed=B.items.filter(i=>i.t==='char').map(i=>i.ref);const defWho=SH&&SH.names.length&&placed.some(n=>SH.names.includes(n))?placed.filter(n=>SH.names.includes(n)):placed;
+  if(!plWho||!plWho.every(n=>placed.includes(n)))plWho=defWho.slice();const sc=SCHEMES.find(x=>x[0]===plScheme)||SCHEMES[0];
+  let h=`<h3>Iluminación automática</h3>
+  <label class="fld"><span>Esquema</span><select data-sch="1">${SCHEMES.map(x=>`<option value="${x[0]}"${x[0]===sc[0]?' selected':''}>${x[1]}</option>`).join('')}</select></label>
+  <p class="note" style="margin:0 0 8px">${esc(sc[2])}</p>
+  ${placed.length?`<div class="fld"><span>Iluminar a</span><div class="plwho">${placed.map(n=>`<label><input type="checkbox" data-who="${esc(n)}"${plWho.includes(n)?' checked':''}> ${esc(capN(n))}</label>`).join('')}</div></div>`:'<p class="note">Coloca personajes en Blocking para poder iluminarlos.</p>'}
+  <button class="btn pri" data-pl="scheme" style="width:100%;height:auto;min-height:36px;padding:8px 10px;line-height:1.25"${placed.length?'':' disabled'}>Aplicar ${esc(sc[1])}${SH?' al plano '+esc(SH.n):''}</button>
+  <p class="note">${SH?'Solo para este plano, respecto a la cámara '+esc(SH.cam)+'. ':''}Sustituye las luces automáticas anteriores de esos personajes; las que añadiste a mano se quedan.</p>
   <h3>Añadir aparato${SH?' al plano '+esc(SH.n):''}</h3><div class="fixgrid fixic">${FIX.map(([id,n])=>`<button data-pl="addl:${id}">${fixThumb(id)}<span>${n}</span></button>`).join('')}</div>`;
   if(vis.length)h+=`<h3>${SH?'Luces del plano '+esc(SH.n):'Todas las luces'} (${vis.length})</h3><div class="pllights">${vis.map(x=>`<button data-pl="lsel:${x.id}" class="${x.id===plItem?'on':''}"><span class="sw" style="background:${(TEMPS.find(t=>t[0]===x.temp)||TEMPS[0])[2]}"></span>${esc(lightName(x))}${x.role?' · '+ROLES[x.role]:''}<small>${x.target?esc(capN(x.target)):'libre'}${x.shots&&x.shots.length?' · P'+esc(x.shots.map(id=>(SS.find(s=>s.id===id)||{}).n).filter(Boolean).join(',')):''}</small></button>`).join('')}</div>
    <button class="btn sm danger clrall${plClr?' armed':''}" data-pl="lclear">${plClr?(SH?'Pulsa otra vez para quitar las luces del plano '+esc(SH.n):'Pulsa otra vez para quitar las '+vis.length+' luces'):(SH?'Quitar las luces de este plano':'Quitar todas las luces')}</button>`;
@@ -1525,15 +1539,37 @@ function layout(kind){const S=curScene(),B=curBlk(),names=sceneChars(S.id),n1=na
   else if(kind==='tri'){const P=[[400,290],[600,290],[500,440]];[n1,n2,n3].forEach((n,k)=>{const it=addItem(B,'char',n,P[k][0],P[k][1],0);faceTo(it,500,340)});addItem(B,'cam','A',500,620,-90);if(nc>1)addItem(B,'cam','B',200,420,-20);if(nc>2)addItem(B,'cam','C',800,420,200)}
   else if(kind==='walk'){const a=addItem(B,'char',n1,250,330,0),b=addItem(B,'char',n2,250,390,0);a.path=[{x:720,y:330}];b.path=[{x:720,y:390}];const c=addItem(B,'cam','A',320,560,-110);c.path=[{x:790,y:560}];c.lens='50 mm';c.mnote='Travelling acompañando'}
   plItem=null;changed(true);renderPlan();toast('Disposición aplicada: ajústala arrastrando')}
-function auto3(){const S=curScene(),B=curBlk(),SH=sceneShots(S.id).find(x=>x.id===plShot);let chars=B.items.filter(i=>i.t==='char');if(!chars.length){toast('Coloca antes a los personajes en Blocking');return}
-  if(SH&&SH.names.length){const inShot=chars.filter(c=>SH.names.includes(c.ref));if(inShot.length)chars=inShot}
-  const h=NA(S.x.toUpperCase()),ext=/^(EXT|I\/E)/.test(h),night=/NOCHE|MADRUGADA|ANOCHECER/.test(h),temp=ext&&!night?'dia':night&&ext?'azul':'tung';
+/* esquemas de iluminación: [aparato, función, ángulo respecto al eje personaje→cámara, distancia, intensidad, color, extra] */
+const SCHEMES=[
+ ['tres','3 puntos','Principal, relleno y contra: el punto de partida clásico.',c=>[['led','key',45,190,80,c.T],['kino','fill',-50,220,40,c.T,{tubes:4}],['dedo','back',180,150,65,c.B]]],
+ ['rembrandt','Rembrandt','Principal dura a unos 50° y alta: deja el triángulo de luz en la mejilla en sombra. Relleno muy bajo.',c=>[['fresnel','key',52,170,85,c.T],['reflector','fill',-55,120,25,c.T],['dedo','back',170,160,45,c.B]]],
+ ['loop','Loop','Principal suave a unos 30°: la sombra de la nariz cae en bucle sobre la mejilla. Favorecedor y natural.',c=>[['soft','key',30,180,80,c.T],['reflector','fill',-45,120,35,c.T],['dedo','back',180,150,50,c.B]]],
+ ['butterfly','Butterfly / Paramount','Principal frontal y alta, sobre el eje de cámara. Sombra en mariposa bajo la nariz. Rebote bajo para levantar el mentón.',c=>[['soft','key',0,150,85,c.T],['reflector','fill',0,70,40,c.T],['dedo','back',180,140,50,c.B]]],
+ ['beauty','Beauty (clamshell)','Luz de belleza: fuente suave frontal arriba, relleno frontal abajo y dos tubos de recorte detrás. Piel limpia, casi sin sombras.',c=>[['soft','key',6,140,80,c.T],['kino','fill',-6,95,45,c.T,{tubes:2}],['tubo','kick',145,160,55,c.T],['tubo','kick',-145,160,55,c.T],['dedo','back',180,130,40,c.B]]],
+ ['booklight','Booklight','Un aparato potente rebota en una superficie grande y la luz pasa por un difusor («libro»). Fuente muy suave, envolvente y controlada.',c=>[['hmi','src',115,320,90,c.T,{aimTo:1}],['reflector','bounce',40,240,70,c.T],['difusor','dif',40,150,0,c.T],['dedo','back',170,160,45,c.B]]],
+ ['cross','Luces cruzadas (cross light)','Cada principal viene del lado lejano a cámara (por detrás del otro personaje) y además le hace de contra. Ideal para plano/contraplano.',c=>[['fresnel','key',135,210,80,c.T],['dedo','kick',-150,170,50,c.B],['bandera','neg',-70,90,0,c.T]]],
+ ['split','Lateral 90° (split)','Principal a 90°: media cara iluminada y media en sombra. Negativo en el otro lado.',c=>[['fresnel','key',90,180,85,c.T],['bandera','neg',-90,90,0,c.T]]],
+ ['lowkey','Clave baja (noir)','Principal dura y lateral, sin relleno, con negativo y una contra que separa del fondo. Mucho contraste.',c=>[['dedo','key',70,170,85,c.T],['bandera','neg',-60,90,0,c.T],['fresnel','back',160,210,60,c.B]]],
+ ['highkey','Clave alta','Mucha luz suave por delante y por arriba: pocas sombras y bajo contraste. Comedia, publicidad.',c=>[['soft','key',30,200,80,c.T],['soft','fill',-30,200,65,c.T],['globo','top',0,40,45,c.T],['kino','back',180,170,50,c.T,{tubes:4}]]],
+ ['contra','Contraluz / silueta','Solo luz de contra potente: el personaje se recorta en silueta.',c=>[['hmi','back',180,230,95,c.B]]],
+ ['ventana','Luz natural de ventana','Una fuente de día lateral imita la ventana. Rebote del lado contrario.',c=>[['sol','key',75,320,90,'dia'],['reflector','fill',-45,140,45,'dia'],['bandera','neg',-110,110,0,'dia']]],
+ ['noche','Noche / luna','Contra azul fuerte como luz de luna y principal fría y suave por delante.',c=>[['hmi','back',160,260,80,'azul'],['led','key',60,200,45,'azul'],['bandera','neg',-60,90,0,'azul']]],
+ ['cenital','Cenital','Luz desde arriba (lámpara de techo, mesa de juego, interrogatorio). Ojos en sombra, muy dramática.',c=>[['globo','top',0,30,80,c.T],['dedo','back',180,150,40,c.B]]],
+ ['practica','Práctica motivada','Una lámpara en cuadro justifica la luz. Una principal suave del mismo color refuerza el efecto.',c=>[['practica','prac',55,110,60,'tung'],['led','key',55,170,65,'tung'],['bandera','neg',-70,90,0,'tung']]]];
+function schemeCtx(S){const h=NA(S.x.toUpperCase()),ext=/^(EXT|I\/E)/.test(h),night=/NOCHE|MADRUGADA|ANOCHECER/.test(h);const T=ext&&!night?'dia':night&&ext?'azul':'tung';return{T,B:night?'azul':T,ext,night}}
+function applyScheme(id,who){const S=curScene(),B=curBlk(),SH=sceneShots(S.id).find(x=>x.id===plShot),sc=SCHEMES.find(x=>x[0]===id)||SCHEMES[0];
+  let chars=B.items.filter(i=>i.t==='char');if(!chars.length){toast('Coloca antes a los personajes en Blocking');return}
+  chars=chars.filter(c=>who.includes(c.ref));if(!chars.length){toast('Elige al menos un personaje');return}
+  const c=schemeCtx(S);
   const mine=l=>SH?(l.shots&&l.shots.length===1&&l.shots[0]===SH.id):!(l.shots&&l.shots.length);
-  B.lights=B.lights.filter(l=>!(l.role&&mine(l)&&chars.some(c=>c.ref===l.target)));
-  for(const c of chars){const mk2=(k,role,rel,dist,int,tp)=>{const l={id:nid(),k,role,target:c.ref,rel,dist,int,temp:tp};if(SH){l.shots=[SH.id];l.cam=SH.cam}if(k==='kino')l.tubes=4;B.lights.push(l)};
-    if(ext&&!night){mk2('sol','key',55,300,90,'dia');mk2('reflector','fill',-50,150,50,'dia')}
-    else{mk2('led','key',45,190,80,temp);mk2('kino','fill',-50,220,40,temp);mk2('dedo','back',180,150,65,night?'azul':temp)}}
-  plItem=null;changed(true);renderPlan();toast(SH?`Esquema de 3 puntos creado para el plano ${SH.n}`:'Esquema de 3 puntos creado: las luces siguen a cada personaje')}
+  B.lights=B.lights.filter(l=>!((l.role||l.auto)&&mine(l)&&chars.some(ch=>ch.ref===l.target)));
+  let n=0;for(const ch of chars){const made=[];
+    const rows=(id==='tres'&&c.ext&&!c.night)?[['sol','key',55,300,90,'dia'],['reflector','fill',-50,150,50,'dia']]:sc[3](c);
+    for(const [k,role,rel,dist,int,temp,ex] of rows){const l={id:nid(),k,role,target:ch.ref,rel,dist,int:int||(k==='bandera'||k==='difusor'?50:70),temp,auto:sc[0]};if(k==='kino')l.tubes=(ex&&ex.tubes)||4;if(SH){l.shots=[SH.id];l.cam=SH.cam}made.push([l,ex]);B.lights.push(l);n++}
+    made.forEach(([l,ex])=>{if(ex&&ex.aimTo!=null&&made[ex.aimTo])l.aim=made[ex.aimTo][0].id})}
+  plItem=null;changed(true);renderPlan();toast(`${sc[1]}: ${n} aparatos para ${chars.map(x=>capN(x.ref)).join(', ')}${SH?' en el plano '+SH.n:''}`)}
+function auto3(){const B=curBlk();applyScheme('tres',B.items.filter(i=>i.t==='char').map(i=>i.ref))}
+
 async function planPDF(){await hasFS(true);const mode=plMode(),sc=plScenes().filter(s=>blkAll()[s.id]&&blkAll()[s.id].tpl);if(!sc.length){toast('Aún no hay escenas con blocking');return}
   try{toast('Generando PDF…');const jsPDF=await loadPDF();const pdf=new jsPDF({unit:'in',format:st.paper==='a4'?'a4':'letter',orientation:'landscape'});const W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight(),M=.5;
     const pages=[];for(const s of sc){const B=blkFix(blkAll()[s.id]);const SS=sceneShots(s.id);const per=mode==='li'&&B.lights.some(l=>l.shots&&l.shots.length);
@@ -1563,12 +1599,12 @@ $('#plview').addEventListener('pointermove',e=>{if(!plDrag||!$('#plsvg'))return;
     else if(pos.anch){const ch=B.items.find(i=>i.t==='char'&&i.ref===l.target),cam=B.items.find(i=>i.t==='cam'&&i.ref===l.cam)||B.items.find(i=>i.t==='cam');const ax=cam?Math.atan2(cam.y-ch.y,cam.x-ch.x):d2r(90);l.dist=Math.max(40,Math.hypot(p.x-ch.x,p.y-ch.y));l.rel=r2d(Math.atan2(p.y-ch.y,p.x-ch.x)-ax)}
     else{l.x=p.x;l.y=p.y}}
   else{const it=B.items.find(x=>x.id===plDrag.id);if(!it)return;
-    if(plDrag.h==='rot')faceTo(it,p.x,p.y);else if(plDrag.h.startsWith('pt:')){const k=+plDrag.h.slice(3);if(it.path&&it.path[k])it.path[k]={x:p.x,y:p.y}}else{const dx=p.x-it.x,dy=p.y-it.y;it.x=p.x;it.y=p.y;if(it.path&&e.shiftKey)it.path=it.path.map(q=>({x:q.x+dx,y:q.y+dy}))}}
+    if(plDrag.h==='rot')faceTo(it,p.x,p.y);else if(plDrag.h==='erot'){const e=it.path[it.path.length-1];it.mrot=Math.round(r2d(Math.atan2(p.y-e.y,p.x-e.x)))}else if(plDrag.h==='end'){if(it.path&&it.path.length)it.path[it.path.length-1]={x:p.x,y:p.y}}else if(plDrag.h.startsWith('pt:')){const k=+plDrag.h.slice(3);if(it.path&&it.path[k])it.path[k]={x:p.x,y:p.y}}else{const dx=p.x-it.x,dy=p.y-it.y;it.x=p.x;it.y=p.y;if(it.path&&e.shiftKey)it.path=it.path.map(q=>({x:q.x+dx,y:q.y+dy}))}}
   renderPlan(true)});
 const plUp=()=>{if(plDrag){plDrag=null;changed(true);renderPlan()}};
 $('#plview').addEventListener('pointerup',plUp);$('#plview').addEventListener('pointercancel',plUp);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&plDraw&&(st.space==='bl')){plDraw=false;renderPlan()}});
-$('#plview').addEventListener('click',e=>{const t=e.target.closest('[data-sc]');if(t){plSel=t.dataset.sc;plItem=null;plDraw=false;plShot=null;renderPlan();return}
+$('#plview').addEventListener('click',e=>{const t=e.target.closest('[data-sc]');if(t){plWho=null;plSel=t.dataset.sc;plItem=null;plDraw=false;plShot=null;renderPlan();return}
   const tp=e.target.closest('[data-tpl2]');if(tp){const B=curBlk();B.tpl=tp.dataset.tpl2;B.furn=tplFurn(B.tpl);changed(true);renderPlan();return}
   const b=e.target.closest('[data-pl]');if(!b)return;const a=b.dataset.pl,S=curScene(),B=curBlk();if(a!=='lclear')plClr=0;
   if(a==='tpl'){B.tpl=null;renderPlan();return}
@@ -1580,8 +1616,9 @@ $('#plview').addEventListener('click',e=>{const t=e.target.closest('[data-sc]');
   if(a==='drawend'){plDraw=false;renderPlan();return}
   if(a.startsWith('addcam:')){const c=addItem(B,'cam',a.slice(7),PW/2+(Math.random()-.5)*200,PH-110,-90);plItem=c.id}
   else if(a.startsWith('addch:')){const n=B.items.filter(i=>i.t==='char').length,cam=B.items.find(i=>i.t==='cam');const c=addItem(B,'char',a.slice(6),300+(n%4)*130,300+Math.floor(n/4)*110,90);if(cam)faceTo(c,cam.x,cam.y);plItem=c.id}
-  else if(a==='ptpop'){const it=B.items.find(i=>i.id===plItem);if(it&&it.path){it.path.pop();if(!it.path.length){delete it.path;delete it.mnote}}}
-  else if(a==='mvdel'){const it=B.items.find(i=>i.id===plItem);if(it){delete it.path;delete it.mnote}plDraw=false}
+  else if(a==='ptpop'){const it=B.items.find(i=>i.id===plItem);if(it&&it.path){it.path.pop();if(!it.path.length){delete it.path;delete it.mnote;delete it.mrot}}}
+  else if(a==='mrotauto'){const it=B.items.find(i=>i.id===plItem);if(it)delete it.mrot}
+  else if(a==='mvdel'){const it=B.items.find(i=>i.id===plItem);if(it){delete it.path;delete it.mnote;delete it.mrot}plDraw=false}
   else if(a==='del'){const it=B.items.find(i=>i.id===plItem);B.items=B.items.filter(i=>i.id!==plItem);if(it&&it.t==='char')B.lights.forEach(l=>{if(l.target===it.ref){const p=lightPos(l,{items:[...B.items,it]});l.target='';l.x=p.x;l.y=p.y;l.rot=p.rot}});plItem=null;plDraw=false}
   else if(a.startsWith('addf:')){const k=a.slice(5),f=mkF(k,PW/2+(Math.random()-.5)*160,PH/2+(Math.random()-.5)*120);B.furn.push(f);plItem=f.id}
   else if(a==='fdup'){const f=B.furn.find(x=>x.id===plItem);if(f){const g={...f,id:nid(),x:Math.min(PW-20,f.x+40),y:Math.min(PH-20,f.y+40)};B.furn.push(g);plItem=g.id}}
@@ -1589,10 +1626,11 @@ $('#plview').addEventListener('click',e=>{const t=e.target.closest('[data-sc]');
   else if(a==='freset'){B.furn=tplFurn(B.tpl);plItem=null;toast('Mobiliario original del decorado restaurado')}
   else if(a==='fclear'){B.furn=[];plItem=null}
   else if(a==='auto3'){auto3();return}
+  else if(a==='scheme'){applyScheme(plScheme,plWho||[]);return}
   else if(a.startsWith('addl:')){const k=a.slice(5),SH=sceneShots(S.id).find(x=>x.id===plShot);const shCh=SH&&SH.names.length?B.items.find(i=>i.t==='char'&&SH.names.includes(i.ref)):null,ch=shCh||B.items.find(i=>i.t==='char');const h2=NA(S.x.toUpperCase()),tp2=/^(EXT|I\/E)/.test(h2)&&!/NOCHE/.test(h2)?'dia':'tung';
     const l={id:nid(),k,int:70,temp:k==='sol'||k==='hmi'?'dia':tp2};if(k==='kino')l.tubes=4;if(k==='practica'||k==='globo'){l.x=PW/2+(Math.random()-.5)*200;l.y=160;l.rot=90}else if(ch){l.target=ch.ref;l.rel=60+Math.random()*60*(Math.random()<.5?-1:1);l.dist=200}else{l.x=PW/2;l.y=120;l.rot=90}
     if(SH){l.shots=[SH.id];if(l.target)l.cam=SH.cam}B.lights.push(l);plItem=l.id}
-  else if(a==='ldup'){const l=B.lights.find(x=>x.id===plItem);if(l){const g={...l,id:nid(),shots:l.shots?[...l.shots]:undefined};delete g.role;if(g.target)g.rel=(g.rel||0)+25;else{g.x=(g.x??PW/2)+40;g.y=(g.y??PH/2)+40}B.lights.push(g);plItem=g.id}}
+  else if(a==='ldup'){const l=B.lights.find(x=>x.id===plItem);if(l){const g={...l,id:nid(),shots:l.shots?[...l.shots]:undefined};delete g.role;delete g.auto;delete g.aim;if(g.target)g.rel=(g.rel||0)+25;else{g.x=(g.x??PW/2)+40;g.y=(g.y??PH/2)+40}B.lights.push(g);plItem=g.id}}
   else if(a==='lclear'){if(!plClr){plClr=1;renderPlan();setTimeout(()=>{if(plClr){plClr=0;if(st.space==='li')renderPlan()}},4000);return}
     plClr=0;const n0=B.lights.length;if(plShot){B.lights=B.lights.filter(l=>{if(!(l.shots&&l.shots.length))return true;if(!l.shots.includes(plShot))return true;l.shots=l.shots.filter(x=>x!==plShot);return l.shots.length>0})}else B.lights=[];
     plItem=null;const n=n0-B.lights.length;toast(plShot?(n?`Quitadas ${n} luces del plano (las comunes se mantienen)`:'Este plano no tenía luces propias'):'Escena sin luces')}
@@ -1601,13 +1639,15 @@ $('#plview').addEventListener('click',e=>{const t=e.target.closest('[data-sc]');
 $('#plview').addEventListener('input',e=>{const B=curBlk();if(!B)return;const lbl=t=>{const s=e.target.closest('label')?.querySelector('span');if(s)s.textContent=t};
   if(e.target.dataset.fk){const f=B.furn.find(x=>x.id===plItem);if(!f)return;const k=e.target.dataset.fk;if(k==='label')f.label=e.target.value;else{f[k]=+e.target.value;if(fdef(f.k)[4]&&k==='w')f.h=f.w}
     renderPlan(true);const rd=fdef(f.k)[4];if(k==='w')lbl(`${rd?'Diámetro':'Ancho'} (${(f.w/100).toFixed(2)} m)`);if(k==='h')lbl(`Fondo (${(f.h/100).toFixed(2)} m)`);if(k==='rot')lbl(`Orientación (${f.rot}°)`);changed(true);return}
-  if(e.target.dataset.plk){const it=B.items.find(i=>i.id===plItem);if(!it)return;const k=e.target.dataset.plk;if(k==='rot')it.rot=+e.target.value;else it[k]=e.target.value;renderPlan(true);if(k==='rot')lbl(`Orientación (${e.target.value}°)`);changed(true)}
+  if(e.target.dataset.plk){const it=B.items.find(i=>i.id===plItem);if(!it)return;const k=e.target.dataset.plk;if(k==='rot')it.rot=+e.target.value;else if(k==='mrot')it.mrot=+e.target.value;else it[k]=e.target.value;renderPlan(true);if(k==='rot')lbl(`Orientación (${e.target.value}°)`);if(k==='mrot')lbl(`Orientación al final (${e.target.value}°)`);changed(true)}
   if(e.target.dataset.llk){const l=B.lights.find(x=>x.id===plItem);if(!l)return;const k=e.target.dataset.llk;
-    if(k==='target'){const p=lightPos(l,B);l.target=e.target.value;if(l.target){const ch=B.items.find(i=>i.t==='char'&&i.ref===l.target),cam=B.items.find(i=>i.t==='cam'&&i.ref===l.cam)||B.items.find(i=>i.t==='cam');const ax=cam?Math.atan2(cam.y-ch.y,cam.x-ch.x):d2r(90);l.dist=Math.max(60,Math.hypot(p.x-ch.x,p.y-ch.y));l.rel=r2d(Math.atan2(p.y-ch.y,p.x-ch.x)-ax)}else{l.x=p.x;l.y=p.y;l.rot=p.rot;delete l.role}}
+    if(k==='target'){const p=lightPos(l,B);l.target=e.target.value;if(l.target){const ch=B.items.find(i=>i.t==='char'&&i.ref===l.target),cam=B.items.find(i=>i.t==='cam'&&i.ref===l.cam)||B.items.find(i=>i.t==='cam');const ax=cam?Math.atan2(cam.y-ch.y,cam.x-ch.x):d2r(90);l.dist=Math.max(60,Math.hypot(p.x-ch.x,p.y-ch.y));l.rel=r2d(Math.atan2(p.y-ch.y,p.x-ch.x)-ax)}else{l.x=p.x;l.y=p.y;l.rot=p.rot;delete l.role;delete l.auto;delete l.aim}}
     else if(k==='int')l.int=+e.target.value;else if(k==='tubes')l.tubes=+e.target.value;else l[k]=e.target.value;
     renderPlan(true);if(k==='int')lbl(`Intensidad (${l.int} %)`);changed(true)}});
 $('#plview').addEventListener('change',e=>{if(e.target.classList.contains('plselect')){plSel=e.target.value;plItem=null;plDraw=false;plShot=null;renderPlan();return}
-  if(e.target.classList.contains('plshot')){plShot=e.target.value||null;const B=curBlk(),l=B&&B.lights.find(x=>x.id===plItem);if(l&&!lightsFor(B,plShot).includes(l))plItem=null;renderPlan();return}
+  if(e.target.dataset.sch){plScheme=e.target.value;renderPlan();return}
+  if(e.target.dataset.who!=null){const n=e.target.dataset.who,w=new Set(plWho||[]);e.target.checked?w.add(n):w.delete(n);plWho=[...w];renderPlan();return}
+  if(e.target.classList.contains('plshot')){plShot=e.target.value||null;plWho=null;const B=curBlk(),l=B&&B.lights.find(x=>x.id===plItem);if(l&&!lightsFor(B,plShot).includes(l))plItem=null;renderPlan();return}
   if(e.target.dataset.lshot){const B=curBlk(),l=B.lights.find(x=>x.id===plItem);if(!l)return;const v=e.target.dataset.lshot;
     if(v==='*'){if(e.target.checked)delete l.shots;else l.shots=plShot?[plShot]:[]}else{const s2=new Set(l.shots||[]);e.target.checked?s2.add(v):s2.delete(v);l.shots=[...s2];if(!l.shots.length)delete l.shots}
     if(l.shots&&l.shots.length&&l.target){const SH=sceneShots(curScene().id).find(x=>x.id===l.shots[0]);if(SH&&l.shots.length===1)l.cam=SH.cam}
@@ -1703,7 +1743,16 @@ function drawIcon(full){const c=document.createElement('canvas');c.width=c.heigh
   g.fillStyle='#9fb2ea';[[172,250,176],[172,282,150],[236,330,92],[208,362,140],[208,392,110]].forEach(([x,y,w])=>{rr(x,y,w,12,6);g.fill()});
   return c.toDataURL('image/png')}
 
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update()}catch{}}).catch(()=>{});
+/* actualizaciones automáticas */
+{const myB=(document.querySelector('meta[name=toma-build]')||{}).content||'',t0=Date.now();let busy=false,shown=false;
+ try{const u=new URL(location.href);if(u.searchParams.has('v')){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch{}
+ const go=()=>{try{refresh()}catch{}try{sessionStorage.setItem('toma.upd','1')}catch{}location.replace(location.pathname+'?v='+Date.now())};
+ const offer=()=>{shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Hay una versión nueva de Toma01</span><button class="btn pri sm">Actualizar ahora</button><button class="btn sm">Luego</button>';document.body.appendChild(b);b.children[1].onclick=go;b.children[2].onclick=()=>{b.remove();setTimeout(()=>{shown=false},30*60*1000)}};
+ const check=async()=>{if(busy||shown||navigator.onLine===false||!myB||myB==='BUILD')return;busy=true;try{const r=await fetch('./index.html?build='+Date.now(),{cache:'no-store'});if(r.ok){const m=(await r.text()).match(/<meta name="toma-build" content="([^"]+)"/);if(m&&m[1]!==myB&&m[1]!=='BUILD'){let tried=0;try{tried=sessionStorage.getItem('toma.try.'+m[1])}catch{}if(Date.now()-t0<20000&&!tried){try{sessionStorage.setItem('toma.try.'+m[1],'1')}catch{}go()}else offer()}}}catch{}busy=false};
+ try{if(sessionStorage.getItem('toma.upd')){sessionStorage.removeItem('toma.upd');setTimeout(()=>toast('Toma01 actualizada a la última versión'),800)}}catch{}
+ setTimeout(check,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});addEventListener('focus',check);addEventListener('online',check);setInterval(check,5*60*1000)}
+
 if('launchQueue' in window)launchQueue.setConsumer(async p=>{const h=p.files?.[0];if(!h)return;const f=await h.getFile();importText(f.name,await f.text(),/\.fdx$/i.test(f.name)?f.name:null);if(/\.fdx$/i.test(f.name))fileHandle=h});
 {const b=$('#inst'),ico='<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>';let ev=null;
  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
