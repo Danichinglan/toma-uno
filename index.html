@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="toma-build" content="a604eba7e5">
+<meta charset="utf-8"><meta name="toma-build" content="6e859276a5">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Toma01</title>
@@ -220,6 +220,7 @@ body.sbmode .status>*:not(#st-save):not(.sp){display:none}
 .pllights .sw{width:12px;height:12px;border-radius:50%;border:1px solid #0004}
 .plchk{display:flex;flex-direction:column;gap:4px;margin-top:4px;font-size:13px}.plchk label{display:flex;gap:6px;align-items:center}
 #plsvg.drawing{cursor:crosshair}
+.plgen{background:var(--accbg);border-radius:10px;padding:2px 10px 8px;margin:10px 0}.plgen h3{margin-top:10px!important}.plgenb{display:flex;flex-wrap:wrap;gap:6px}.plgenb .btn.armed{background:#d93a3a;color:#fff;border-color:#d93a3a}.note.warn{color:#b3261e}
 .plseg.three{grid-template-columns:1fr 1fr 1fr}
 .fixgrid button.on{border-color:var(--acc);background:var(--accbg);font-weight:600}
 .plphotos{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
@@ -1378,7 +1379,7 @@ const TPLS=[['propio','Construir mi decorado'],['salon','Salón'],['cocina','Coc
 const FIX=[['fresnel','Fresnel',34,0],['hmi','HMI',30,0],['led','Panel LED',70,1],['tubo','Tubo LED',100,1],['soft','Softbox',80,1],['kino','Kino Flo',90,1],['dedo','Dedolight',18,0],['par','PAR',24,0],['globo','Globo',360,1],['practica','Práctica',360,1],['sol','Sol / ventana',46,0],['reflector','Rebotador',60,1],['difusor','Difusor / bastidor',0,1],['bandera','Bandera / negativo',0,0]];
 const TEMPS=[['tung','Tungsteno 3200 K','#ffaa4d'],['mix','Mixta 4300 K','#ffd98a'],['dia','Día 5600 K','#8fcfff'],['azul','Gel azul (noche)','#4f7bff'],['rojo','Gel rojo','#ff4d4d'],['verde','Gel verde','#46c76a'],['magenta','Gel magenta','#e04fd0']];
 const ROLES={key:'Principal',fill:'Relleno',back:'Contra',kick:'Recorte',top:'Cenital',src:'Fuente',bounce:'Rebote',dif:'Difusión',neg:'Negativo',bg:'Fondo',prac:'Práctica'};
-let plScheme='tres',plWho=null,plClr=0,plSel=null,plItem=null,plDrag=null,plEdit='escena',plDraw=false,plShot=null;
+let plArm=null,plScheme='tres',plWho=null,plClr=0,plSel=null,plItem=null,plDrag=null,plEdit='escena',plDraw=false,plShot=null;
 const r2d=a=>a*180/Math.PI,d2r=a=>a*Math.PI/180,fx=v=>(+v).toFixed(1);
 function plMode(){return st.space==='li'?'li':'bl'}
 function blkAll(){if(!st.blk||typeof st.blk!=='object')st.blk={};return st.blk}
@@ -1516,7 +1517,7 @@ async function showPhoto(i){const S=curScene(),ph=locPhotos(S),p=ph[i];if(!p)ret
 const CH_COL=['#ffe1d6','#dbe8ff','#e2f5d9','#fbe3f6','#fff1c2','#e0f4f4'];
 function camFov(l){const f=parseFloat(l)||35;return 2*r2d(Math.atan(18/f))}
 function lightPos(l,B,dp){const P=lightPos0(l,B);if(l.aim&&!dp){const A=B.lights.find(x=>x.id===l.aim);if(A){const q=lightPos(A,B,1);P.rot=r2d(Math.atan2(q.y-P.y,q.x-P.x))}}return P}
-function lightPos0(l,B){if(l.target){const ch=B.items.find(i=>i.t==='char'&&i.ref===l.target);if(ch){const cam=B.items.find(i=>i.t==='cam'&&i.ref===l.cam)||B.items.find(i=>i.t==='cam');const ax=cam?Math.atan2(cam.y-ch.y,cam.x-ch.x):d2r(90),a=ax+d2r(l.rel||0);return{x:ch.x+(l.dist||180)*Math.cos(a),y:ch.y+(l.dist||180)*Math.sin(a),rot:r2d(a)+180,anch:true}}}return{x:l.x??PW/2,y:l.y??PH/2,rot:l.rot??90,anch:false}}
+function lightPos0(l,B){if(l.target){const I=B.setups?itemsFor(B,l.shots&&l.shots.length===1?l.shots[0]:null):B.items;const ch=I.find(i=>i.t==='char'&&i.ref===l.target);if(ch){const cam=I.find(i=>i.t==='cam'&&i.ref===l.cam)||I.find(i=>i.t==='cam');const ax=cam?Math.atan2(cam.y-ch.y,cam.x-ch.x):d2r(90),a=ax+d2r(l.rel||0);return{x:ch.x+(l.dist||180)*Math.cos(a),y:ch.y+(l.dist||180)*Math.sin(a),rot:r2d(a)+180,anch:true}}}return{x:l.x??PW/2,y:l.y??PH/2,rot:l.rot??90,anch:false}}
 function camG(it,x,y,rot,ghost){const c=camColor(it.ref);return`<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(rot)})" opacity="${ghost?.45:1}"><rect x="-20" y="-13" width="34" height="26" rx="5" fill="${c}" stroke="#1b1c1e" stroke-width="2"/><rect x="14" y="-8" width="12" height="16" rx="2" fill="#1b1c1e"/></g><text x="${fx(x)}" y="${fx(y+5)}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="sans-serif" opacity="${ghost?.6:1}">${esc(it.ref)}</text>`}
 function charG(it,x,y,rot,ghost,ci){return`<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(rot)})" opacity="${ghost?.45:1}"><circle r="22" fill="${CH_COL[ci%CH_COL.length]}" stroke="#1b1c1e" stroke-width="2.5"/><path d="M20 -9 L34 0 L20 9 Z" fill="#1b1c1e"/></g><text x="${fx(x)}" y="${fx(y+44)}" text-anchor="middle" font-size="14" font-weight="600" fill="#1b1c1e" font-family="sans-serif" paint-order="stroke" stroke="#fff" stroke-width="4" opacity="${ghost?.6:1}">${esc(capN(it.ref))}</text>`}
 function lightsFor(B,shot){return B.lights.filter(l=>!shot||!(l.shots&&l.shots.length)||l.shots.includes(shot))}
@@ -1535,8 +1536,8 @@ function planSVG(sid,mode,ui,shot){const B=blkFix(blkAll()[sid]);if(!B)return'';
   if(decUI){const a=B.arch.find(x=>x.id===sel);if(a)(a.pts||[]).forEach((p,i)=>{hand+=`<circle data-pid="${a.id}" data-kind="arch" data-h="ap:${i}" class="pl-h" cx="${fx(p.x)}" cy="${fx(p.y)}" r="9" fill="#fff" stroke="#2851d6" stroke-width="3"/>`})}
   if(furnUI||decUI){const f=B.furn.find(x=>x.id===sel&&(decUI?isZ(x):!isZ(x)));if(f){const R=f.w/2+(fdef(f.k)[4]?24:30),a=d2r(f.rot||0),hx=f.x+R*Math.cos(a),hy=f.y+R*Math.sin(a);hand+=`<path d="M${fx(f.x)} ${fx(f.y)} L${fx(hx)} ${fx(hy)}" stroke="#2851d6" stroke-width="1.5"/><circle data-pid="${f.id}" data-kind="furn" data-h="rot" class="pl-h" cx="${fx(hx)}" cy="${fx(hy)}" r="10" fill="#fff" stroke="#2851d6" stroke-width="3"/>`}}
   const grid=`<pattern id="pg" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0 L0 0 0 50" fill="none" stroke="#eceae5" stroke-width="1"/></pattern>`;
-  const chars=B.items.filter(i=>i.t==='char');
-  B.items.forEach(it=>{const isC=it.t==='cam',ci=chars.indexOf(it),c=isC?camColor(it.ref):'#555',on=itUI&&sel===it.id,pid=itUI?` data-pid="${it.id}"`:'',off=SH&&isC&&it.ref!==SH.cam;
+  const IT=itemsFor(B,shot),chars=IT.filter(i=>i.t==='char');
+  IT.forEach(it=>{const isC=it.t==='cam',ci=chars.indexOf(it),c=isC?camColor(it.ref):'#555',on=itUI&&sel===it.id,pid=itUI?` data-pid="${it.id}"`:'',off=SH&&isC&&it.ref!==SH.cam;
     if(isC){const f=camFov(it.lens)/2,L=430,a=d2r(it.rot);fov+=`<path d="M${fx(it.x)} ${fx(it.y)} L${fx(it.x+L*Math.cos(a-d2r(f)))} ${fx(it.y+L*Math.sin(a-d2r(f)))} A${L} ${L} 0 0 1 ${fx(it.x+L*Math.cos(a+d2r(f)))} ${fx(it.y+L*Math.sin(a+d2r(f)))} Z" fill="${c}" fill-opacity="${off?.03:SH?.16:.09}" stroke="${c}" stroke-opacity="${off?.2:.55}" stroke-width="${SH&&!off?2.5:1.5}" stroke-dasharray="6 5"/>`}
     if(it.path&&it.path.length)moves+=`<g opacity="${off?.3:1}">${pathG(it,isC?camColor(it.ref):'#555',ci,itUI)}</g>`;
     items+=`<g${pid} class="${itUI?'pl-it':''}" opacity="${off?.35:1}">${isC?camG(it,it.x,it.y,it.rot):charG(it,it.x,it.y,it.rot,0,ci)}${on?`<circle cx="${fx(it.x)}" cy="${fx(it.y)}" r="36" fill="none" stroke="#2851d6" stroke-width="2" stroke-dasharray="5 4"/>`:''}</g>`;
@@ -1555,21 +1556,71 @@ function planSVG(sid,mode,ui,shot){const B=blkFix(blkAll()[sid]);if(!B)return'';
   const dim=mode==='li'?`<rect width="${PW}" height="${PH}" fill="#0c1020" opacity=".18"/>`:'';
   const shotTag=SH?`<g font-family="sans-serif"><rect x="16" y="14" width="${fx(24+8.2*(`Plano ${SH.n} · ${SH.size} · Cámara ${SH.cam}`).length)}" height="30" rx="6" fill="#1b1c1e" opacity=".82"/><text x="28" y="34" font-size="15" font-weight="600" fill="#fff">${esc(`Plano ${SH.n} · ${SH.size} · Cámara ${SH.cam}`)}</text></g>`:'';
   return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${PW} ${PH}" id="plsvg"${ui&&(plDraw||plDrawArch)?' class="drawing"':''}><defs>${grid}${defs}</defs><rect width="${PW}" height="${PH}" fill="#fff"/><rect width="${PW}" height="${PH}" fill="url(#pg)"/>${set}<g opacity="${mode==='bl'&&plEdit==='escena'&&ui?.85:1}">${arch}${furn}</g><g pointer-events="none">${dim}${beams}${fov}${moves}</g><g opacity="${mode==='li'?.92:furnUI||decUI?.4:1}"${furnUI||decUI?' pointer-events="none"':''}>${items}</g>${lights}${hand}<g pointer-events="none">${shotTag}</g><g pointer-events="none" font-family="sans-serif"><path d="M${PW-150} ${PH-24} L${PW-50} ${PH-24}" stroke="#555" stroke-width="3"/><path d="M${PW-150} ${PH-30} L${PW-150} ${PH-18} M${PW-50} ${PH-30} L${PW-50} ${PH-18}" stroke="#555" stroke-width="3"/><text x="${PW-100}" y="${PH-32}" text-anchor="middle" font-size="13" fill="#555">1 m</text></g></svg>`}
+/* emplazamientos de cámara por plano y generación automática */
+function itemsFor(B,shot){const su=shot&&B.setups&&B.setups[shot];if(!su)return B.items;let hit=false;const r=B.items.map(i=>{if(i.t==='cam'&&i.ref===su.ref){hit=true;return su}return i});if(!hit)r.push(su);return r}
+function ensureSetup(B,id){if(!plShot||plMode()!=='bl')return;const S=curScene(),SH=sceneShots(S.id).find(x=>x.id===plShot);if(!SH)return;B.setups=B.setups||{};if(B.setups[plShot])return;const base=B.items.find(i=>i.id===id);if(base&&base.t==='cam'&&base.ref===SH.cam){const c=JSON.parse(JSON.stringify(base));B.setups[plShot]=c}}
+const SIZE_D={GPG:720,PG:520,PE:340,PA:270,PM:200,PMC:160,PP:120,PPP:90,PD:70,'2S':240,SUB:0,INS:70},SIZE_L={GPG:'18 mm',PG:'24 mm',PE:'32 mm',PA:'35 mm',PM:'50 mm',PMC:'65 mm',PP:'85 mm',PPP:'100 mm',PD:'100 mm','2S':'40 mm',SUB:'28 mm',INS:'100 mm'};
+const clampP=(x,y)=>({x:Math.max(40,Math.min(PW-40,x)),y:Math.max(40,Math.min(PH-40,y))});
+function sceneAction(sid){const bs=blocks(),si=bs.findIndex(b=>b.id===sid);if(si<0)return'';const e=sceneEnd(bs,si);let o='';for(let i=si+1;i<e;i++)if(bs[i].t==='a')o+=' '+bs[i].x;return NA(o.toLowerCase())}
+function autoBlockScene(sid){const A=blkAll(),S=plScenes().find(s=>s.id===sid);if(!S)return;if(!A[sid])A[sid]={tpl:null,items:[],lights:[]};const B=blkFix(A[sid]);
+  if(!B.tpl){B.tpl=suggestTpl(S.x);B.furn=tplFurn(B.tpl)}
+  const names=sceneChars(sid).slice(0,8),n=names.length,C={x:500,y:360};B.items=[];B.setups={};
+  if(B.tpl==='coche'){const seats=[[465,290],[465,410],[585,290],[585,410]];names.slice(0,4).forEach((nm,i)=>addItem(B,'char',nm,seats[i][0],seats[i][1],180))}
+  else if(n===1)addItem(B,'char',names[0],C.x,C.y,90);
+  else if(n===2){addItem(B,'char',names[0],C.x-90,C.y,0);addItem(B,'char',names[1],C.x+90,C.y,180)}
+  else if(n>=3){names.forEach((nm,i)=>{const a=d2r(200+(140/(n-1))*i),r=150+(n>4?40:0);const it=addItem(B,'char',nm,C.x+r*Math.cos(a),C.y+40+r*Math.sin(a),0);faceTo(it,C.x,C.y+60)})}
+  const act=sceneAction(sid),ch=B.items.filter(i=>i.t==='char');
+  if(ch[0]&&/\b(camina|caminan|entra|entran|sale|salen|cruza|cruzan|corre|corren|se acerca|avanza|se aleja|pasea|pasean|recorre)\b/.test(act)){const it=ch[0];const st0={x:it.x,y:it.y};const s2=clampP(it.x-230,it.y+50);it.x=s2.x;it.y=s2.y;it.path=[st0];it.mnote=/entra/.test(act)?'Entra':/sale/.test(act)?'Sale':/cruza/.test(act)?'Cruza':'Se desplaza'}
+  const nc=Math.max(1,st.cams||1),cx=ch.length?ch.reduce((a,i)=>a+i.x,0)/ch.length:C.x,cy=ch.length?ch.reduce((a,i)=>a+i.y,0)/ch.length:C.y;
+  const m=clampP(cx,cy+(B.tpl==='coche'?0:260));const camA=addItem(B,'cam','A',B.tpl==='coche'?260:m.x,B.tpl==='coche'?350:m.y,0);faceTo(camA,cx,cy);camA.lens=B.tpl==='coche'?'24 mm':'32 mm';
+  if(nc>1&&ch.length>=2){const p=clampP(ch[0].x-150,ch[0].y+170);const c=addItem(B,'cam','B',p.x,p.y,0);faceTo(c,ch[1].x,ch[1].y);c.lens='50 mm'}
+  if(nc>2&&ch.length>=2){const p=clampP(ch[1].x+150,ch[1].y+170);const c=addItem(B,'cam','C',p.x,p.y,0);faceTo(c,ch[0].x,ch[0].y);c.lens='50 mm'}
+  for(const SH of sceneShots(sid))autoBlockShot(sid,SH.id,true);
+  return B}
+function autoBlockShot(sid,shotId,quiet){const A=blkAll(),B=blkFix(A[sid]);if(!B||!B.tpl)return autoBlockScene(sid);const SH=sceneShots(sid).find(x=>x.id===shotId);if(!SH)return;
+  const ch=B.items.filter(i=>i.t==='char'),pick=nm=>ch.find(c=>c.ref===nm);let subj=SH.names.map(pick).find(Boolean)||ch[0];
+  let base=B.items.find(i=>i.t==='cam'&&i.ref===SH.cam);if(!base){base=addItem(B,'cam',SH.cam,PW/2,PH-90,-90)}
+  const size=(SH.size||'PG').toUpperCase(),dist=SIZE_D[size]??300;let x,y,rot;
+  const lens=(SH.lens&&parseFloat(SH.lens))?SH.lens:(SIZE_L[size]||'35 mm');
+  if(!subj){x=base.x;y=base.y;rot=base.rot}
+  else if(SH.esc&&pick(SH.esc)&&pick(SH.esc)!==subj){const o=pick(SH.esc),a=Math.atan2(o.y-subj.y,o.x-subj.x),d=Math.hypot(o.x-subj.x,o.y-subj.y)+Math.max(60,dist*.35),q=clampP(subj.x+d*Math.cos(a)+38*Math.cos(a+Math.PI/2),subj.y+d*Math.sin(a)+38*Math.sin(a+Math.PI/2));x=q.x;y=q.y;rot=r2d(Math.atan2(subj.y-y,subj.x-x))}
+  else if(size==='SUB'){x=subj.x;y=subj.y;rot=subj.rot}
+  else if(size==='2S'||(SH.names.length>=2&&['PG','PE','PA','GPG'].includes(size))){const o=SH.names.map(pick).filter(Boolean),mx=o.reduce((a,i)=>a+i.x,0)/o.length,my=o.reduce((a,i)=>a+i.y,0)/o.length;let a=d2r(90);if(o.length>=2){const l=Math.atan2(o[1].y-o[0].y,o[1].x-o[0].x);a=l+Math.PI/2;const t=clampP(mx+dist*Math.cos(a),my+dist*Math.sin(a));if(t.y<my-10)a=l-Math.PI/2}const q=clampP(mx+dist*Math.cos(a),my+dist*Math.sin(a));x=q.x;y=q.y;rot=r2d(Math.atan2(my-y,mx-x))}
+  else{const a=d2r(subj.rot+(SH.cam==='A'?0:SH.cam==='B'?-20:20)),q=clampP(subj.x+dist*Math.cos(a),subj.y+dist*Math.sin(a));x=q.x;y=q.y;rot=r2d(Math.atan2(subj.y-y,subj.x-x))}
+  B.setups=B.setups||{};B.setups[shotId]={id:base.id,t:'cam',ref:SH.cam,x,y,rot,lens};if(SH.mov&&/travel|dolly|steadi|gimbal|hombro|grua|dron/i.test(NA(SH.mov))){const sx=B.setups[shotId];sx.path=[clampP(x+120*Math.cos(d2r(rot+90)),y+120*Math.sin(d2r(rot+90)))];sx.mnote=SH.mov}
+  return B}
+function autoBlockAll(){const sc=plScenes();sc.forEach(s=>autoBlockScene(s.id));return sc.length}
+function scWho(sid,shotId){const B=blkAll()[sid];if(!B)return[];const placed=B.items.filter(i=>i.t==='char').map(i=>i.ref);if(!shotId)return placed;const SH=sceneShots(sid).find(x=>x.id===shotId);const w=SH?placed.filter(n=>SH.names.includes(n)):[];return w.length?w:placed}
+
+function genHTML(mode,S,B,SS){const SH=SS.find(x=>x.id===plShot),arm=k=>plArm===k;
+  const lab={shot:SH?`Este plano (${esc(SH.n)})`:'Este plano',scene:`Esta escena (${S.n})`,all:'Todo el guion'};
+  const btn=k=>`<button class="btn sm${arm(k)?' danger armed':''}" data-pl="gen:${k}"${k==='shot'&&!SH?' disabled title="Elige un plano arriba"':''}>${arm(k)?'Pulsa otra vez':lab[k]}</button>`;
+  const what=mode==='li'?`con el esquema «${esc((SCHEMES.find(x=>x[0]===plScheme)||SCHEMES[0])[1])}»`:'decorado, personajes y cámaras';
+  return`<div class="plgen"><h3>Generar automáticamente</h3><div class="plgenb">${btn('shot')}${btn('scene')}${btn('all')}</div><p class="note">${mode==='li'?'Ilumina '+what+'. Por plano: solo los personajes de ese plano, respecto a su cámara. Todo el guion: cada escena entera (crea antes el blocking si falta).':'Coloca '+what+' según el guion. Por plano: emplaza su cámara según el tamaño, el escorzo y la lente del rayado.'}${!SS.length?' Raya el guion para poder generar por plano.':''}</p>${plArm?'<p class="note warn">Sustituirá lo que haya generado o colocado antes en '+(plArm==='all'?'todas las escenas':plArm==='scene'?'esta escena':'este plano')+'.</p>':''}</div>`}
+function doGen(k){const mode=plMode(),S=curScene(),B=curBlk();let msg='';
+  if(mode==='bl'){if(k==='shot'){if(!plShot)return;if(!B.tpl)autoBlockScene(S.id);autoBlockShot(S.id,plShot);msg='Cámara emplazada para el plano '+(sceneShots(S.id).find(x=>x.id===plShot)||{}).n}
+    else if(k==='scene'){autoBlockScene(S.id);msg='Blocking generado para la escena '+S.n}
+    else{const n=autoBlockAll();msg=`Blocking generado para ${n} escenas`}}
+  else{const ensure=sid=>{const b=blkAll()[sid];if(!b||!b.tpl||!b.items.some(i=>i.t==='char'))autoBlockScene(sid)};
+    if(k==='shot'){if(!plShot)return;ensure(S.id);const n=applyScheme(plScheme,scWho(S.id,plShot).filter(x=>!plWho||plWho.includes(x)).length?scWho(S.id,plShot).filter(x=>!plWho||plWho.includes(x)):scWho(S.id,plShot),S.id,plShot,true);msg=`${n} aparatos para el plano ${(sceneShots(S.id).find(x=>x.id===plShot)||{}).n}`}
+    else if(k==='scene'){ensure(S.id);const w=plWho&&plWho.length?plWho:scWho(S.id,null);const n=applyScheme(plScheme,w,S.id,null,true);msg=`${n} aparatos para la escena ${S.n}`}
+    else{let n=0,c=0;for(const s of plScenes()){ensure(s.id);n+=applyScheme(plScheme,scWho(s.id,null),s.id,null,true)||0;c++}msg=`${n} aparatos en ${c} escenas`}}
+  plArm=null;plItem=null;changed(true);renderPlan();toast(msg)}
 /* vista */
-function sceneShots(sid){try{return sbPanels().filter(p=>p.sc.id===sid&&p.key.startsWith('sh:')).map(p=>({id:p.key.slice(3),n:p.n,size:p.size||'PG',cam:p.cam||'A',names:p.names||[]}))}catch{return[]}}
+function sceneShots(sid){try{return sbPanels().filter(p=>p.sc.id===sid&&p.key.startsWith('sh:')).map(p=>({id:p.key.slice(3),n:p.n,size:p.size||'PG',cam:p.cam||'A',names:p.names||[],esc:p.esc||'',lens:p.lens||'',mov:p.mov||''}))}catch{return[]}}
 function shotLbl(x){return`Plano ${x.n} · ${x.size}${x.names&&x.names.length?' '+x.names.slice(0,2).map(capN).join(' y '):''} · Cám. ${x.cam}`}
 function tplThumb(t){if(t==='propio')return`<svg viewBox="0 0 ${PW} ${PH}" aria-hidden="true"><rect width="${PW}" height="${PH}" fill="#fff"/><path d="M200 520 L200 180 L640 180 L640 300" stroke="#2b2b2b" stroke-width="14" fill="none" stroke-linecap="square" stroke-dasharray="0"/><path d="M640 300 L640 520 L420 520" stroke="#2b2b2b" stroke-width="14" fill="none" stroke-dasharray="24 18"/><path d="M360 180 L500 180" stroke="#7fb3e6" stroke-width="14"/><path d="M360 180 L500 180" stroke="#fff" stroke-width="4"/><circle cx="780" cy="420" r="70" fill="#2851d6"/><path d="M780 385 L780 455 M745 420 L815 420" stroke="#fff" stroke-width="14" stroke-linecap="round"/></svg>`;return`<svg viewBox="0 0 ${PW} ${PH}" aria-hidden="true"><rect width="${PW}" height="${PH}" fill="#fff"/>${setSVG(t)}${tplFurn(t).map(f=>furnG(f)).join('')}</svg>`}
 function renderPlan(svgOnly){const v=$('#plview');if(st.space!=='bl'&&st.space!=='li'){v.hidden=true;return}v.hidden=false;const mode=plMode();
   const sc=plScenes();if(!sc.length){v.innerHTML='<p class="empty" style="text-align:center;padding:40px">El guion no tiene escenas todavía.</p>';return}
-  const S=curScene(),B=curBlk();const SS=sceneShots(S.id);if(plShot&&!SS.find(x=>x.id===plShot))plShot=null;const shot=mode==='li'?plShot:null;
+  const S=curScene(),B=curBlk();const SS=sceneShots(S.id);if(plShot&&!SS.find(x=>x.id===plShot))plShot=null;const shot=plShot;
   if(svgOnly&&$('#plsheet')){$('#plsheet').innerHTML=planSVG(S.id,mode,true,shot);return}
   const list=`<div class="pllist"><b>Escenas</b>${sc.map(s=>{const b=blkAll()[s.id],st2=b&&b.tpl?(mode==='li'?(b.lights?.length?b.lights.length+' luces':'sin luces'):(b.items?.length||0)+' elementos'):'sin blocking';return`<button data-sc="${esc(s.id)}" class="${s.id===S.id?'on':''}"><span>${s.n}</span><span class="h">${esc(s.x.toUpperCase()||'(sin título)')}</span><small>${st2}</small></button>`}).join('')}</div><select class="plselect" aria-label="Escena">${sc.map(s=>`<option value="${esc(s.id)}"${s.id===S.id?' selected':''}>${s.n} · ${esc(s.x.toUpperCase())}</option>`).join('')}</select>`;
   let stage,side='';
   if(!B.tpl){
-    if(mode==='li'){stage=`<div class="plempty"><h3>Primero define el blocking de esta escena</h3><p>En Lighting se ilumina la puesta en escena que hayas preparado en Blocking.</p><button class="btn pri" data-space="bl">Ir a Blocking</button></div>`}
-    else{const sug=suggestTpl(S.x);stage=`<div class="plhead"><div><h2>Escena ${S.n} · elige el decorado</h2><p class="mute">${esc(S.x.toUpperCase())}</p></div></div><div class="pltpls">${TPLS.map(([id,n])=>`<button class="pltpl${id===sug?' sug':''}" data-tpl2="${id}">${tplThumb(id)}<b>${n}</b>${id===sug?'<small>Recomendada</small>':''}</button>`).join('')}</div>`}}
+    if(mode==='li'){stage=`<div class="plempty"><h3>Primero define el blocking de esta escena</h3><p>En Lighting se ilumina la puesta en escena que hayas preparado en Blocking.</p><div class="plbtns" style="justify-content:center"><button class="btn" data-space="bl">Ir a Blocking</button><button class="btn pri" data-pl="gen:scene">Generar blocking y luces de esta escena</button><button class="btn" data-pl="gen:all">Generar todo el guion</button></div></div>`}
+    else{const sug=suggestTpl(S.x);stage=`<div class="plhead"><div><h2>Escena ${S.n} · elige el decorado</h2><p class="mute">${esc(S.x.toUpperCase())}</p></div><div class="sbact"><span class="mute" style="font-size:13px">Generar automáticamente:</span><button class="btn pri" data-pl="gen:scene">Esta escena</button><button class="btn${plArm==='all'?' danger':''}" data-pl="gen:all">${plArm==='all'?'Pulsa otra vez':'Todo el guion'}</button></div></div><div class="pltpls">${TPLS.map(([id,n])=>`<button class="pltpl${id===sug?' sug':''}" data-tpl2="${id}">${tplThumb(id)}<b>${n}</b>${id===sug?'<small>Recomendada</small>':''}</button>`).join('')}</div>`}}
   else{
-    const filt=mode==='li'?`<div class="plfilt"><span>Ver luces de</span><select class="plshot" aria-label="Ver luces de"><option value="">Todos los planos a la vez</option>${SS.map(x=>`<option value="${esc(x.id)}"${x.id===plShot?' selected':''}>${esc(shotLbl(x))}</option>`).join('')}</select></div>`:'';
+    const filt=SS.length||mode==='li'?`<div class="plfilt"><span>${mode==='li'?'Ver luces de':'Ver'}</span><select class="plshot" aria-label="Ver"><option value="">${mode==='li'?'Todos los planos a la vez':'Blocking general'}</option>${SS.map(x=>`<option value="${esc(x.id)}"${x.id===plShot?' selected':''}>${esc(shotLbl(x))}</option>`).join('')}</select></div>`:'';
     const note=mode==='bl'?(plEdit==='decor'?(plDrawArch?'Toca el plano para marcar los puntos. Pulsa «Terminar» o Esc al acabar.':'Construye el espacio real: muros, ventanas, puertas, calles, caminos y zonas. Elige un elemento para ajustarlo.'):plEdit==='mueble'?'Arrastra los muebles para recolocarlos. El punto blanco los gira.':plDraw?'Toca el plano para marcar cada punto del recorrido. Pulsa «Terminar recorrido» (o Esc) al acabar.':'Arrastra para colocar. Con un elemento elegido, el punto blanco lo gira y los puntos azules marcan su recorrido. Arrastra la silueta final para cambiar dónde acaba y su punto blanco para orientarla.'):(SS.length?'Elige un plano arriba para ver y editar solo su iluminación. Las luces marcadas para «todos los planos» aparecen siempre.':'Arrastra las luces para colocarlas. Raya el guion para poder separar la iluminación por plano.');
     stage=`<div class="plhead"><div><h2>Escena ${S.n} · ${mode==='li'?'Iluminación':'Blocking'}</h2><p class="mute">${esc(S.x.toUpperCase())} · ${esc((TPLS.find(t=>t[0]===B.tpl)||['', ''])[1])}</p></div><div class="sbact">${filt}${mode==='bl'?'<button class="btn" data-pl="tpl">Cambiar decorado</button>':''}<button class="btn pri" data-pl="pdf">Exportar PDF</button></div></div><div class="plsheet" id="plsheet">${planSVG(S.id,mode,true,shot)}</div><p class="note">${note}</p>${photosHTML(S)}`;
     side=mode==='bl'?blSide(S,B):liSide(S,B,SS)}
@@ -1583,8 +1634,9 @@ function blSide(S,B){let h=`<div class="plseg three" role="group"><button data-p
     else h+='<p class="note">Elige un mueble en el plano para moverlo, girarlo, cambiar su tamaño o quitarlo.</p>';
     h+=`<h3>Decorado</h3><div class="plbtns"><button class="btn sm" data-pl="freset">Restaurar mobiliario</button><button class="btn sm" data-pl="fclear">Vaciar</button></div>`;
     return h}
-  const it=B.items.find(i=>i.id===plItem),names=sceneChars(S.id),placedC=B.items.filter(i=>i.t==='char').map(i=>i.ref),placedK=B.items.filter(i=>i.t==='cam').map(i=>i.ref);
+  const it=itemsFor(B,plShot).find(i=>i.id===plItem),names=sceneChars(S.id),placedC=B.items.filter(i=>i.t==='char').map(i=>i.ref),placedK=B.items.filter(i=>i.t==='cam').map(i=>i.ref);
   const cams=CAMS.slice(0,Math.max(1,st.cams||1)).filter(c=>!placedK.includes(c)),chs=names.filter(n=>!placedC.includes(n));
+  {const SS=sceneShots(S.id),SH=SS.find(x=>x.id===plShot);h+=genHTML('bl',S,B,SS);if(SH)h+=`<p class="note plshotinfo">Plano ${esc(SH.n)} · ${esc(SH.size)} · cámara ${esc(SH.cam)}. Lo que muevas de esa cámara solo cambia en este plano; personajes, muebles y el resto son comunes.</p>${B.setups&&B.setups[plShot]?'<div class="plbtns" style="margin-top:6px"><button class="btn sm" data-pl="setupreset" style="height:auto;min-height:32px;white-space:normal;text-align:left">Usar la posición general de la cámara</button></div>':''}`}
   h+=`<h3>Disposición rápida</h3><div class="plbtns"><button class="btn sm" data-pl="lay:pcp">Plano / contraplano</button><button class="btn sm" data-pl="lay:tri">Triángulo</button><button class="btn sm" data-pl="lay:walk">Paseo con travelling</button></div>
   <h3>Añadir</h3><div class="plbtns">${cams.map(c=>`<button class="btn sm" data-pl="addcam:${c}"><span class="dot" style="background:${esc(camColor(c))}"></span>Cámara ${c}</button>`).join('')}${chs.map(n=>`<button class="btn sm" data-pl="addch:${esc(n)}">${esc(capN(n))}</button>`).join('')}<button class="btn sm" data-pl="addch:FIGURANTE">Figurante</button></div>`;
   if(it){const isC=it.t==='cam',np=(it.path||[]).length;h+=`<h3>${isC?'Cámara '+esc(it.ref):esc(capN(it.ref))}</h3>
@@ -1625,7 +1677,7 @@ function liSide(S,B,SS){const l=B.lights.find(x=>x.id===plItem),chars=B.items.fi
   <label class="fld"><span>Esquema</span><select data-sch="1">${SCHEMES.map(x=>`<option value="${x[0]}"${x[0]===sc[0]?' selected':''}>${x[1]}</option>`).join('')}</select></label>
   <p class="note" style="margin:0 0 8px">${esc(sc[2])}</p>
   ${placed.length?`<div class="fld"><span>Iluminar a</span><div class="plwho">${placed.map(n=>`<label><input type="checkbox" data-who="${esc(n)}"${plWho.includes(n)?' checked':''}> ${esc(capN(n))}</label>`).join('')}</div></div>`:'<p class="note">Coloca personajes en Blocking para poder iluminarlos.</p>'}
-  <button class="btn pri" data-pl="scheme" style="width:100%;height:auto;min-height:36px;padding:8px 10px;line-height:1.25"${placed.length?'':' disabled'}>Aplicar ${esc(sc[1])}${SH?' al plano '+esc(SH.n):''}</button>
+  ${genHTML('li',S,B,SS)}
   <p class="note">${SH?'Solo para este plano, respecto a la cámara '+esc(SH.cam)+'. ':''}Sustituye las luces automáticas anteriores de esos personajes; las que añadiste a mano se quedan.</p>
   <h3>Añadir aparato${SH?' al plano '+esc(SH.n):''}</h3><div class="fixgrid fixic">${FIX.map(([id,n])=>`<button data-pl="addl:${id}">${fixThumb(id)}<span>${n}</span></button>`).join('')}</div>`;
   if(vis.length)h+=`<h3>${SH?'Luces del plano '+esc(SH.n):'Todas las luces'} (${vis.length})</h3><div class="pllights">${vis.map(x=>`<button data-pl="lsel:${x.id}" class="${x.id===plItem?'on':''}"><span class="sw" style="background:${(TEMPS.find(t=>t[0]===x.temp)||TEMPS[0])[2]}"></span>${esc(lightName(x))}${x.role?' · '+ROLES[x.role]:''}<small>${x.target?esc(capN(x.target)):'libre'}${x.shots&&x.shots.length?' · P'+esc(x.shots.map(id=>(SS.find(s=>s.id===id)||{}).n).filter(Boolean).join(',')):''}</small></button>`).join('')}</div>
@@ -1668,9 +1720,9 @@ const SCHEMES=[
  ['cenital','Cenital','Luz desde arriba (lámpara de techo, mesa de juego, interrogatorio). Ojos en sombra, muy dramática.',c=>[['globo','top',0,30,80,c.T],['dedo','back',180,150,40,c.B]]],
  ['practica','Práctica motivada','Una lámpara en cuadro justifica la luz. Una principal suave del mismo color refuerza el efecto.',c=>[['practica','prac',55,110,60,'tung'],['led','key',55,170,65,'tung'],['bandera','neg',-70,90,0,'tung']]]];
 function schemeCtx(S){const h=NA(S.x.toUpperCase()),ext=/^(EXT|I\/E)/.test(h),night=/NOCHE|MADRUGADA|ANOCHECER/.test(h);const T=ext&&!night?'dia':night&&ext?'azul':'tung';return{T,B:night?'azul':T,ext,night}}
-function applyScheme(id,who){const S=curScene(),B=curBlk(),SH=sceneShots(S.id).find(x=>x.id===plShot),sc=SCHEMES.find(x=>x[0]===id)||SCHEMES[0];
-  let chars=B.items.filter(i=>i.t==='char');if(!chars.length){toast('Coloca antes a los personajes en Blocking');return}
-  chars=chars.filter(c=>who.includes(c.ref));if(!chars.length){toast('Elige al menos un personaje');return}
+function applyScheme(id,who,sid,shotId,quiet){const S=sid?plScenes().find(s=>s.id===sid):curScene(),B=blkFix(blkAll()[S.id]),SH=sceneShots(S.id).find(x=>x.id===(shotId!==undefined?shotId:plShot)),sc=SCHEMES.find(x=>x[0]===id)||SCHEMES[0];
+  let chars=B.items.filter(i=>i.t==='char');if(!chars.length){if(!quiet)toast('Coloca antes a los personajes en Blocking');return 0}
+  chars=chars.filter(c=>who.includes(c.ref));if(!chars.length){if(!quiet)toast('Elige al menos un personaje');return 0}
   const c=schemeCtx(S);
   const mine=l=>SH?(l.shots&&l.shots.length===1&&l.shots[0]===SH.id):!(l.shots&&l.shots.length);
   B.lights=B.lights.filter(l=>!((l.role||l.auto)&&mine(l)&&chars.some(ch=>ch.ref===l.target)));
@@ -1678,7 +1730,7 @@ function applyScheme(id,who){const S=curScene(),B=curBlk(),SH=sceneShots(S.id).f
     const rows=(id==='tres'&&c.ext&&!c.night)?[['sol','key',55,300,90,'dia'],['reflector','fill',-50,150,50,'dia']]:sc[3](c);
     for(const [k,role,rel,dist,int,temp,ex] of rows){const l={id:nid(),k,role,target:ch.ref,rel,dist,int:int||(k==='bandera'||k==='difusor'?50:70),temp,auto:sc[0]};if(k==='kino')l.tubes=(ex&&ex.tubes)||4;if(SH){l.shots=[SH.id];l.cam=SH.cam}made.push([l,ex]);B.lights.push(l);n++}
     made.forEach(([l,ex])=>{if(ex&&ex.aimTo!=null&&made[ex.aimTo])l.aim=made[ex.aimTo][0].id})}
-  plItem=null;changed(true);renderPlan();toast(`${sc[1]}: ${n} aparatos para ${chars.map(x=>capN(x.ref)).join(', ')}${SH?' en el plano '+SH.n:''}`)}
+  if(quiet)return n;plItem=null;changed(true);renderPlan();toast(`${sc[1]}: ${n} aparatos para ${chars.map(x=>capN(x.ref)).join(', ')}${SH?' en el plano '+SH.n:''}`);return n}
 function auto3(){const B=curBlk();applyScheme('tres',B.items.filter(i=>i.t==='char').map(i=>i.ref))}
 
 function pdfDialog(){const mode=plMode(),sc=plScenes().filter(s=>blkAll()[s.id]&&blkAll()[s.id].tpl);if(!sc.length){toast('Aún no hay escenas con blocking');return}
@@ -1720,19 +1772,20 @@ async function planPDF(sel,withPh){await hasFS(true);const mode=plMode();
 /* eventos */
 $('#plview').addEventListener('pointerdown',e=>{const svg=e.target.closest('#plsvg');if(!svg)return;const h=e.target.closest('[data-pid]');const mode=plMode();
   if(plDrawArch&&mode==='bl'&&plEdit==='decor'&&!(h&&h.dataset.h&&h.dataset.kind!=='arch')){const B=curBlk(),a=B.arch.find(x=>x.id===plDrawArch);if(a){const q=snapPt(svgPt(e),B,a,null),f0=a.pts[0];a.pts.push(q);if((adef(a.k)[3]===2&&a.pts.length>=2)||(a.pts.length>=4&&f0&&q.x===f0.x&&q.y===f0.y)){finishArch(B);if(a.pts.length>=4&&q.x===f0.x&&q.y===f0.y)toast('Forma cerrada')}changed(true);renderPlan();e.preventDefault();return}}
-  if(plDraw&&mode==='bl'&&plEdit==='escena'&&!(h&&h.dataset.h)){const B=curBlk(),it=B.items.find(i=>i.id===plItem);if(it){const p=svgPt(e);(it.path=it.path||[]).push(p);changed(true);renderPlan();e.preventDefault();return}}
+  if(plDraw&&mode==='bl'&&plEdit==='escena'&&!(h&&h.dataset.h)){const B=curBlk(),it=itemsFor(B,plShot).find(i=>i.id===plItem);if(it){const p=svgPt(e);(it.path=it.path||[]).push(p);changed(true);renderPlan();e.preventDefault();return}}
   if(!h){if(plItem){plItem=null;plDraw=false;renderPlan()}return}
   if(plDrawArch){finishArch(curBlk())}
   if(plItem!==h.dataset.pid)plDraw=false;
+  if(mode==='bl'&&!h.dataset.kind)ensureSetup(curBlk(),h.dataset.pid);
   plItem=h.dataset.pid;plDrag={id:h.dataset.pid,h:h.dataset.h||'body',light:h.dataset.kind==='light',furn:h.dataset.kind==='furn',arch:h.dataset.kind==='arch',p0:svgPt(e)};try{svg.setPointerCapture(e.pointerId)}catch{}e.preventDefault();renderPlan()});
 $('#plview').addEventListener('pointermove',e=>{if(!plDrag||!$('#plsvg'))return;const p=svgPt(e),B=curBlk();
   if(plDrag.arch){const a=B.arch.find(x=>x.id===plDrag.id);if(!a)return;if(plDrag.h.startsWith('ap:')){const i=+plDrag.h.slice(3);a.pts[i]=snapPt(p,B,a,i)}else{const dx=Math.round((p.x-plDrag.p0.x)/10)*10,dy=Math.round((p.y-plDrag.p0.y)/10)*10;if(dx||dy){a.pts=a.pts.map(q=>({x:q.x+dx,y:q.y+dy}));plDrag.p0={x:plDrag.p0.x+dx,y:plDrag.p0.y+dy}}}}
   else if(plDrag.furn){const f=B.furn.find(x=>x.id===plDrag.id);if(!f)return;if(plDrag.h==='rot'){f.rot=Math.round(r2d(Math.atan2(p.y-f.y,p.x-f.x))/5)*5}else{f.x=p.x;f.y=p.y}}
   else if(plDrag.light){const l=B.lights.find(x=>x.id===plDrag.id);if(!l)return;const pos=lightPos(l,B);
     if(plDrag.h==='rot'){l.rot=r2d(Math.atan2(p.y-pos.y,p.x-pos.x))}
-    else if(pos.anch){const ch=B.items.find(i=>i.t==='char'&&i.ref===l.target),cam=B.items.find(i=>i.t==='cam'&&i.ref===l.cam)||B.items.find(i=>i.t==='cam');const ax=cam?Math.atan2(cam.y-ch.y,cam.x-ch.x):d2r(90);l.dist=Math.max(40,Math.hypot(p.x-ch.x,p.y-ch.y));l.rel=r2d(Math.atan2(p.y-ch.y,p.x-ch.x)-ax)}
+    else if(pos.anch){const I=itemsFor(B,l.shots&&l.shots.length===1?l.shots[0]:null),ch=I.find(i=>i.t==='char'&&i.ref===l.target),cam=I.find(i=>i.t==='cam'&&i.ref===l.cam)||I.find(i=>i.t==='cam');const ax=cam?Math.atan2(cam.y-ch.y,cam.x-ch.x):d2r(90);l.dist=Math.max(40,Math.hypot(p.x-ch.x,p.y-ch.y));l.rel=r2d(Math.atan2(p.y-ch.y,p.x-ch.x)-ax)}
     else{l.x=p.x;l.y=p.y}}
-  else{const it=B.items.find(x=>x.id===plDrag.id);if(!it)return;
+  else{const it=itemsFor(B,plShot).find(x=>x.id===plDrag.id);if(!it)return;
     if(plDrag.h==='rot')faceTo(it,p.x,p.y);else if(plDrag.h==='erot'){const e=it.path[it.path.length-1];it.mrot=Math.round(r2d(Math.atan2(p.y-e.y,p.x-e.x)))}else if(plDrag.h==='end'){if(it.path&&it.path.length)it.path[it.path.length-1]={x:p.x,y:p.y}}else if(plDrag.h.startsWith('pt:')){const k=+plDrag.h.slice(3);if(it.path&&it.path[k])it.path[k]={x:p.x,y:p.y}}else{const dx=p.x-it.x,dy=p.y-it.y;it.x=p.x;it.y=p.y;if(it.path&&e.shiftKey)it.path=it.path.map(q=>({x:q.x+dx,y:q.y+dy}))}}
   renderPlan(true)});
 const plUp=()=>{if(plDrag){plDrag=null;changed(true);renderPlan()}};
@@ -1746,6 +1799,9 @@ $('#plview').addEventListener('click',e=>{const t=e.target.closest('[data-sc]');
   if(a==='pdf'){finishArch(B);pdfDialog();return}
   if(a.startsWith('edit:')){finishArch(B);plEdit=a.slice(5);plItem=null;plDraw=false;renderPlan();return}
   if(a==='phadd'){$('#plFile').click();return}
+  if(a.startsWith('gen:')){const k=a.slice(4),needs=k==='shot'?false:k==='scene'?(plMode()==='bl'?B.items.length>0:B.lights.some(l=>l.auto||l.role)):plScenes().some(s=>{const b=blkAll()[s.id];return b&&(plMode()==='bl'?b.items&&b.items.length:b.lights&&b.lights.length)});if(needs&&plArm!==k){plArm=k;renderPlan();setTimeout(()=>{if(plArm===k){plArm=null;renderPlan()}},4000);return}doGen(k);return}
+  if(a==='setupreset'){if(B.setups)delete B.setups[plShot];changed(true);renderPlan();return}
+  if(plArm){plArm=null}
   if(a!=='aend'&&!a.startsWith('arch:')&&plDrawArch)finishArch(B);
   if(a.startsWith('lay:')){layout(a.slice(4));return}
   if(a.startsWith('lsel:')){plItem=a.slice(5);renderPlan();return}
@@ -1753,9 +1809,10 @@ $('#plview').addEventListener('click',e=>{const t=e.target.closest('[data-sc]');
   if(a==='drawend'){plDraw=false;renderPlan();return}
   if(a.startsWith('addcam:')){const c=addItem(B,'cam',a.slice(7),PW/2+(Math.random()-.5)*200,PH-110,-90);plItem=c.id}
   else if(a.startsWith('addch:')){const n=B.items.filter(i=>i.t==='char').length,cam=B.items.find(i=>i.t==='cam');const c=addItem(B,'char',a.slice(6),300+(n%4)*130,300+Math.floor(n/4)*110,90);if(cam)faceTo(c,cam.x,cam.y);plItem=c.id}
-  else if(a==='ptpop'){const it=B.items.find(i=>i.id===plItem);if(it&&it.path){it.path.pop();if(!it.path.length){delete it.path;delete it.mnote;delete it.mrot}}}
-  else if(a==='mrotauto'){const it=B.items.find(i=>i.id===plItem);if(it)delete it.mrot}
-  else if(a==='mvdel'){const it=B.items.find(i=>i.id===plItem);if(it){delete it.path;delete it.mnote;delete it.mrot}plDraw=false}
+  else if(a==='ptpop'){const it=itemsFor(B,plShot).find(i=>i.id===plItem);if(it&&it.path){it.path.pop();if(!it.path.length){delete it.path;delete it.mnote;delete it.mrot}}}
+  else if(a==='mrotauto'){const it=itemsFor(B,plShot).find(i=>i.id===plItem);if(it)delete it.mrot}
+  else if(a==='mvdel'){const it=itemsFor(B,plShot).find(i=>i.id===plItem);if(it){delete it.path;delete it.mnote;delete it.mrot}plDraw=false}
+  else if(a==='del'&&plShot&&B.setups&&B.setups[plShot]&&B.setups[plShot].id===plItem){delete B.setups[plShot];toast('La cámara vuelve a su posición general en este plano')}
   else if(a==='del'){const it=B.items.find(i=>i.id===plItem);B.items=B.items.filter(i=>i.id!==plItem);if(it&&it.t==='char')B.lights.forEach(l=>{if(l.target===it.ref){const p=lightPos(l,{items:[...B.items,it]});l.target='';l.x=p.x;l.y=p.y;l.rot=p.rot}});plItem=null;plDraw=false}
   else if(a.startsWith('arch:')){finishArch(B);const k=a.slice(5),o={id:nid(),k,pts:[],w:adef(k)[2]};B.arch.push(o);plDrawArch=o.id;plItem=o.id;renderPlan();return}
   else if(a==='aend'){finishArch(B)}
@@ -1787,9 +1844,9 @@ $('#plview').addEventListener('input',e=>{const B=curBlk();if(!B)return;const lb
   if(e.target.dataset.ak){const o=B.arch.find(x=>x.id===plItem);if(!o)return;const k=e.target.dataset.ak;if(k==='curve')return;o.w=+e.target.value;lbl(lbl0(o));renderPlan(true);changed(true);return}
   if(e.target.dataset.fk){const f=B.furn.find(x=>x.id===plItem);if(!f)return;const k=e.target.dataset.fk;if(k==='label')f.label=e.target.value;else{f[k]=+e.target.value;if(fdef(f.k)[4]&&k==='w')f.h=f.w}
     renderPlan(true);const rd=fdef(f.k)[4];if(k==='w')lbl(`${rd?'Diámetro':'Ancho'} (${(f.w/100).toFixed(2)} m)`);if(k==='h')lbl(`Fondo (${(f.h/100).toFixed(2)} m)`);if(k==='rot')lbl(`Orientación (${f.rot}°)`);changed(true);return}
-  if(e.target.dataset.plk){const it=B.items.find(i=>i.id===plItem);if(!it)return;const k=e.target.dataset.plk;if(k==='rot')it.rot=+e.target.value;else if(k==='mrot')it.mrot=+e.target.value;else it[k]=e.target.value;renderPlan(true);if(k==='rot')lbl(`Orientación (${e.target.value}°)`);if(k==='mrot')lbl(`Orientación al final (${e.target.value}°)`);changed(true)}
+  if(e.target.dataset.plk){ensureSetup(B,plItem);const it=itemsFor(B,plShot).find(i=>i.id===plItem);if(!it)return;const k=e.target.dataset.plk;if(k==='rot')it.rot=+e.target.value;else if(k==='mrot')it.mrot=+e.target.value;else it[k]=e.target.value;renderPlan(true);if(k==='rot')lbl(`Orientación (${e.target.value}°)`);if(k==='mrot')lbl(`Orientación al final (${e.target.value}°)`);changed(true)}
   if(e.target.dataset.llk){const l=B.lights.find(x=>x.id===plItem);if(!l)return;const k=e.target.dataset.llk;
-    if(k==='target'){const p=lightPos(l,B);l.target=e.target.value;if(l.target){const ch=B.items.find(i=>i.t==='char'&&i.ref===l.target),cam=B.items.find(i=>i.t==='cam'&&i.ref===l.cam)||B.items.find(i=>i.t==='cam');const ax=cam?Math.atan2(cam.y-ch.y,cam.x-ch.x):d2r(90);l.dist=Math.max(60,Math.hypot(p.x-ch.x,p.y-ch.y));l.rel=r2d(Math.atan2(p.y-ch.y,p.x-ch.x)-ax)}else{l.x=p.x;l.y=p.y;l.rot=p.rot;delete l.role;delete l.auto;delete l.aim}}
+    if(k==='target'){const p=lightPos(l,B);l.target=e.target.value;if(l.target){const I=itemsFor(B,l.shots&&l.shots.length===1?l.shots[0]:null),ch=I.find(i=>i.t==='char'&&i.ref===l.target),cam=I.find(i=>i.t==='cam'&&i.ref===l.cam)||I.find(i=>i.t==='cam');const ax=cam?Math.atan2(cam.y-ch.y,cam.x-ch.x):d2r(90);l.dist=Math.max(60,Math.hypot(p.x-ch.x,p.y-ch.y));l.rel=r2d(Math.atan2(p.y-ch.y,p.x-ch.x)-ax)}else{l.x=p.x;l.y=p.y;l.rot=p.rot;delete l.role;delete l.auto;delete l.aim}}
     else if(k==='int')l.int=+e.target.value;else if(k==='tubes')l.tubes=+e.target.value;else l[k]=e.target.value;
     renderPlan(true);if(k==='int')lbl(`Intensidad (${l.int} %)`);changed(true)}});
 $('#plview').addEventListener('change',e=>{if(e.target.classList.contains('plselect')){plSel=e.target.value;plItem=null;plDraw=false;plShot=null;renderPlan();return}
