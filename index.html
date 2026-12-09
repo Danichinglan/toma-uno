@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="toma-build" content="12a5ce0074">
+<meta charset="utf-8"><meta name="toma-build" content="b958deb731">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Toma01</title>
@@ -1637,7 +1637,7 @@ function fmtS(t){return(Math.round(t*10)/10).toLocaleString(window.__loc||'es-ES
 function plStop(keep){if(plPlay){cancelAnimationFrame(plPlay.raf);plPlay=null}if(!keep)plT=null}
 function plPlayStart(){const B=curBlk(),T=sceneDur(B);if(!T)return;if(plT==null||plT>=T-.01)plT=0;const t0=performance.now()-plT*1000;
   const step=now=>{if(st.space!=='bl'&&st.space!=='li'){plStop();return}plT=Math.min(T,(now-t0)/1000);renderPlan(true);plPlayUI(T);if(plT<T&&plPlay)plPlay.raf=requestAnimationFrame(step);else{plPlay=null;plPlayUI(T)}};plPlay={raf:requestAnimationFrame(step)};plPlayUI(T)}
-function plPlayUI(T){const b=document.querySelector('#plview [data-pl="play"]');if(b){b.textContent=plPlay?'❚❚':'▶';b.setAttribute('aria-label',plPlay?'Pausa':'Reproducir')}const s=document.querySelector('#plview [data-plt]');if(s)s.value=plT??0;const o=document.querySelector('#plview .plplay output');if(o)o.textContent=`${fmtS(plT??0)} / ${fmtS(T)}`}
+function plPlayUI(T){const rb=document.querySelector('#plview [data-pl="playreset"]');if(rb)rb.disabled=plT==null&&!plPlay;const b=document.querySelector('#plview [data-pl="play"]');if(b){b.textContent=plPlay?'❚❚':'▶';b.setAttribute('aria-label',plPlay?'Pausa':'Reproducir')}const s=document.querySelector('#plview [data-plt]');if(s)s.value=plT??0;const o=document.querySelector('#plview .plplay output');if(o)o.textContent=`${fmtS(plT??0)} / ${fmtS(T)}`}
 function playBar(B){const T=sceneDur(B);if(!T)return'';return`<div class="plplay"><button class="btn sm pri" data-pl="play" aria-label="${plPlay?'Pausa':'Reproducir'}">${plPlay?'❚❚':'▶'}</button><button class="btn sm" data-pl="playreset" aria-label="Volver al principio"${plT==null?' disabled':''}>⟲</button><input type="range" min="0" max="${T}" step="0.05" value="${plT??0}" data-plt aria-label="Tiempo"><output>${fmtS(plT??0)} / ${fmtS(T)}</output></div>`}
 function lightTrack(l,B){const s=lightPos(l,B);if(l.mv==='follow'&&l.target){const I=B.setups?itemsFor(B,l.shots&&l.shots.length===1?l.shots[0]:null):B.items;const ch=I.find(i=>i.t==='char'&&i.ref===l.target);if(!ch||!ch.path||!ch.path.length)return[];const dx=s.x-ch.x,dy=s.y-ch.y;return ch.path.map(q=>({x:q.x+dx,y:q.y+dy,rot:s.rot}))}
   if(l.mv==='path'&&l.lpath&&l.lpath.length){let aim=null;if(l.target){const I=B.setups?itemsFor(B,l.shots&&l.shots.length===1?l.shots[0]:null):B.items,ch=I.find(i=>i.t==='char'&&i.ref===l.target);if(ch){const P=pathPts(ch);aim=P[P.length-1]}}return l.lpath.map(q=>({x:q.x,y:q.y,rot:aim?r2d(Math.atan2(aim.y-q.y,aim.x-q.x)):s.rot}))}return[]}
