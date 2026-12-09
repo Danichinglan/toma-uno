@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="toma-build" content="d7a95e6b29">
+<meta charset="utf-8"><meta name="toma-build" content="f59cb77f6a">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Take01</title>
@@ -3292,12 +3292,40 @@ async function samplePrep2(demo){const W=ms=>new Promise(r=>setTimeout(r,ms)),l=
   try{autoBlockAll();setSpace('li');await W(200);for(let k=0;k<3;k++){const b=$('#plview [data-pl="gen:all"]');if(!b)break;b.click();await W(160)}}catch{}
   try{const sc=plScenes(),s0=sc[0]&&sc[0].id;if(s0)(RONDA_ART[l]||RONDA_ART.es).forEach(([n,c])=>artAdd(n,c,s0,true))}catch{}
   try{ssAuto()}catch{}
-  try{const P=prRoot().prod;P.productora=P.productora||'Producciones La Parada';const c=prRoot().crew;c.director=c.director||{n:'Ana Ruiz',t:'600 000 001'};c.dirfoto=c.dirfoto||{n:'Luis Gil',t:'600 000 002'}}catch{}
+  try{sampleFill(l,S)}catch(e){console.warn(e)}
   st.dirty=false;setSpace('guion');try{scr.scrollTop=0}catch{}await W(150);if(!demo){saveTab();refresh()}}
 /* abre el guion de ejemplo para trastear (se guarda como cualquier otro) */
-async function sampleOpen(){const i=tabs.findIndex((t,k)=>(k===cur?st.sample:t.sample)==='ronda');if(i>=0){if(i!==cur)showTab(i);return}
-  const q=TR;TR={quiet:true};try{saveTab();const c0=tabs[cur]||{},empty=!c0.path&&!(c0.blocks||[]).some(b=>b.x&&b.x.trim());if(!empty)newTab();await samplePrepare(false)}finally{TR=q}
-  toast(tr?tr('Guion de ejemplo abierto: trastea con él todo lo que quieras'):'Guion de ejemplo abierto: trastea con él todo lo que quieras')}
+async function sampleOpen(){
+  const isR=(t,k)=>{const x=k===cur?st:t;if((k===cur?st.sample:t.sample)!=='ronda')return false;const bl=k===cur?blocks():(t.blocks||[]);return bl.some(b=>b.x&&b.x.trim())};
+  tabs.forEach((t,k)=>{if((k===cur?st.sample:t.sample)==='ronda'&&!isR(t,k)){if(k===cur){st.sample=undefined;st.slang=undefined}else{t.sample=undefined;t.slang=undefined}}});
+  const i=tabs.findIndex((t,k)=>isR(t,k));
+  if(i>=0){if(i!==cur)showTab(i);setSpace('pr');toast('Guion de ejemplo abierto: trastea con él todo lo que quieras');return}
+  toast('Preparando el proyecto de ejemplo…');
+  const q=TR;TR={quiet:true};try{saveTab();const c0=tabs[cur]||{},empty=!c0.path&&!c0.cloud&&!(c0.blocks||[]).some(b=>b.x&&b.x.trim());if(!empty)newTab();await samplePrepare(false)}finally{TR=q}
+  setSpace('pr');toast('Guion de ejemplo abierto: trastea con él todo lo que quieras')}
+/* ficha del proyecto completa, desglose con presupuesto y datos del call sheet */
+const SAMPLE_TXT={
+ es:{fmt:'Cortometraje',meteo:'Lluvia por la tarde',notas:'Permiso concedido · aparcamiento para 4 camiones',mup:'Caravana junto al bar',desc:'Salón trasero del bar',hosp:'Hospital Comarcal, Av. del Mar 3',base:'Explanada de la gasolinera'},
+ ca:{fmt:'Curtmetratge',meteo:'Pluja a la tarda',notas:'Permís concedit · aparcament per a 4 camions',mup:'Caravana al costat del bar',desc:'Saló del darrere del bar',hosp:'Hospital Comarcal, Av. del Mar 3',base:'Esplanada de la gasolinera'},
+ gl:{fmt:'Curtametraxe',meteo:'Choiva pola tarde',notas:'Permiso concedido · aparcadoiro para 4 camións',mup:'Caravana xunto ao bar',desc:'Salón traseiro do bar',hosp:'Hospital Comarcal, Av. do Mar 3',base:'Explanada da gasolineira'},
+ eu:{fmt:'Film laburra',meteo:'Euria arratsaldean',notas:'Baimena emanda · 4 kamioirentzako aparkalekua',mup:'Karabana tabernaren ondoan',desc:'Tabernako atzeko aretoa',hosp:'Eskualdeko Ospitalea, Itsaso Etorbidea 3',base:'Gasolindegiko zabalgunea'},
+ en:{fmt:'Short film',meteo:'Rain in the afternoon',notas:'Permit granted · parking for 4 trucks',mup:'Trailer next to the bar',desc:'Back room of the bar',hosp:'County Hospital, 3 Sea Avenue',base:'Gas station lot'},
+ fr:{fmt:'Court métrage',meteo:"Pluie l'après-midi",notas:'Autorisation obtenue · parking pour 4 camions',mup:'Caravane à côté du bar',desc:'Arrière-salle du bar',hosp:'Hôpital régional, 3 av. de la Mer',base:'Parking de la station-service'},
+ it:{fmt:'Cortometraggio',meteo:'Pioggia nel pomeriggio',notas:'Permesso ottenuto · parcheggio per 4 camion',mup:'Roulotte accanto al bar',desc:'Saletta sul retro del bar',hosp:'Ospedale civile, viale del Mare 3',base:'Piazzale del distributore'},
+ de:{fmt:'Kurzfilm',meteo:'Nachmittags Regen',notas:'Genehmigung erteilt · Parkplatz für 4 LKW',mup:'Wohnwagen neben der Bar',desc:'Hinterzimmer der Bar',hosp:'Kreiskrankenhaus, Meeresallee 3',base:'Platz an der Tankstelle'}};
+const SAMPLE_CREW={director:'Elena Varela',ayudante:'Jorge Salinas',script:'Nuria Campos',prodejec:'Ricardo Moya',dirprod:'Paula Herrero',jefeprod:'Andrés Llorente',dirfoto:'Irene Castaño',operador:'Marcos Vidal',gaffer:'Tomás Rivas',grip:'Hugo Benítez',dirarte:'Clara Montes',atrezo:'Sergio Prieto',figurinista:'Laura Esteve',maquillaje:'Ana Molina',peluqueria:'Rosa Delgado',sonido:'Iván Ortega',montaje:'Beatriz Lozano',efx:'Pablo Navarro'};
+const SAMPLE_CAST=['Lucía Ferrer','Daniel Soto','Marta Ibáñez','Óscar Peña'];
+function sampleFill(l,S){const T=SAMPLE_TXT[l]||SAMPLE_TXT.es,R=prRoot(),P=R.prod;let n=0;const tel=()=>'555-'+String(120+(n++)*37).padStart(3,'0')+'-'+String(4100+n*263).slice(-4);
+  Object.assign(P,{titulo:S.meta.title,productora:'Producciones La Parada',formato:T.fmt,direccion:'Calle del Rodaje 12, 28001 Madrid',telefono:'555-010-200',contacto:'hola@laparada.example',mupLoc:T.mup,descanso:T.desc,hospital:T.hosp,base:T.base});
+  try{const c=document.createElement('canvas');c.width=520;c.height=200;const g=c.getContext('2d');g.fillStyle='#b45309';g.beginPath();g.arc(100,100,78,0,7);g.fill();g.fillStyle='#fff';g.font='bold 86px Georgia,serif';g.textAlign='center';g.fillText('P',100,130);
+    g.fillStyle='#1f2937';g.textAlign='left';g.font='bold 52px Georgia,serif';g.fillText('La Parada',200,95);g.font='26px Helvetica,Arial,sans-serif';g.fillStyle='#6b7280';g.fillText('PRODUCCIONES',204,140);
+    P.logo=c.toDataURL('image/png');P.logoW=520;P.logoH=200}catch{}
+  for(const[k]of CREW)R.crew[k]={n:SAMPLE_CREW[k]||'—',t:tel()};
+  const D=ssData();D.castOrder.forEach((nm,i)=>{const N=NA(String(nm).toUpperCase());R.actors[nm]=/CARMEN/.test(N)?'Lucía Ferrer':/ISMAEL/.test(N)?'Daniel Soto':/RIOS/.test(N)?'Marta Ibáñez':/MARTA/.test(N)?'Pilar Sanz':/LEO/.test(N)?'Óscar Peña':(SAMPLE_CAST[i]||'—');R.actorTel[nm]=tel()});
+  [...new Set(D.scenes.map(x=>x.loc).filter(Boolean))].forEach(lc=>{R.locs[lc]={dir:'Carretera N-340, km 72, 11380 Tarifa (Cádiz)',notas:T.notas}});
+  const SS=ssState();const d=new Date();d.setDate(d.getDate()+((8-d.getDay())%7||7));SS.start=d.toISOString().slice(0,10);SS.call='07:30';
+  try{if(SS.days.length){const c=csRoot(0).cs;Object.assign(c,{meteo:T.meteo,tmin:'9',tmax:'14',lluvia:'80',amanece:'08:15',atardece:'18:05',fin:'19:30',listos:'08:45'})}}catch{}
+  try{artItems().forEach((it,k)=>{it.state=ART_STATE[k%ART_STATE.length];it.acq=ART_ACQ[1+k%(ART_ACQ.length-1)];it.cost=String([12,35,4.5,18,9,60,120,25,0,80,0,150,15,45,90,20][k%16]);it.copies=it.cat==='vest'?2:1})}catch{}}
 /* si cambias de idioma con un guion de ejemplo sin tocar, se cambia también el guion */
 let samplePrep=false;
 function sampleKind(){if(st.sample)return st.sample;const t=st.meta&&st.meta.title;if(!t||st.path||st.cloud)return null;for(const[k,V]of Object.entries(SAMPLES))for(const[lg,v]of Object.entries(V))if(v.meta.title===t&&(st.blocks||blocks()).length===v.blocks.length){st.sample=k;st.slang=lg;return k}return null}
@@ -3342,7 +3370,7 @@ showTab=(f=>function(){const r=f.apply(this,arguments);setTimeout(()=>{try{if(!T
 function themeSet(t,save){if(t!=='light'&&t!=='dark')t='auto';const R=document.documentElement;if(t==='auto')R.removeAttribute('data-theme');else R.setAttribute('data-theme',t);
   $$('.thsw [data-th]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.th===t)));if(save){try{localStorage.setItem('take01.theme',t)}catch{}}
   const m=$('meta[name=theme-color]');if(m){const dk=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);m.setAttribute('content',dk?'#202124':'#f7f7f6')}}
-themeSet((()=>{try{return localStorage.getItem('take01.theme')||'auto'}catch{return'auto'}})());
+themeSet((()=>{try{return localStorage.getItem('take01.theme')||'light'}catch{return'light'}})());
 $$('.thsw [data-th]').forEach(b=>b.addEventListener('click',()=>{themeSet(b.dataset.th,true);toast(b.dataset.th==='light'?'Modo día':b.dataset.th==='dark'?'Modo noche':'Automático (según el sistema)')}));
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!document.documentElement.hasAttribute('data-theme'))themeSet('auto')})}catch{}
 /* ---------- buscar ---------- */
