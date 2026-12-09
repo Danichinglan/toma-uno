@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="toma-build" content="afdb4504e6">
+<meta charset="utf-8"><meta name="toma-build" content="d7a95e6b29">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Take01</title>
@@ -431,7 +431,7 @@ body.sbmode .status>*:not(#st-save):not(.sp){display:none}
 .tourload{margin:6px 0;color:var(--mute);font-size:14px}
 .hltour{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 .tipp{margin:10px 0 12px;color:var(--mute);line-height:1.45}
-.dlg:has(.wel){width:min(1020px,100%)}
+.dlg:has(.wel){width:min(1020px,100%)}.dlg:has(.wel):focus{outline:none}
 .welgrid{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:20px;margin:0 0 16px}
 .welrec{border-left:1px solid var(--line);padding-left:20px;min-width:0}.welrec h3,.weldept h3,.welrec h4{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}.welrec h4{margin-top:16px}
 .welrow{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;border-radius:9px;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3140,7 +3140,7 @@ function welcomeDlg(){
      <button class="welb" data-w="sample"><span class="welic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="m3 7 3.5-4 3 4M9.5 3 13 7M15.5 3 19 7"/></svg></span><span class="weltx"><b>Explorar un proyecto de ejemplo</b><span>Un corto con todos los departamentos preparados para probar sin miedo.</span></span></button>
     </div>
     <div class="weldept"><h3>¿Cuál es tu departamento?</h3><p>Te llevamos a tu espacio de trabajo y te enseñamos cómo funciona.</p>
-     <div class="weldb">${WEL_DEPTS.map(([k,n])=>`<button class="welpill${k===dp?' on':''}" data-wd="${k}">${n}</button>`).join('')}</div></div>
+     <div class="weldb">${WEL_DEPTS.map(([k,n])=>`<button class="welpill" data-wd="${k}">${n}</button>`).join('')}</div></div>
     ${hasCloud()?`<button class="welinv" data-w="inv"><span class="welic sm"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/></svg></span><span><b>Tengo una invitación de mi equipo</b><span>Entra o crea tu cuenta y acepta la invitación para trabajar en su proyecto.</span></span></button>`:''}
    </div>
    <aside class="welrec"><h3>Recientes</h3>${rec.length?rec.map(x=>`<button class="welrow" data-wt="${x.i}">${x.c?'<span class="ccl" aria-hidden="true">☁</span>':''}<span data-notr>${esc(x.n)}</span></button>`).join(''):'<p class="cempty">Todavía no hay proyectos.</p>'}<div id="welcloud"></div></aside></div>
@@ -3150,6 +3150,7 @@ function welcomeDlg(){
    <label class="weloff"><input type="checkbox" id="weloff"${off?' checked':''}> <span>No mostrar más al abrir Take01</span></label>
    <p class="welnote">Si la cierras, siempre podrás volver a abrirla desde la Ayuda (?).</p></div>`,true);
   try{localStorage.setItem('take01.welcome','1')}catch{}
+  {const d=$('#dlg');setTimeout(()=>{if($('#dlg .wel')){d.setAttribute('tabindex','-1');d.focus({preventScroll:true})}},40)}
   $('#wellg').onchange=e=>{setLang(e.target.value)};
   $('#weloff').onchange=e=>{try{if(e.target.checked)localStorage.setItem('take01.welcome.off','1');else localStorage.removeItem('take01.welcome.off')}catch{}};
   let chose=false;const wd=$('#dlg');const iv=setInterval(()=>{if($('#modal').hidden||!wd.isConnected||$('#dlg')!==wd||!$('#dlg .wel')){clearInterval(iv);if(!chose)toast('Puedes volver a abrir la bienvenida cuando quieras desde la Ayuda (?)')}},300);
