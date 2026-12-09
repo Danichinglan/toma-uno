@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="toma-build" content="1355e1d1d4">
+<meta charset="utf-8"><meta name="toma-build" content="2de4336a33">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Take01</title>
@@ -3092,7 +3092,7 @@ function invCopy(em,titulo,fresh){const url=location.origin+location.pathname,ms
 async function cloudPerms(){const c=cloudCur();if(!c||!sbc||!sbUser||navigator.onLine===false)return;
   const{data,error}=await sbc.from('project_members').select('rol,permisos').eq('project_id',c.id).eq('user_id',sbUser.id).maybeSingle();if(error)return;
   if(!data){if(st.cloud===c){st.cloud=null;renderTabs();refresh();toast('Ya no formas parte de este proyecto en la nube')}return}
-  const was=c.rol+(c.permisos||[]).join();c.rol=data.rol;c.permisos=data.permisos||[];if(was!==c.rol+c.permisos.join()){c.warn={};roUpdate();toast('Tus permisos en este proyecto han cambiado')}}
+  const was=c.rol+(c.permisos||[]).join();c.rol=data.rol;c.permisos=data.permisos||[];if(was!==c.rol+c.permisos.join()){c.warn={};roUpdate();toast('Tus permisos en este proyecto han cambiado');try{rtQ(()=>rtCatchUp(c))}catch{}}}
 function roUpdate(){const c=cloudCur(),areas=SPACE_AREAS[st.space||'guion']||SPACE_AREAS.guion,ro=!!c&&!areas.some(a=>canArea(c,a));
   const b=$('#robar');if(b){b.hidden=!ro;if(ro)b.innerHTML=`<span>Solo lectura</span> · <span>No tienes permiso para editar este espacio en este proyecto.</span>`}
   const gro=!!c&&!canArea(c,'guion');if(ed.getAttribute('contenteditable')!==String(!gro))ed.setAttribute('contenteditable',String(!gro));
@@ -3213,7 +3213,7 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(rtBusyInput()||!Obje
 /* llega una versión nueva de un área: si no la habías tocado se aplica tal cual; si la estabas cambiando, se combinan */
 async function rtIncoming(c,a,row){if(a==='camaras'&&row.data&&row.data.pos)c.camPos=true;const remote=await fromCloud(row.data),cur0=splitAreas(snapshot())[a],h0=fnv(JSON.stringify(cur0));
   const base=(RTB.get(c.id)||{})[a];c.v={...(c.v||{}),[a]:row.version};
-  if(h0===(c.h||{})[a]||JS(cur0)===JS(remote)){rtBaseSet(c.id,a,remote);rtApply(c,{[a]:remote});return false}
+  if(h0===(c.h||{})[a]||JS(cur0)===JS(remote)||!canArea(c,a)){rtBaseSet(c.id,a,remote);rtApply(c,{[a]:remote});return false}
   const m=merge3(base,cur0,remote);rtBaseSet(c.id,a,remote);rtApply(c,{[a]:m},{[a]:fnv(JSON.stringify(remote))});return true}
 async function rtConflict(c,a){const{data:row,error}=await sbc.from('project_docs').select('area,data,version,updated_by').eq('project_id',c.id).eq('area',a).maybeSingle();if(error||!row)return;
   const mixed=await rtIncoming(c,a,row);if(mixed)toast('Cambios combinados con los tuyos · '+rtWho(row.updated_by)+' · '+areaName(a))}
@@ -3224,9 +3224,10 @@ let rtNT=0,rtNL='';function rtNotice(uid,a,mixed){if(!uid||uid===sbUser?.id)retu
 function rtWho(uid){const p=RT.peers.find(x=>x.uid===uid);return(p&&p.n)||RT.names.get(uid)||'otra persona'}
 /* al entrar en un proyecto (o volver a él) se recupera lo que haya cambiado mientras tanto */
 async function rtCatchUp(c){const{data,error}=await sbc.from('project_docs').select('area,version,updated_by').eq('project_id',c.id);if(error||!data)return;
-  const need=data.filter(r=>r.version>(((c.v||{})[r.area])||0));if(!need.length)return;
+  const loc=splitAreas(snapshot());
+  const need=data.filter(r=>r.version>(((c.v||{})[r.area])||0)||(!canArea(c,r.area)&&fnv(JSON.stringify(loc[r.area]))!==(c.h||{})[r.area]));if(!need.length)return;
   const{data:rows}=await sbc.from('project_docs').select('area,data,version,updated_by').eq('project_id',c.id).in('area',need.map(r=>r.area));
-  for(const row of rows||[]){if(st.cloud!==c)return;if(c.v&&c.v[row.area]!=null)await rtIncoming(c,row.area,row);else{c.v={...(c.v||{}),[row.area]:row.version};await rtIncoming(c,row.area,row)}}}
+  for(const row of rows||[]){if(st.cloud!==c)return;await rtIncoming(c,row.area,row)}}
 
 /* --- canal del proyecto: cambios en directo + quién está conectado --- */
 const SP_NAME={pr:'Ficha del proyecto',guion:'Guion',sb:'Guion gráfico',bl:'Puesta en escena',li:'Iluminación',pd:'Diseño de producción',ss:'Plan de rodaje'};
