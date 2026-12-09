@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="toma-build" content="1068c58c33">
+<meta charset="utf-8"><meta name="toma-build" content="b4a8caeede">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Toma01</title>
@@ -2427,6 +2427,7 @@ $('#pdview').addEventListener('change',e=>{const t=e.target;if(t.dataset.pdo==='
   if(t.dataset.pdf){pdFilt[t.dataset.pdf]=t.value;renderPD()}});
 $('#pdview').addEventListener('input',e=>{const t=e.target;if(t.dataset.pdf==='q'){pdFilt.q=t.value;clearTimeout(t._t);t._t=setTimeout(()=>{renderPD();const q=$('#pdview [data-pdf=q]');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},300)}});
 
+try{renderPlan=(f=>function(...a){const q=x=>document.querySelector('#plview '+x),s1=q('.plside')?.scrollTop||0,s2=q('.pllist')?.scrollTop||0;const r=f.apply(this,a);const p1=q('.plside'),p2=q('.pllist');if(p1&&s1)p1.scrollTop=s1;if(p2&&s2)p2.scrollTop=s2;return r})(renderPlan)}catch(e){console.warn(e)}
 {const pv=$('#plview');if(pv){const f=()=>{if(!pv.hidden&&pv.clientHeight)pv.style.setProperty('--plvh',pv.clientHeight+'px')};addEventListener('resize',f);new ResizeObserver(f).observe(pv);new MutationObserver(f).observe(pv,{attributes:true,attributeFilter:['hidden']});f()}}
 
 /* ---------- barra de herramientas por sección ---------- */
