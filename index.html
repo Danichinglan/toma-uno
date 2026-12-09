@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="toma-build" content="5ffcb7b093">
+<meta charset="utf-8"><meta name="toma-build" content="1068c58c33">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Toma01</title>
@@ -197,6 +197,7 @@ body.sbmode .status>*:not(#st-save):not(.sp){display:none}
 .plsheet svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
 .pl-it,.pl-h{cursor:grab}
 .plside{background:var(--side);border:1px solid var(--line);border-radius:12px;padding:6px 14px 14px;position:sticky;top:0}
+#plview .pllist{max-height:calc(var(--plvh,80vh) - 36px);overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
 #plview .plside{max-height:calc(var(--plvh,80vh) - 36px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .plside h3{font-size:13px;margin:14px 0 8px;color:var(--mute);font-weight:600}
 .plside .fld{margin-bottom:8px}.plside .fld input[type=range]{padding:0;border:0;background:none}
