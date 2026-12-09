@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="toma-build" content="4269183225">
+<meta charset="utf-8"><meta name="toma-build" content="0546322f6e">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Take01</title>
@@ -3378,7 +3378,7 @@ let saved=null;try{saved=JSON.parse(localStorage.getItem('tomauno.v1')||'null')}
 let TB=null;try{TB=JSON.parse(localStorage.getItem('tomauno.tabs')||'null')}catch{}
 if(TB?.tabs?.length){Object.assign(st,TB.prefs||{});tabs=TB.tabs;cur=Math.min(TB.cur||0,tabs.length-1);applyTab(tabs[cur])}
 else if(saved?.blocks?.length){st.paper=saved.paper||'letter';st.nums=saved.nums??true;st.pb=saved.pb??true;for(const k of ['font','size','hl','hlMode','hlPdf','lined','cams','camColors','next'])if(saved[k]!=null)st[k]=saved[k];load({blocks:saved.blocks,meta:saved.meta,shots:saved.shots},saved.path||null);st.dirty=!!saved.dirty;title()}else{load(sampleFor('last'));st.sample='last';st.slang=curLang()}
-applyFormat();renderShots();toggleNums(st.nums);if(st.space&&st.space!=='guion')setSpace(st.space);$('#ch-pb').setAttribute('aria-pressed',st.pb);
+applyFormat();renderShots();toggleNums(st.nums);setSpace('pr');$('#ch-pb').setAttribute('aria-pressed',st.pb);
 requestAnimationFrame(()=>{fit();const bs=blocks();setCaret(Math.min(bs.length-1,2),0);scr.scrollTop=0});
 
 function drawIcon(full){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
