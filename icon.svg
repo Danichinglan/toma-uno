@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect x="24" y="24" width="464" height="464" rx="112" fill="#2851d6"/>
-<g>
-<rect x="136" y="236" width="240" height="140" rx="18" fill="#ffffff"/>
-<rect x="136" y="236" width="240" height="38" fill="#1b1c1e"/>
-<path d="M150 236 L186 274 M206 236 L242 274 M262 236 L298 274 M318 236 L354 274" stroke="#ffffff" stroke-width="20"/>
-<rect x="136" y="236" width="240" height="38" fill="none"/>
-<g transform="rotate(-12 140 228)">
-<rect x="136" y="192" width="244" height="38" rx="6" fill="#ffffff"/>
-<path d="M164 192 L200 230 M220 192 L256 230 M276 192 L312 230 M332 192 L368 230" stroke="#1b1c1e" stroke-width="20"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect x="24" y="24" width="464" height="464" rx="112" fill="#2851d6"/><g transform="translate(256 248) scale(1.0) translate(-256 -248)"><defs><clipPath id="tlcb"><rect x="100" y="198" width="312" height="38"/></clipPath><clipPath id="tlct"><path d="M100 152 H404 L418 166 V190 H100 Z"/></clipPath></defs>
+<rect x="100" y="228" width="312" height="140" rx="16" fill="#ffffff"/>
+<rect x="100" y="228" width="312" height="20" fill="#ffffff"/>
+<path d="M132 292 H380 M132 332 H300" stroke="#c9d3f5" stroke-width="12" stroke-linecap="round"/>
+<rect x="100" y="198" width="312" height="38" fill="#1b1c1e"/>
+<g clip-path="url(#tlcb)"><path d="M146 236 L176 236 L204 198 L174 198 Z" fill="#ffffff"/><path d="M206 236 L236 236 L264 198 L234 198 Z" fill="#ffffff"/><path d="M266 236 L296 236 L324 198 L294 198 Z" fill="#ffffff"/><path d="M326 236 L356 236 L384 198 L354 198 Z" fill="#ffffff"/><path d="M386 236 L416 236 L444 198 L414 198 Z" fill="#ffffff"/></g>
+<g transform="rotate(-19 104 196)">
+<path d="M100 152 H404 L418 166 V190 H100 Z" fill="#1b1c1e"/>
+<g clip-path="url(#tlct)"><path d="M150 152 L180 152 L208 190 L178 190 Z" fill="#ffffff"/><path d="M212 152 L242 152 L270 190 L240 190 Z" fill="#ffffff"/><path d="M274 152 L304 152 L332 190 L302 190 Z" fill="#ffffff"/><path d="M336 152 L366 152 L394 190 L364 190 Z" fill="#ffffff"/></g>
 </g>
-<circle cx="146" cy="232" r="9" fill="#1b1c1e"/>
-<text x="256" y="356" text-anchor="middle" font-family="Courier New, Liberation Mono, DejaVu Sans Mono, monospace" font-weight="700" font-size="92" fill="#2851d6">1</text>
-</g></svg>
+<path d="M94 176 L122 170 L142 198 L142 238 L94 238 Z" fill="#111214"/>
+<circle cx="106" cy="187" r="4.5" fill="#b9bec7"/><circle cx="106" cy="227" r="4.5" fill="#b9bec7"/><circle cx="131" cy="227" r="4.5" fill="#b9bec7"/>
+<text x="256" y="448" text-anchor="middle" font-family="Inter, Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="800" font-size="92" letter-spacing="-2" fill="#ffffff">Toma01</text></g></svg>
