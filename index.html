@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="toma-build" content="ae75404524">
+<meta charset="utf-8"><meta name="toma-build" content="cfd3644f64">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Take01</title>
@@ -3214,17 +3214,37 @@ function tourStart(only){tipHide();if(!$('#modal').hidden)closeModal();if(TR)ret
   ov.addEventListener('click',e=>{const b=e.target.closest('[data-tg]');if(!b)return;const g=b.dataset.tg;if(g==='n')tourGo(1);else if(g==='b')tourGo(-1);else tourEnd()});
   try{localStorage.setItem('take01.tour','1')}catch{}
   tourDemo().catch(()=>{}).then(()=>{if(!TR)return;TR.quiet=false;tourShow()})}
-/* proyecto de ejemplo para el recorrido: una pestaña temporal con todo preparado */
+/* guion original para el recorrido (una secuencia, tres personajes y un perro) */
+const TOUR_SAMPLE={meta:{title:'Última ronda',credit:'Guion de ejemplo de',author:'Take01',source:'',draft:'Solo para el recorrido guiado',contact:''},blocks:[
+{t:'s',x:'INT. BAR LA PARADA - NOCHE'},
+{t:'a',x:'Un bar de carretera a punto de cerrar. Fuera, la lluvia golpea los cristales y el neón de la entrada parpadea. Sobre la barra, un televisor sin volumen y una botella de anís a medias.'},
+{t:'a',x:'CARMEN (58), delantal manchado y gafas en la cabeza, sube las sillas a las mesas. A sus pies dormita TRUENO, un perro viejo de pelo gris.'},
+{t:'a',x:'Se abre la puerta. Entra ISMAEL (30), chaqueta de repartidor empapada, una caja de cartón bajo el brazo y una herida reciente en la ceja.'},
+{t:'c',x:'Carmen'},{t:'d',x:'Está cerrado.'},
+{t:'c',x:'Ismael'},{t:'p',x:'(deja la caja sobre una mesa)'},{t:'d',x:'La furgoneta se ha quedado en la cuneta. Solo necesito un teléfono y un café.'},
+{t:'a',x:'Carmen le mira la ceja. Saca un botiquín de debajo de la barra y se lo acerca.'},
+{t:'c',x:'Carmen'},{t:'d',x:'El teléfono no funciona desde la tormenta. El café sí.'},
+{t:'a',x:'Las luces azules de un coche patrulla barren el local. Entra la SARGENTO RÍOS (45), uniforme mojado y linterna en la mano.'},
+{t:'c',x:'Sargento Ríos'},{t:'d',x:'Buenas noches. ¿De quién es la furgoneta blanca de la curva?'},
+{t:'a',x:'Ismael se pone de pie. Trueno levanta la cabeza y gruñe.'},
+{t:'c',x:'Ismael'},{t:'d',x:'Mía. Iba a avisar ahora mismo.'},
+{t:'c',x:'Sargento Ríos'},{t:'p',x:'(señala la caja)'},{t:'d',x:'¿Y eso?'},
+{t:'a',x:'Silencio. Carmen deja una taza de café delante de Ismael, muy despacio.'},
+{t:'c',x:'Carmen'},{t:'d',x:'Es mío. Un regalo de cumpleaños. Llega tarde, como todo en este pueblo.'},
+{t:'a',x:'Ríos mira a Carmen. Mira la caja. Apaga la linterna.'},
+{t:'c',x:'Sargento Ríos'},{t:'d',x:'Pues felicidades, Carmen. Ponme otro café a mí también.'},
+{t:'a',x:'Carmen sonríe por primera vez en toda la noche. Ismael respira.'},
+{t:'t',x:'Fundido a negro.'}]};
+/* proyecto de ejemplo para el recorrido: una pestaña temporal con todo preparado; nunca se guarda */
 async function tourDemo(){const W=ms=>new Promise(r=>setTimeout(r,ms));
-  saveTab();TR.prevCur=cur;newTab();load(SAMPLE);st.demo=1;st.name='Recorrido · '+((SAMPLE.meta&&SAMPLE.meta.title)||'');renderTabs();await W(120);
+  saveTab();TR.prevCur=cur;newTab();load(JSON.parse(JSON.stringify(TOUR_SAMPLE)));st.demo=1;st.name='Recorrido · '+TOUR_SAMPLE.meta.title;renderTabs();await W(120);
   try{autoLineDlg();await W(60);const g=$('#algo');if(g)g.click();await W(80);if(!$('#modal').hidden)closeModal()}catch{}
   try{setSpace('sb');await W(150);const tc=$('#sbview .tplcard');if(tc)tc.click();await W(100);A.sbgen()}catch{}
   try{autoBlockAll();setSpace('li');await W(200);for(let k=0;k<3;k++){const b=$('#plview [data-pl="gen:all"]');if(!b)break;b.click();await W(160)}}catch{}
   try{const sc=plScenes();for(const x of sc)for(const g of artSuggest(x.id))artAdd(g.n,g.cat,x.id,true);
-    const s0=sc[0]&&sc[0].id,s1=(sc[1]||sc[0]||{}).id;if(s0){[['Linterna de acomodadora','accion',s0],['Uniforme de acomodadora','vest',s0],['Butacas de terciopelo rojo','ambient',s0],['Envejecimiento y canas','mup',s0]].forEach(([n,c,id])=>artAdd(n,c,id,true))}
-    if(s1){[['Latas de película','ambient',s1],['Proyector de 35 mm','accion',s1],['Sudadera empapada','vest',s1]].forEach(([n,c,id])=>artAdd(n,c,id,true))}}catch{}
+    const s0=sc[0]&&sc[0].id;if(s0)[['Botiquín','accion'],['Neón de la entrada','ambient'],['Furgoneta blanca','veh']].forEach(([n,c])=>artAdd(n,c,s0,true));{const A=artState();for(const[k,v]of Object.entries(A.items))if(/^sobre$/i.test(v.name))delete A.items[k]}}catch{}
   try{ssAuto()}catch{}
-  try{const P=prRoot().prod;P.productora=P.productora||'Producciones de ejemplo';const c=prRoot().crew;c.director=c.director||{n:'Ana Ruiz',t:'600 000 001'};c.dirfoto=c.dirfoto||{n:'Luis Gil',t:'600 000 002'}}catch{}
+  try{const P=prRoot().prod;P.productora=P.productora||'Producciones La Parada';const c=prRoot().crew;c.director=c.director||{n:'Ana Ruiz',t:'600 000 001'};c.dirfoto=c.dirfoto||{n:'Luis Gil',t:'600 000 002'}}catch{}
   st.dirty=false;setSpace('guion');try{scr.scrollTop=0}catch{}await W(150)}
 function tourDemoEnd(){const i=tabs.findIndex((t,k)=>(k===cur?st.demo:t.demo));if(i<0)return;
   if(i===cur){st.demo=0;st.dirty=false;tabs.splice(i,1);cur=Math.max(0,Math.min(TR&&TR.prevCur!=null?TR.prevCur:i-1,tabs.length-1));if(!tabs.length){tabs=[{}];cur=0}applyTab(tabs[cur])}else{tabs.splice(i,1);if(i<cur)cur--}
@@ -3249,6 +3269,9 @@ function tourPlace(){if(!TR)return;const sp=TR.ov.querySelector('.tourspot'),pp=
 DOCF.push('demo');
 toast=(f=>function(){if(TR&&TR.quiet)return;return f.apply(this,arguments)})(toast);
 try{const T=JSON.parse(localStorage.getItem('tomauno.tabs')||'null');if(T&&T.tabs&&T.tabs.some(t=>t.demo)){const keep=T.tabs.filter(t=>!t.demo);T.cur=Math.min(T.cur||0,Math.max(0,keep.length-1));T.tabs=keep.length?keep:[{}];localStorage.setItem('tomauno.tabs',JSON.stringify(T))}}catch{}
+
+/* la pestaña del recorrido no se guarda nunca: ni en este dispositivo ni en la nube */
+persistTabs=(f=>function(){const r=f.apply(this,arguments);try{const T=JSON.parse(localStorage.getItem('tomauno.tabs')||'null');if(T&&T.tabs&&T.tabs.some(t=>t&&t.demo)){const ci=T.cur,back=T.tabs[ci]&&T.tabs[ci].demo?(TR&&TR.prevCur!=null?TR.prevCur:0):ci;const keep=[];let nc=0;T.tabs.forEach((t,i)=>{if(t&&t.demo)return;if(i===back)nc=keep.length;keep.push(t)});T.tabs=keep.length?keep:[{}];T.cur=Math.min(nc,T.tabs.length-1);if(TR&&TR.from&&T.prefs)T.prefs.space=TR.from;localStorage.setItem('tomauno.tabs',JSON.stringify(T))}}catch{}return r})(persistTabs);
 
 /* ---------- buscar ---------- */
 function openFind(){$('#find').hidden=false;const s=getSelection().toString();if(s&&!s.includes('\n'))$('#fq').value=s;$('#fq').focus();$('#fq').select();countFind()}
