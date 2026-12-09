@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="toma-build" content="868ec624d0">
+<meta charset="utf-8"><meta name="toma-build" content="a0b149daf7">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Toma01</title>
@@ -1965,9 +1965,14 @@ const SSV=[['plan','Planificación'],['schedule','Shooting schedule'],['strip','
 const ssTabs=()=>`<div class="ssvtabs" role="tablist">${SSV.map(([k,n])=>`<button role="tab" data-ssv="${k}" aria-selected="${ssView===k}">${n}</button>`).join('')}</div>`;
 function ssState(){if(!st.ss||typeof st.ss!=='object')st.ss={};const S=st.ss;if(!Array.isArray(S.days))S.days=[];if(S.perDay==null)S.perDay=5;if(S.skipWe==null)S.skipWe=true;if(!S.call)S.call='08:00';if(S.start==null)S.start='';if(!S.notes)S.notes={};return S}
 function ssParse(h){const H=NA(String(h||'').toUpperCase().trim());let ie='INT';if(/^(INT\.?\s*\/\s*EXT|EXT\.?\s*\/\s*INT|I\/E)/.test(H))ie='INT/EXT';else if(/^EXT/.test(H))ie='EXT';
-  const parts=H.split(/\s+[-–—]\s+/),last=parts.length>1?parts[parts.length-1]:'';let dn='DÍA',tod=last||'';
+  const SEP=/\s*(?:--+|[–—])\s*|\s+-\s+/,TODRX=/^(DIA|NOCHE|TARDE|MANANA|AMANECER|ATARDECER|ANOCHECER|MADRUGADA|MEDIODIA|CREPUSCULO|OCASO|ALBA|CONTINUO|CONTINUACION|CONT\.?|MAS TARDE|MOMENTOS? (DESPUES|ANTES)|MISMO MOMENTO|DAY|NIGHT|DUSK|DAWN|MORNING|EVENING|AFTERNOON|LATER|CONTINUOUS|SAME)\b/;
+  const body=H.replace(/^\s*(INT\.?\s*\/\s*EXT\.?|EXT\.?\s*\/\s*INT\.?|I\/E\.?|INT\.?|EXT\.?)\s*/,'');const parts=body.split(SEP).map(x=>x.replace(/^[.\s]+|[.\s]+$/g,'')).filter(Boolean);
+  const ti=(()=>{for(let i=parts.length-1;i>0;i--)if(TODRX.test(parts[i]))return i;return -1})();
+  const last=ti>0?parts[ti]:'';let dn='DÍA',tod=last||'';
   if(/NOCHE|MADRUGADA/.test(last))dn='NOCHE';else if(/AMANECER|ATARDECER|ANOCHECER|CREPUSCULO|OCASO|ALBA/.test(last))dn='CREPÚSCULO';
-  const raw=String(h||'').split(/\s+[-–—]\s+/);return{ie,dn,tod:raw.length>1?raw[raw.length-1].trim().toUpperCase():'',loc:locKey(h)}}
+  const rawB=String(h||'').toUpperCase().trim().replace(/^\s*(INT\.?\s*\/\s*EXT\.?|EXT\.?\s*\/\s*INT\.?|I\/E\.?|INT\.?|EXT\.?)\s*/,''),rp=rawB.split(SEP).map(x=>x.replace(/^[.\s]+|[.\s]+$/g,'')).filter(Boolean);
+  if(rp.length!==parts.length)return{ie,dn,tod:'',loc:locKey(h)};
+  const loc=rp.filter((x,i)=>i!==ti).join(' - ').replace(/\s+/g,' ').trim();return{ie,dn,tod:ti>0?rp[ti]:'',loc:loc||locKey(h)}}
 function ssColor(p){if(p.dn==='NOCHE')return p.ie==='INT'?'#cfdcff':'#cdeccf';if(p.dn==='CREPÚSCULO')return'#ffd9b8';return p.ie==='INT'?'#ffffff':'#fff2a6'}
 function ssData(){const bs=numbered(blocks()),P=paginate(bs,st.paper),lpp=P.lpp;const cnt={};bs.forEach(b=>{if(b.t==='c'){const k=clean(b.x).normalize('NFC');if(k)cnt[k]=(cnt[k]||0)+1}});
   const castOrder=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b)),castId=new Map(castOrder.map((n,i)=>[n,i+1]));
@@ -2010,16 +2015,17 @@ function ssMove(id,di,before){const S=ssState();S.days.forEach(d=>d.sc=d.sc.filt
 async function ssPDF(un,P){if(!P)await hasFS(true);const S=ssState(),D=ssData();ssClean(D);if(!S.days.length){toast('Primero crea los días de rodaje');return}
   try{if(!P)toast('Generando PDF…');const jsPDF=P&&P.ctor||await loadPDF();const pdf=new jsPDF({unit:'in',format:st.paper==='a4'?'a4':'letter',orientation:(P&&P.or)||'landscape'});const W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight(),M=.45;let y=M;
     const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
-    const head=()=>{pdf.setFont('helvetica','bold');pdf.setFontSize(14);pdf.setTextColor(20,20,20);pdf.text(`Stripboard · ${projT()}`,M,M+.12);pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.setTextColor(110,110,110);pdf.text(`${S.days.length} días · ${D.scenes.length} escenas`,W-M,M+.12,{align:'right'});y=M+.42};
+    const head=()=>{pdf.setFont('helvetica','bold');pdf.setFontSize(14);pdf.setTextColor(20,20,20);{const tt=`Stripboard · ${String(projT()||'').replace(/_+/g,' ')}`,mw=W-2*M-2.2;let t=tt;while(t.length>12&&pdf.getTextWidth(t)>mw)t=t.slice(0,-1);pdf.text(t===tt?t:t.replace(/\s+$/,'')+'…',M,M+.12)}pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.setTextColor(110,110,110);pdf.text(`${S.days.length} días · ${D.scenes.length} escenas`,W-M,M+.12,{align:'right'});y=M+.42};
     const cols=[[0,.5,'Esc.'],[.5,.75,'Int/Ext'],[1.25,1.1,'Momento'],[2.35,4.6,'Localización y descripción'],[6.95,.7,'Pág.'],[7.65,1.6,'Reparto'],[9.25,.8,'Planos']];const sx=(W-2*M)/10.05;
+    const FT=(t,k,yy)=>{t=String(t??'');const w=cols[k][1]*sx-.1;if(pdf.getTextWidth(t)>w){while(t.length>1&&pdf.getTextWidth(t+'…')>w)t=t.slice(0,-1);t=t.replace(/\s+$/,'')+'…'}pdf.text(t,M+cols[k][0]*sx+.05,yy)};
     head();
     ssGroups(D,un).forEach(G=>{const d=G.d||{sc:G.sc.map(s=>s.id)},i=G.i;const e=d.sc.reduce((a,id)=>a+(D.map.get(id)?.eighths||0),0);if(y>H-M-1)(pdf.addPage(),head());
       pdf.setFillColor(30,30,30);pdf.rect(M,y,W-2*M,.28,'F');pdf.setFont('helvetica','bold');pdf.setFontSize(10);pdf.setTextColor(255,255,255);pdf.text(i<0?'SIN PROGRAMAR':`DÍA ${i+1}${ssDate(i)?' · '+fmtDate(ssDate(i)):''} · Citación ${d.call||S.call}`,M+.08,y+.19);pdf.text(`${eighthsTxt(e)} pág.`,W-M-.08,y+.19,{align:'right'});y+=.32;
-      pdf.setFont('helvetica','bold');pdf.setFontSize(7.5);pdf.setTextColor(110,110,110);cols.forEach(c=>pdf.text(c[2],M+c[0]*sx+.05,y+.12));y+=.18;
+      pdf.setFont('helvetica','bold');pdf.setFontSize(7.5);pdf.setTextColor(110,110,110);cols.forEach((c,k)=>FT(c[2],k,y+.12));y+=.18;
       d.sc.map(id=>D.map.get(id)).filter(Boolean).forEach(s=>{const rh=.34;if(y+rh>H-M){pdf.addPage();head()}pdf.setFillColor(...hex(ssColor(s)));pdf.setDrawColor(180,180,180);pdf.rect(M,y,W-2*M,rh,'FD');
-        pdf.setFont('helvetica','bold');pdf.setFontSize(9);pdf.setTextColor(20,20,20);pdf.text(String(s.n),M+.05,y+.14);pdf.setFont('helvetica','normal');pdf.text(s.ie,M+cols[1][0]*sx+.05,y+.14);pdf.text((s.tod||s.dn).slice(0,16),M+cols[2][0]*sx+.05,y+.14);
-        pdf.setFont('helvetica','bold');pdf.text(pdf.splitTextToSize(s.loc||'',cols[3][1]*sx-.1)[0]||'',M+cols[3][0]*sx+.05,y+.14);pdf.setFont('helvetica','normal');pdf.setFontSize(7.5);pdf.setTextColor(70,70,70);pdf.text(pdf.splitTextToSize((s.syn||'')+(S.notes[s.id]?' · Nota: '+S.notes[s.id]:''),cols[3][1]*sx-.1)[0]||'',M+cols[3][0]*sx+.05,y+.28);
-        pdf.setFontSize(9);pdf.setTextColor(20,20,20);pdf.text(eighthsTxt(s.eighths),M+cols[4][0]*sx+.05,y+.14);pdf.text(s.cast.map(n=>D.castId.get(n)).join(', ')||'—',M+cols[5][0]*sx+.05,y+.14);pdf.text(s.shots?String(s.shots):'',M+cols[6][0]*sx+.05,y+.14);y+=rh});
+        pdf.setFont('helvetica','bold');pdf.setFontSize(9);pdf.setTextColor(20,20,20);FT(String(s.n),0,y+.14);pdf.setFont('helvetica','normal');FT(s.ie,1,y+.14);FT(s.tod||s.dn,2,y+.14);
+        pdf.setFont('helvetica','bold');FT(s.loc||'',3,y+.14);pdf.setFont('helvetica','normal');pdf.setFontSize(7.5);pdf.setTextColor(70,70,70);FT((s.syn||'')+(S.notes[s.id]?' · Nota: '+S.notes[s.id]:''),3,y+.28);
+        pdf.setFontSize(9);pdf.setTextColor(20,20,20);FT(eighthsTxt(s.eighths),4,y+.14);FT(s.cast.map(n=>D.castId.get(n)).join(', ')||'—',5,y+.14);FT(s.shots?String(s.shots):'',6,y+.14);y+=rh});
       y+=.18});
     if(y>H-M-.4-D.castOrder.length*.16){pdf.addPage();head()}pdf.setFont('helvetica','bold');pdf.setFontSize(10);pdf.setTextColor(20,20,20);pdf.text('Reparto',M,y+.1);y+=.28;pdf.setFont('helvetica','normal');pdf.setFontSize(9);D.castOrder.forEach(n=>{if(y>H-M){pdf.addPage();head()}pdf.text(`${D.castId.get(n)}  ${capN(n)}${S.actors&&S.actors[n]?' — '+S.actors[n]:''}`,M,y);y+=.17});
     if(P)return pdf;await writeOut(fileBase()+' - stripboard.pdf',pdf.output('blob'),{open:true})}catch(e){if(P)throw e;toast(e.message||String(e))}}
