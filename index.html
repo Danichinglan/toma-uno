@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="toma-build" content="4e55256335">
+<meta charset="utf-8"><meta name="toma-build" content="1007a4371f">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Toma01</title>
@@ -871,7 +871,7 @@ function toTXT(){
 
 /* ---------- PDF (jsPDF, Courier 12 pt) ---------- */
 let pdfLib=null;
-function loadPDF(){return pdfLib||(pdfLib=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>res(new Proxy(window.jspdf.jsPDF,{construct(T,a,nt){return trDoc(Reflect.construct(T,a,nt))}}));s.onerror=()=>{pdfLib=null;rej(new Error('No se pudo cargar el generador de PDF (revisa la conexión).'))};document.head.appendChild(s)}))}
+function loadPDF(){return pdfLib||(pdfLib=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>res(new Proxy(window.jspdf.jsPDF,{construct(T,a,nt){const d=trDoc(Reflect.construct(T,a,nt));try{if(a[0]&&a[0].unit==='in')d.setLineWidth(0.01)}catch{}return d}}));s.onerror=()=>{pdfLib=null;rej(new Error('No se pudo cargar el generador de PDF (revisa la conexión).'))};document.head.appendChild(s)}))}
 async function buildPDF({bs,titlePage=true,header='',hlm=null,mode=st.hlMode,nums=st.nums,lined=false}){
   const jsPDF=await loadPDF(),P=PAPER[st.paper],pg=paginate(bs,st.paper);
   const pdf=new jsPDF({unit:'in',format:st.paper==='a4'?'a4':'letter'});pdf.setFont('courier','normal');pdf.setFontSize(st.size);
@@ -2163,7 +2163,7 @@ function callSheetPage(pdf,i,S,D){const d=S.days[i],R=csRoot(i),c=R.cs,P=R.prod,
   let tfs=26,tl;do{pdf.setFont('helvetica','bold');pdf.setFontSize(tfs);tl=pdf.splitTextToSize((projT()||'').toUpperCase(),2.75);tfs-=1}while((tl.length>3||tl.some(l=>(pdf.getTextWidth?pdf.getTextWidth(l):0)>2.8))&&tfs>12);tfs++;const tlh=tfs/72*1.08;tl.slice(0,3).forEach((l,k)=>T(l,W/2,y+.32+k*tlh+(3-Math.min(3,tl.length))*tlh/2,tfs,'bold','center'));
   y=1.88;pdf.setFillColor(128,128,128);pdf.rect(M,y,CW,.48,'F');T(`ORDEN DE RODAJE ${i+1}`,W/2,y+.2,12,'bold','center',255);const dt=ssDate(i);T(dt?dt.toLocaleDateString((window.__loc||'es-ES'),{weekday:'long',day:'numeric',month:'long',year:'numeric'}).replace(/^./,m=>m.toUpperCase()):'Fecha por definir',W/2,y+.4,11,'bold','center',255);y+=.62;
   T(`Prev. Meteo.: ${c.meteo||'—'}   Tª mín: ${c.tmin?c.tmin+' ºC':'—'} / Tª máx: ${c.tmax?c.tmax+' ºC':'—'}`,M+.12,y,8.5);T(`Amanece: ${c.amanece?hh(c.amanece):'—'}   /  Atardece: ${c.atardece?hh(c.atardece):'—'}   Prob. de lluvia: ${c.lluvia?c.lluvia+'%':'—'}`,M+.12,y+.17,8.5);
-  pdf.setFont('helvetica','normal');pdf.setFontSize(12.5);const hs=`HORARIO: `,hv=`${hh(call)}${c.fin?' – '+hh(c.fin):''}`;const wv=pdf.getTextWidth?pdf.getTextWidth(hv):1.2;T(hs,W-M-wv-.05,y+.02,12.5,'normal','right');T(hv,W-M,y+.02,12.5,'bold','right');pdf.setDrawColor(20,20,20);pdf.line(W-M-wv-1,y+.06,W-M,y+.06);T(`listos para rodar: ${hh(c.listos||tAdd(call,60))}`,W-M-.15,y+.24,9.5,'bold','right');y+=.42;
+  pdf.setFont('helvetica','normal');pdf.setFontSize(12.5);const hs=`HORARIO: `,hv=`${hh(call)}${c.fin?' – '+hh(c.fin):''}`;const wv=pdf.getTextWidth?pdf.getTextWidth(hv):1.2;T(hs,W-M-wv-.05,y+.02,12.5,'normal','right');T(hv,W-M,y+.02,12.5,'bold','right');pdf.setDrawColor(20,20,20);pdf.setLineWidth(.01);pdf.line(W-M-wv-1,y+.06,W-M,y+.06);T(`listos para rodar: ${hh(c.listos||tAdd(call,60))}`,W-M-.15,y+.24,9.5,'bold','right');y+=.42;
   // móviles
   pdf.setDrawColor(20,20,20);pdf.setLineWidth(.012);pdf.rect(M,y,CW,.5);pdf.setLineWidth(.007);T('Móviles :',M+.12,y+.17,9,'bold');T('PRODUCCIÓN :',M+1.0,y+.17,8.5);T(pdf.splitTextToSize(movil(['dirprod','jefeprod'],P.movprod),CW-2.2)[0]||'',M+2.1,y+.17,8.5);T('DIRECCIÓN :',M+1.0,y+.34,8.5);T(pdf.splitTextToSize(movil(['director','ayudante'],P.movdir),CW-2.2)[0]||'',M+2.1,y+.34,8.5);y+=.72;
   // localizaciones
