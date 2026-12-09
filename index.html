@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="toma-build" content="3979b47d26">
+<meta charset="utf-8"><meta name="toma-build" content="c78964430a">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Toma01</title>
@@ -40,7 +40,7 @@ button{cursor:pointer}
 .native .bar button,.native .bar select,.native .bar input{app-region:no-drag;-webkit-app-region:no-drag}
 .bar>*,.status>*{flex:none}.bar>.doct{flex:0 1 auto}
 .brand{display:flex;align-items:center;gap:8px;font-weight:600;white-space:nowrap;margin-right:6px}
-.brand svg{width:22px;height:22px;flex:none}
+.brand svg{width:40px;height:40px;flex:none;display:block}
 .doct{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:22ch}
 .doct b{color:var(--acc);font-weight:600}
 .sp{flex:1}
@@ -461,19 +461,19 @@ kbd{font:12px "IBM Plex Sans",sans-serif;background:var(--paper);border:1px soli
 </head>
 <body>
 <header class="bar" id="bar">
-  <div class="brand"><svg viewBox="24 24 464 464" aria-hidden="true"><rect x="24" y="24" width="464" height="464" rx="112" fill="#2851d6"/>
-<g>
-<rect x="136" y="236" width="240" height="140" rx="18" fill="#ffffff"/>
-<rect x="136" y="236" width="240" height="38" fill="#1b1c1e"/>
-<path d="M150 236 L186 274 M206 236 L242 274 M262 236 L298 274 M318 236 L354 274" stroke="#ffffff" stroke-width="20"/>
-<rect x="136" y="236" width="240" height="38" fill="none"/>
-<g transform="rotate(-12 140 228)">
-<rect x="136" y="192" width="244" height="38" rx="6" fill="#ffffff"/>
-<path d="M164 192 L200 230 M220 192 L256 230 M276 192 L312 230 M332 192 L368 230" stroke="#1b1c1e" stroke-width="20"/>
+  <div class="brand" title="Toma01"><svg viewBox="24 24 464 464" role="img" aria-label="Toma01"><rect x="24" y="24" width="464" height="464" rx="112" fill="#2851d6"/><g transform="translate(256 248) scale(1.0) translate(-256 -248)"><defs><clipPath id="tlcb"><rect x="100" y="198" width="312" height="38"/></clipPath><clipPath id="tlct"><path d="M100 152 H404 L418 166 V190 H100 Z"/></clipPath></defs>
+<rect x="100" y="228" width="312" height="140" rx="16" fill="#ffffff"/>
+<rect x="100" y="228" width="312" height="20" fill="#ffffff"/>
+<path d="M132 292 H380 M132 332 H300" stroke="#c9d3f5" stroke-width="12" stroke-linecap="round"/>
+<rect x="100" y="198" width="312" height="38" fill="#1b1c1e"/>
+<g clip-path="url(#tlcb)"><path d="M146 236 L176 236 L204 198 L174 198 Z" fill="#ffffff"/><path d="M206 236 L236 236 L264 198 L234 198 Z" fill="#ffffff"/><path d="M266 236 L296 236 L324 198 L294 198 Z" fill="#ffffff"/><path d="M326 236 L356 236 L384 198 L354 198 Z" fill="#ffffff"/><path d="M386 236 L416 236 L444 198 L414 198 Z" fill="#ffffff"/></g>
+<g transform="rotate(-19 104 196)">
+<path d="M100 152 H404 L418 166 V190 H100 Z" fill="#1b1c1e"/>
+<g clip-path="url(#tlct)"><path d="M150 152 L180 152 L208 190 L178 190 Z" fill="#ffffff"/><path d="M212 152 L242 152 L270 190 L240 190 Z" fill="#ffffff"/><path d="M274 152 L304 152 L332 190 L302 190 Z" fill="#ffffff"/><path d="M336 152 L366 152 L394 190 L364 190 Z" fill="#ffffff"/></g>
 </g>
-<circle cx="146" cy="232" r="9" fill="#1b1c1e"/>
-<text x="256" y="356" text-anchor="middle" font-family="Courier New, Liberation Mono, DejaVu Sans Mono, monospace" font-weight="700" font-size="92" fill="#2851d6">1</text>
-</g></svg>Toma01</div>
+<path d="M94 176 L122 170 L142 198 L142 238 L94 238 Z" fill="#111214"/>
+<circle cx="106" cy="187" r="4.5" fill="#b9bec7"/><circle cx="106" cy="227" r="4.5" fill="#b9bec7"/><circle cx="131" cy="227" r="4.5" fill="#b9bec7"/>
+<text x="256" y="448" text-anchor="middle" font-family="Inter, Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="800" font-size="92" letter-spacing="-2" fill="#ffffff">Toma01</text></g></svg></div>
   <label class="iotog" title="Sólo iconos"><input type="checkbox" id="ionly" aria-label="Sólo iconos"><span class="iosw" aria-hidden="true"></span><span class="iol">Sólo iconos</span></label>
   <button class="prbtn" id="prbtn" role="tab" data-space="pr" data-s="PROY." aria-selected="false" title="Ficha del proyecto: productora, equipo, elenco y localizaciones"><svg class="spi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2.3"/><path d="M5.5 16c.7-1.6 1.7-2.3 3-2.3s2.3.7 3 2.3M14 10h4M14 13.5h4"/></svg><span class="spt">PROYECTO</span></button>
   <div class="space" role="tablist" aria-label="Espacio de trabajo"><div class="spg" role="presentation"><span class="spgl" aria-hidden="true">Escritura</span><div class="spgb"><button role="tab" data-space="guion" aria-selected="true" title="GUION"><svg class="spi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg><span class="spt">GUION</span></button></div></div><div class="spg" role="presentation"><span class="spgl" aria-hidden="true">Dirección y fotografía</span><div class="spgb"><button role="tab" data-space="sb" aria-selected="false" title="STORYBOARD"><svg class="spi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="8" height="6" rx="1"/><rect x="13" y="5" width="8" height="6" rx="1"/><rect x="3" y="13" width="8" height="6" rx="1"/><rect x="13" y="13" width="8" height="6" rx="1"/></svg><span class="spt">STORYBOARD</span></button><button role="tab" data-space="bl" aria-selected="false" title="BLOCKING"><svg class="spi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="10" width="18" height="11" rx="1.5"/><path d="M3 10l1.3-4.6 16.4-2.9.9 4.3z"/><path d="M8.3 4.7l1.9 3.9M13.4 3.8l1.9 3.9M18.4 2.9l1.6 3.6"/><path d="M3 14h18"/></svg><span class="spt">BLOCKING</span></button><button role="tab" data-space="li" aria-selected="false" title="LIGHTING"><svg class="spi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5.9 1.2.9 2.1h5.2c0-.9.3-1.6.9-2.1A6 6 0 0 0 12 3z"/></svg><span class="spt">LIGHTING</span></button></div></div><div class="spg" role="presentation"><span class="spgl" aria-hidden="true">Arte</span><div class="spgb"><button role="tab" data-space="pd" aria-selected="false" title="PRODUCTION DESIGN"><svg class="spi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.6-.9 1.2-1.8-.5-1 .1-2.2 1.3-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg><span class="spt">PRODUCTION DESIGN</span></button></div></div><div class="spg" role="presentation"><span class="spgl" aria-hidden="true">Producción</span><div class="spgb"><button role="tab" data-space="ss" aria-selected="false" title="SHOOTING SCHEDULE"><svg class="spi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7 14h4M7 17h7"/></svg><span class="spt">SHOOTING SCHEDULE</span></button></div></div></div>
