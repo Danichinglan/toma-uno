@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="toma-build" content="a0b149daf7">
+<meta charset="utf-8"><meta name="toma-build" content="2447cf4b46">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Toma01</title>
@@ -197,6 +197,7 @@ body.sbmode .status>*:not(#st-save):not(.sp){display:none}
 .plsheet svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
 .pl-it,.pl-h{cursor:grab}
 .plside{background:var(--side);border:1px solid var(--line);border-radius:12px;padding:6px 14px 14px;position:sticky;top:0}
+#plview .plside{max-height:calc(var(--plvh,80vh) - 36px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .plside h3{font-size:13px;margin:14px 0 8px;color:var(--mute);font-weight:600}
 .plside .fld{margin-bottom:8px}.plside .fld input[type=range]{padding:0;border:0;background:none}
 .plbtns{display:flex;flex-wrap:wrap;gap:6px}.plbtns .btn{display:inline-flex;align-items:center;gap:6px}
@@ -239,7 +240,7 @@ body.sbmode .status>*:not(#st-save):not(.sp){display:none}
 .plwhoone{margin:4px 0 0;font-size:13px;color:var(--mute)}.plwhoone b{color:var(--ink)}
 .plwho{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:13px}.plwho label{display:flex;gap:6px;align-items:center}
 .clrall{width:100%;margin-top:8px;justify-content:center;height:auto;min-height:34px;white-space:normal}.clrall.armed{background:#d93a3a;color:#fff;border-color:#d93a3a}
-@media(max-width:1100px){.plwrap{grid-template-columns:minmax(0,1fr)}.pllist{display:none}.plselect{display:block;height:44px;border:1px solid var(--line);border-radius:9px;background:var(--paper);padding:0 10px;font-size:16px;color:var(--ink);width:100%}.plside{position:static}}
+@media(max-width:1100px){.plwrap{grid-template-columns:minmax(0,1fr)}.pllist{display:none}.plselect{display:block;height:44px;border:1px solid var(--line);border-radius:9px;background:var(--paper);padding:0 10px;font-size:16px;color:var(--ink);width:100%}.plside{position:static}#plview .plside{max-height:none;overflow:visible}}
 /* shooting schedule */
 .sswrap{max-width:1500px;margin:0 auto}
 .sshead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}.sshead h2{margin:0;font-size:24px}.sshead p{margin:2px 0 0}
@@ -2405,6 +2406,7 @@ $('#pdview').addEventListener('change',e=>{const t=e.target;if(t.dataset.pdo==='
   if(t.dataset.pdf){pdFilt[t.dataset.pdf]=t.value;renderPD()}});
 $('#pdview').addEventListener('input',e=>{const t=e.target;if(t.dataset.pdf==='q'){pdFilt.q=t.value;clearTimeout(t._t);t._t=setTimeout(()=>{renderPD();const q=$('#pdview [data-pdf=q]');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},300)}});
 
+{const pv=$('#plview');if(pv){const f=()=>{if(!pv.hidden&&pv.clientHeight)pv.style.setProperty('--plvh',pv.clientHeight+'px')};addEventListener('resize',f);new ResizeObserver(f).observe(pv);new MutationObserver(f).observe(pv,{attributes:true,attributeFilter:['hidden']});f()}}
 
 /* ---------- barra de herramientas por sección ---------- */
 (()=>{const bar=$('#bar'),g=$('#ctxg');const sep=()=>{const x=document.createElement('span');x.className='sep';return x};
