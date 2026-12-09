@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="toma-build" content="b958deb731">
+<meta charset="utf-8"><meta name="toma-build" content="4e55256335">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Toma01</title>
@@ -237,6 +237,20 @@ body.sbmode .status>*:not(#st-save):not(.sp){display:none}
 .plplay{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
 .plplay .btn{min-width:40px;font-size:15px}.plplay input[type=range]{flex:1;min-width:80px;accent-color:#c26a00}.plplay output{font-size:13px;font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap;min-width:92px;text-align:right}
 .plrow2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.plrow2 input{width:100%}
+.cslay{display:grid;grid-template-columns:minmax(230px,300px) minmax(0,1fr) minmax(250px,330px);gap:16px;align-items:start}
+.cslay .sspages{min-width:0}
+.csside{position:sticky;top:0;max-height:calc(var(--ssvh,80vh) - 30px);overflow-y:auto;overscroll-behavior:contain;background:var(--side);border:1px solid var(--line);border-radius:12px;padding:4px 12px 12px;font-size:13px}
+.csside h3{font-size:14px;margin:12px 0 4px}.csside h3 small{font-weight:500;color:var(--mute);font-size:11px;margin-left:4px}
+.csside .note{font-size:12px;margin:2px 0 6px}
+.csgrp{border-top:1px solid var(--line);padding:6px 0}.csgrp>summary{cursor:pointer;font-weight:600;font-size:13px;padding:4px 0;color:var(--ink)}
+.csside .csf{display:flex;flex-direction:column;gap:2px;margin:4px 0}.csside .csf span{font-size:11px;color:var(--mute)}
+.csside input{width:100%;min-width:0;height:32px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);padding:0 8px;font:inherit;font-size:13px}
+.cs2{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:end}.cs3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.cs4{display:grid;grid-template-columns:1fr 1fr;gap:0 6px}
+.csct{grid-template-columns:2.2em 1fr 1fr;align-items:end}.csct b{padding-bottom:8px}
+.csact{margin:6px 0}.csact b{font-size:12.5px}.csfig{border:1px dashed var(--line);border-radius:8px;padding:6px;margin:6px 0}
+.csdep{margin:6px 0}.csdep b{font-size:12.5px}.csdep2{display:grid;grid-template-columns:70px 1fr;gap:6px}
+.cs2w{display:grid;grid-template-columns:1fr 1fr;gap:0 6px}
+@media(max-width:1200px){.cslay{grid-template-columns:minmax(0,1fr)}.csside{position:static;max-height:none}}
 .plchars{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}.plchars>span{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin-right:4px}
 .plchars button{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:17px;background:var(--paper);color:var(--ink);font:inherit;font-size:13.5px;cursor:pointer}
 .plchars button i{width:12px;height:12px;border-radius:50%;border:1.5px solid #1b1c1e;flex:none}.plchars button small{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
@@ -2240,13 +2254,50 @@ const crewN=k=>{const p=(st.ss&&st.ss.prod)||{},c=p.crew||{};return(c[k]&&c[k].n
 function movil(keys,extra){const c=(st.ss&&st.ss.prod&&st.ss.prod.crew)||{};const a=keys.map(k=>c[k]&&c[k].n?`${c[k].n}${c[k].t?': '+c[k].t:''}`:'').filter(Boolean);if(extra)a.push(extra);return a.join(' · ')}
 function ssRun(kind,P){const S=ssState(),un=ssO.un;if(kind==='schedule')return ssSchedulePDF(un,P);if(kind==='strip')return ssPDF(un,P);if(kind==='oneliner')return ssOneLinerPDF(un,{two:ssO.two,color:ssO.color,newpage:ssO.newpage,cover:ssO.cover},P);if(kind==='call')return callSheetPDF(ssDay==='all'?S.days.map((_,i)=>i):[+ssDay],P)}
 function ssExportCur(){ssRun(ssView,null)}
+/* ---------- call sheet: paneles laterales ---------- */
+let csRT=null;
+function csRefresh(){clearTimeout(csRT);csRT=setTimeout(()=>{if(st.space!=='ss'||ssView!=='call')return;const k=ssView,or=ssOr[k],tok=++ssTok;
+  Promise.resolve(ssRun(k,{ctor:CanvasPDF,or})).then(pdf=>{if(tok!==ssTok||!pdf)return;const box=$('#ssPages');if(!box)return;const sc=box.scrollTop;box.innerHTML='';pdf.pages.forEach(c=>box.appendChild(c));box.scrollTop=sc}).catch(()=>{})},350)}
+function csSides(v,i){const S=ssState(),D=ssData(),d=S.days[i];if(!d)return;const pages=$('#ssPages');if(!pages)return;
+  const PR=prRoot(),R=csRoot(i),c=R.cs,call=d.call||S.call;
+  const sc=d.sc.map(id=>D.map.get(id)).filter(Boolean),cast=[...new Set(sc.flatMap(s=>s.cast))].sort((a,b)=>D.castId.get(a)-D.castId.get(b)),locs=[...new Set(sc.map(s=>s.loc).filter(Boolean))];
+  const P=(k,ph='',type='text')=>`<input type="${type}" data-cpk="${esc(k)}" value="${esc(gP2(PR,k)??'')}" placeholder="${esc(ph)}">`;
+  const J=(k,ph='',type='text')=>`<input type="${type}" data-csk="${esc(k)}" value="${esc(getP(R,k)??'')}" placeholder="${esc(ph)}">`;
+  const F=(l,h,cls='')=>`<label class="csf ${cls}"><span>${l}</span>${h}</label>`;
+  const G=(t,body,open=true,note='')=>`<details class="csgrp"${open?' open':''}><summary>${t}</summary>${note?`<p class="note">${note}</p>`:''}${body}</details>`;
+  const crewF=(k,l)=>`<div class="cs2">${F(l,P('crew|'+k+'|n','Nombre'))}${F('Teléfono',P('crew|'+k+'|t','','tel'))}</div>`;
+  const left=`<h3>Proyecto <small>vinculado</small></h3><p class="note">Se comparte con PROYECTO y con el resto de documentos.</p>
+   ${G('Cabecera',F('Título',P('S|prod|titulo',tabName(cur)))+F('Productora',P('S|prod|productora','Nombre de la productora')))}
+   ${G('Equipo',[['director','Director/a'],['ayudante','1er ayudante de dirección'],['dirprod','Director/a de producción'],['jefeprod','Jefe/a de producción'],['dirfoto','Director/a de fotografía'],['dirarte','Director/a de arte'],['figurinista','Figurinista'],['maquillaje','Maquillaje'],['sonido','Jefe/a de sonido']].map(([k,l])=>crewF(k,l)).join('')+F('Otros móviles de producción',P('S|prod|movprod','Nombre: 600 000 000'))+F('Otros móviles de dirección',P('S|prod|movdir','Nombre: 600 000 000')))}
+   ${G('Reparto del día',cast.map(n=>`<div class="cs2">${F(`${D.castId.get(n)}. ${esc(capN(n))}`,P('actors|'+n,'Actor / actriz'))}${F('Teléfono',P('actorTel|'+n,'','tel'))}</div>`).join('')||'<p class="mute">Sin personajes este día</p>')}
+   ${G('Localizaciones del día',locs.map(l=>F(esc(l),P('locs|'+l+'|dir','Dirección real'))).join('')||'<p class="mute">—</p>')}
+   ${G('Servicios',F('Base / aparcamiento',P('S|prod|base',''))+F('Hospital más cercano',P('S|prod|hospital',''))+F('Descanso de actores',P('S|prod|descanso','Lugar')),false)}
+   <div class="plbtns"><button class="btn sm" data-sspr="1">Abrir PROYECTO</button></div>`;
+  const figRows=c.fig.map((f,j)=>`<div class="csfig">${F('Descripción',J(`cs.fig.${j}.desc`,'Periodistas, 2 policías'))}<div class="cs3">${F('Sec.',J(`cs.fig.${j}.sec`))}${F('Citación',J(`cs.fig.${j}.cit`,call,'time'))}${F('Listos',J(`cs.fig.${j}.listos`,'','time'))}</div><button class="btn sm danger" data-csfdel="${j}">Quitar</button></div>`).join('');
+  const right=`<h3>Jornada <small>solo este call sheet</small></h3>
+   ${G('Horario',`<div class="cs2">${F('Citación',`<input type="time" value="${esc(call)}" data-cscall="1">`)}${F('Listos para rodar',J('cs.listos','','time'))}</div><div class="cs2">${F('Fin de jornada',J('cs.fin','','time'))}${F('Descanso de actores',J('cs.descanso',PR.prod.descanso||'Lugar'))}</div>${F('Make-up / vestuario',J('cs.mupLoc',PR.prod.mupLoc||'Dirección'))}`)}
+   ${G('Previsión meteo',F('Previsión meteo',J('cs.meteo','Sol, nubes…'))+`<div class="cs2">${F('Tª mín. (ºC)',J('cs.tmin'))}${F('Tª máx. (ºC)',J('cs.tmax'))}</div><div class="cs2">${F('Amanece',J('cs.amanece','','time'))}${F('Atardece',J('cs.atardece','','time'))}</div>`+F('Prob. de lluvia (%)',J('cs.lluvia')))}
+   ${G('Reparto: horarios',cast.map(n=>{const t=csActTimes(c,call,n);return`<div class="csact"><b>${D.castId.get(n)}. ${esc(capN(n))}</b><div class="cs4">${['recog','mup','vest','listos'].map(k=>`<label class="csf"><span>${{recog:'Recog.',mup:'M/up',vest:'Vest.',listos:'Listos'}[k]}</span><input type="time" data-csk="cs.act.${esc(n)}.${k}" value="${esc((c.act[n]||{})[k]||'')}" placeholder="${t[k]}"></label>`).join('')}</div></div>`}).join('')||'<p class="mute">Sin personajes este día</p>','true','Horas vacías: recogida # min antes de la citación, maquillaje a la citación, vestuario +# min y listos +# min.'.replace('#','10').replace('#','20').replace('#','55'))}
+   ${G('Crono de las secuencias',sc.map(s=>`<div class="cs3 csct"><b>${s.n}</b>${F('Año',J(`crono.${s.id}.ano`))}${F('Día',J(`crono.${s.id}.dia`))}</div>`).join(''),false,'Crono: año y día del relato en que ocurre cada secuencia (opcional).')}
+   ${G('Figuración especial',figRows+'<button class="btn sm" data-csfadd="1">Añadir figuración</button>',c.fig.length>0)}
+   ${G('Citación del equipo',`<div class="cs2w">${CS_EQ.map(([k,l])=>F(l,J('cs.eq.'+k,call))).join('')}</div>`,false)}
+   ${G('Notas por departamento',CS_DEP.map(([k,l])=>`<div class="csdep"><b>${l}</b><div class="csdep2">${F('Sec.',J(`cs.dep.${k}.sec`))}${F('Nota',J(`cs.dep.${k}.txt`))}</div></div>`).join(''),false)}
+   ${G('Nota',F('Nota',J('cs.nota','Ej.: apagar móviles en rodaje')),true)}`;
+  const lay=document.createElement('div');lay.className='cslay';const L=document.createElement('aside');L.className='csside';L.innerHTML=left;const Rr=document.createElement('aside');Rr.className='csside';Rr.innerHTML=right;
+  pages.replaceWith(lay);lay.append(L,pages,Rr);lay.dataset.day=i;
+  const st0=window.__csScroll||{};L.scrollTop=st0.l||0;Rr.scrollTop=st0.r||0;
+  const keep=()=>{window.__csScroll={l:L.scrollTop,r:Rr.scrollTop}};L.addEventListener('scroll',keep);Rr.addEventListener('scroll',keep);
+  lay.addEventListener('input',e=>{const t=e.target;if(t.dataset.cpk){sP2(PR,t.dataset.cpk,t.value);changed(true);csRefresh()}else if(t.dataset.csk){setP(R,t.dataset.csk,t.value);changed(true);csRefresh()}else if(t.dataset.cscall){d.call=t.value;changed(true);csRefresh()}});
+  lay.addEventListener('click',e=>{const a=e.target.closest('[data-csfadd]'),x=e.target.closest('[data-csfdel]');if(a){c.fig.push({});changed(true);renderSS()}else if(x){c.fig.splice(+x.dataset.csfdel,1);changed(true);renderSS()}})}
+
 function renderSSView(v){const S=ssState(),D=ssData();ssClean(D);const k=ssView,or=ssOr[k],tok=++ssTok;if(ssDay!=='all'&&!S.days[ssDay])ssDay=0;
   const chk=(o,l)=>`<label class="chk"><input type="checkbox" data-ssopt="${o}"${ssO[o]?' checked':''}> ${l}</label>`;
-  const opts=k==='call'?`<label class="ssvday">Día <select data-ssday="1">${S.days.map((d,i)=>`<option value="${i}"${String(ssDay)===String(i)?' selected':''}>Día ${i+1}${ssDate(i)?' · '+fmtDate(ssDate(i)):''}</option>`).join('')}<option value="all"${ssDay==='all'?' selected':''}>Todos los días</option></select></label>${ssDay!=='all'?'<button class="btn sm" data-ss="csedit">Editar datos del día</button>':''}`
+  const opts=k==='call'?`<label class="ssvday">Día <select data-ssday="1">${S.days.map((d,i)=>`<option value="${i}"${String(ssDay)===String(i)?' selected':''}>Día ${i+1}${ssDate(i)?' · '+fmtDate(ssDate(i)):''}</option>`).join('')}<option value="all"${ssDay==='all'?' selected':''}>Todos los días</option></select></label>`
     :(k==='oneliner'?chk('two','Dos líneas por escena')+chk('color','Colores')+chk('newpage','Página por día')+chk('cover','Portada con reparto'):'')+chk('un','Escenas sin programar');
   v.innerHTML=`<div class="sswrap">${ssTabs()}<div class="ssvbar"><div class="plseg ssor" role="group"><button data-ss="or:portrait" aria-pressed="${or==='portrait'}">Vertical</button><button data-ss="or:landscape" aria-pressed="${or==='landscape'}">Horizontal</button></div>${opts}<span class="sp"></span><button class="btn sm" data-sspr="1">Datos del proyecto</button><button class="btn pri" data-ss="xpdf">Exportar PDF</button></div>
     <div class="sspages" id="ssPages">${S.days.length?'<p class="mute" style="text-align:center">Preparando vista…</p>':'<div class="plempty"><h3>Aún no hay días de rodaje</h3><p>Organiza el rodaje en «Planificación» para ver aquí los documentos.</p></div>'}</div></div>`;
   if(!S.days.length)return;
+  if(k==='call'&&ssDay!=='all'&&S.days[ssDay])csSides(v,+ssDay);
   Promise.resolve(ssRun(k,{ctor:CanvasPDF,or})).then(pdf=>{if(tok!==ssTok||!pdf)return;const box=$('#ssPages');if(!box)return;box.innerHTML='';box.classList.toggle('land',or==='landscape');pdf.pages.forEach(c=>box.appendChild(c))}).catch(e=>{const box=$('#ssPages');if(box)box.innerHTML=`<p class="mute">No se pudo preparar la vista: ${esc(e.message||String(e))}</p>`})}
 $('#ssview').addEventListener('click',e=>{if(e.target.closest('[data-sspr]'))setSpace('pr')});
 /* ---------- PROYECTO ---------- */
@@ -2458,6 +2509,7 @@ $('#pdview').addEventListener('input',e=>{const t=e.target;if(t.dataset.pdf==='q
 
 try{renderPlan=(f=>function(...a){const q=x=>document.querySelector('#plview '+x),s1=q('.plside')?.scrollTop||0,s2=q('.pllist')?.scrollTop||0;const r=f.apply(this,a);const p1=q('.plside'),p2=q('.pllist');if(p1&&s1)p1.scrollTop=s1;if(p2&&s2)p2.scrollTop=s2;return r})(renderPlan)}catch(e){console.warn(e)}
 {const pv=$('#plview');if(pv){const f=()=>{if(!pv.hidden&&pv.clientHeight)pv.style.setProperty('--plvh',pv.clientHeight+'px')};addEventListener('resize',f);new ResizeObserver(f).observe(pv);new MutationObserver(f).observe(pv,{attributes:true,attributeFilter:['hidden']});f()}}
+{const sv=$('#ssview');if(sv){const f=()=>{if(!sv.hidden&&sv.clientHeight)sv.style.setProperty('--ssvh',sv.clientHeight+'px')};addEventListener('resize',f);new ResizeObserver(f).observe(sv);new MutationObserver(f).observe(sv,{attributes:true,attributeFilter:['hidden']});f()}}
 
 /* ---------- barra de herramientas por sección ---------- */
 (()=>{const bar=$('#bar'),g=$('#ctxg');const sep=()=>{const x=document.createElement('span');x.className='sep';return x};
