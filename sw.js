@@ -1,5 +1,5 @@
 // Toma01: funciona sin conexión. Cambia VERSION al publicar una versión nueva.
-const VERSION = 'tomauno-v3';
+const VERSION = 'tomauno-v4';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './maskable-192.png', './maskable-512.png', './apple-touch-icon.png'];
 const EXTRA = ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'];
 
@@ -22,13 +22,17 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   // La propia app: primero la red (para recibir actualizaciones), si no hay conexión, la copia guardada.
   if (url.origin === location.origin) {
-    const fresh = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html') || url.pathname.endsWith('.webmanifest')
-      ? fetch(url.href, { cache: 'no-cache', credentials: 'same-origin' })
+    // Comprobación de versión nueva: siempre a la red, sin guardar copia.
+    if (url.searchParams.has('build')) { e.respondWith(fetch(url.href, { cache: 'no-store' })); return; }
+    const doc = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
+    const key = doc ? './index.html' : req;
+    const fresh = doc || url.pathname.endsWith('.webmanifest')
+      ? fetch(url.href, { cache: 'no-store', credentials: 'same-origin' })
       : fetch(req);
     e.respondWith(fresh.then(res => {
-      if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
+      if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(key, copy)); }
       return res;
-    }).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('./index.html'))));
+    }).catch(() => caches.match(key, { ignoreSearch: true }).then(r => r || caches.match('./index.html'))));
     return;
   }
   // Fuentes y generador de PDF: primero la copia guardada.
