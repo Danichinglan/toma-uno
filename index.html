@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="toma-build" content="8b2d28dfea">
+<meta charset="utf-8"><meta name="toma-build" content="26c9584f98">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Take01</title>
@@ -953,7 +953,7 @@ function paintHL(){let spk='';const has=Object.keys(st.hl).length;ed.parentEleme
   if(HAPI)groups.forEach((g,k)=>{const on=g.length?new Highlight(...g):null;for(const [m,n] of [['fill','hc'],['under','hu']]){if(on&&st.hlMode===m)CSS.highlights.set(n+k,on);else CSS.highlights.delete(n+k)}})}
 function statusPage(){if(!pag)return;const el=ed.children[lastCaret.i];if(st.pb&&el){const H=Math.round(PAPER[st.paper].h*96)+36;$('#st-pg').textContent=Math.floor(el.offsetTop/H)+1;return}const f=pag.info[lastCaret.i];$('#st-pg').textContent=f?f.page:1}
 function layoutPages(){
-  const kids=ed.children,sh=$('#sheets');for(const k of [...ed.querySelectorAll('.pgs')]){k.classList.remove('pgs');k.style.marginTop=''}
+  const kids=[...ed.children].filter(e=>!e.classList.contains('achide')),sh=$('#sheets');for(const k of [...ed.querySelectorAll('.pgs')]){k.classList.remove('pgs');k.style.marginTop=''}
   if(!st.pb){page.classList.remove('paged');sh.innerHTML='';page.style.minHeight='';return}
   page.classList.add('paged');
   const H=Math.round(PAPER[st.paper].h*96),G=36,S=H+G,cTop=k=>k*S+96,cBot=k=>k*S+H-96;
@@ -3101,6 +3101,11 @@ function acCast(c,pj){if(pj===undefined)return;const n=(pj||[]).slice(),was=(c.p
 async function projChars(pid){const cc=cloudCur();if(cc&&cc.id===pid)return acChars();
   const{data}=await sbc.from('project_docs').select('data').eq('project_id',pid).eq('area','guion').maybeSingle();const n=[];
   for(const b of(data&&data.data&&data.data.blocks)||[])if(b.t==='c'){const k=clean(b.x||'');if(k&&!n.includes(k))n.push(k)}return n}
+/* notas de voz del actor: carpeta privada en la nube (usuario/proyecto/nota) */
+const ACT_B='take01-actor';
+setTimeout(()=>{anAudioCloudUp=async(id,blob)=>{const c=cloudCur();if(!c||!sbUser||!sbc.storage)return;try{await sbc.storage.from(ACT_B).upload(`${sbUser.id}/${c.id}/${id}`,blob,{upsert:true,contentType:blob.type||'audio/webm'})}catch{}};
+  anAudioCloudDel=id=>{const c=cloudCur();if(!c||!sbUser||!sbc.storage)return;sbc.storage.from(ACT_B).remove([`${sbUser.id}/${c.id}/${id}`]).catch(()=>{})};
+  anAudioCloudGet=async(id,owner)=>{const c=cloudCur();if(!c||!sbUser||!sbc.storage)return null;try{const{data}=await sbc.storage.from(ACT_B).download(`${owner||sbUser.id}/${c.id}/${id}`);return data||null}catch{return null}}},0);
 setTimeout(()=>{acAllowed=()=>{const c=cloudCur();return c?(c.personajes||[]):null};acOwner=()=>{const c=cloudCur();return c?(sbUser?sbUser.id:false):undefined}},0);
 /* ---------- administración del proyecto (equipo, invitaciones, permisos) ---------- */
 const SPACE_AREAS={guion:['guion','rayado'],sb:['storyboard'],bl:['puesta','camaras'],li:['iluminacion'],pd:['arte','vestuario','maquillaje'],ss:['plan'],pr:['proyecto']};
@@ -3359,7 +3364,7 @@ document.addEventListener('pointerdown',e=>{const t=e.target;if(!(t instanceof E
   if(cam?K:P)return;e.preventDefault();e.stopImmediatePropagation();roWarn()},true);
 
 /* ================= beta: comentarios del equipo y registro de errores ================= */
-const APP_VER='2026.12.10-1158';
+const APP_VER='2026.12.10-1214';
 const FB_KINDS=[['idea','Idea o sugerencia'],['error','Algo no funciona'],['duda','Tengo una duda'],['otro','Otro']];
 const fbCtx=()=>({space:st.space||'',app_version:APP_VER,lang:(typeof curLang==='function'?curLang():'')||document.documentElement.lang||'',ua:navigator.userAgent.slice(0,300),screen:innerWidth+'×'+innerHeight+' @'+(devicePixelRatio||1),url:location.origin+location.pathname});
 function fbQueue(){try{return JSON.parse(localStorage.getItem('take01.fbq')||'[]')}catch{return[]}}
@@ -3414,7 +3419,7 @@ addEventListener('unhandledrejection',e=>{const r=e.reason;errPush((r&&r.message
 /* ---------- Interpretación en la nube: notas de cada actor con su privacidad ---------- */
 const ACN={h:{},others:[],pulled:{},t:0};
 const AC_GROUP={bio:['ch','bio'],sup:['ch','sup'],rel:['ch','rel'],cuerpo:['ch','gesto','laban'],voz:['ch','voz'],diario:['ch','diario'],obj:['sc','obj','obs','acc','prev'],emo:['sc','emo','emoTxt'],notas:['sc','notas']};
-function acPick(a,scope){const o={ch:{},sc:{},opt:{char:(a.opt||{}).char||''}};
+function acPick(a,scope){const o={ch:{},sc:{},opt:{char:(a.opt||{}).char||''},ann:(a.ann||[]).filter(n=>n&&((a.priv||{})[n.k==='voice'?'vozn':'anot']||'me')===scope).map(({_orph,...n})=>n)};
   for(const[f,[where,...keys]]of Object.entries(AC_GROUP)){if(((a.priv||{})[f]||'me')!==scope)continue;
     if(where==='ch')for(const[c,v]of Object.entries(a.ch||{})){for(const k of keys)if(v&&v[k]!=null){o.ch[c]=o.ch[c]||{};o.ch[c][k]=v[k]}}
     else for(const[c,byS]of Object.entries(a.sc||{}))for(const[sid,v]of Object.entries(byS||{}))for(const k of keys)if(v&&v[k]!=null){o.sc[c]=o.sc[c]||{};o.sc[c][sid]=o.sc[c][sid]||{};o.sc[c][sid][k]=v[k]}}
@@ -3422,15 +3427,15 @@ function acPick(a,scope){const o={ch:{},sc:{},opt:{char:(a.opt||{}).char||''}};
 async function acPush(c){if(!st.act||!sbUser)return;acD();const a=st.act,h=fnv(JSON.stringify(a));if(ACN.h[c.id]===h)return;
   const now=new Date().toISOString(),rows=[['me',a],['dir',acPick(a,'dir')],['team',acPick(a,'team')]].map(([scope,data])=>({project_id:c.id,user_id:sbUser.id,scope,data,updated_at:now}));
   const{error}=await sbc.from('actor_notes').upsert(rows,{onConflict:'project_id,user_id,scope'});if(!error)ACN.h[c.id]=h}
-function acMerge(x,y){const o={ch:{},sc:{},opt:{...(x.opt||{}),...(y.opt||{})}};for(const s of[x,y]){for(const[c,v]of Object.entries(s.ch||{}))o.ch[c]={...(o.ch[c]||{}),...v};
+function acMerge(x,y){const o={ch:{},sc:{},opt:{...(x.opt||{}),...(y.opt||{})},ann:[...(x.ann||[]),...(y.ann||[])].filter((n,i,L)=>n&&L.findIndex(m=>m&&m.id===n.id)===i)};for(const s of[x,y]){for(const[c,v]of Object.entries(s.ch||{}))o.ch[c]={...(o.ch[c]||{}),...v};
   for(const[c,byS]of Object.entries(s.sc||{})){o.sc[c]=o.sc[c]||{};for(const[sid,v]of Object.entries(byS||{}))o.sc[c][sid]={...(o.sc[c][sid]||{}),...v}}}return o}
 async function acPull(c){const[{data,error},mr]=await Promise.all([sbc.from('actor_notes').select('user_id,scope,data,updated_at').eq('project_id',c.id),sbc.from('project_members').select('*').eq('project_id',c.id)]);if(error||!data)return;acD();
   const cast=new Map(((mr&&mr.data)||[]).filter(m=>'personajes' in m).map(m=>[m.user_id,m.personajes||[]]));const meRow=((mr&&mr.data)||[]).find(m=>m.user_id===sbUser.id);if(meRow)acCast(c,meRow.personajes);
   const mine=data.find(r=>r.user_id===sbUser.id&&r.scope==='me');
   if(mine&&!ACN.pulled[c.id]){const loc=st.act||{};if(!loc.t||(mine.data&&(mine.data.t||0)>(loc.t||0))){st.act=mine.data;ACN.h[c.id]=fnv(JSON.stringify(st.act))}}
   ACN.pulled[c.id]=true;const by={};for(const r of data){if(r.user_id===sbUser.id)continue;by[r.user_id]=acMerge(by[r.user_id]||{},r.data||{})}
-  for(const[uid,d]of Object.entries(by)){const cs=cast.get(uid);if(!cs)continue;d.chars=cs;for(const k of Object.keys(d.ch))if(!cs.includes(k))delete d.ch[k];for(const k of Object.keys(d.sc))if(!cs.includes(k))delete d.sc[k]}
-  ACN.others=Object.entries(by).filter(([,d])=>Object.keys(d.ch).length||Object.keys(d.sc).length).map(([uid,d])=>({uid,n:(typeof rtWho==='function'?rtWho(uid):'')||'Actor',data:d}));
+  for(const[uid,d]of Object.entries(by)){const cs=cast.get(uid);if(!cs)continue;d.chars=cs;for(const k of Object.keys(d.ch))if(!cs.includes(k))delete d.ch[k];for(const k of Object.keys(d.sc))if(!cs.includes(k))delete d.sc[k];d.ann=(d.ann||[]).filter(n=>!n.ch||cs.includes(n.ch))}
+  ACN.others=Object.entries(by).filter(([,d])=>Object.keys(d.ch).length||Object.keys(d.sc).length||(d.ann||[]).length).map(([uid,d])=>({uid,n:(typeof rtWho==='function'?rtWho(uid):'')||'Actor',data:d}));
   if(acOn())acPanel()}
 setInterval(()=>{const c=cloudCur();if(!c||!sbUser||!sbc||typeof acOn!=='function')return;if(!acOn()&&ACN.pulled[c.id]&&ACN.h[c.id]===fnv(JSON.stringify(st.act||{})))return;
   acPush(c).catch(()=>{});if(acOn()&&Date.now()-ACN.t>15000){ACN.t=Date.now();acPull(c).catch(()=>{})}},4000);
@@ -3829,7 +3834,8 @@ function acApplySolo(){const kids=[...ed.children];const on=acOn(),M=on?acMineSe
   for(const el of kids){const t=el.dataset.t;if(t==='s')cur=el.dataset.id;
     el.classList.toggle('achide',solo&&cur!==null&&!keep.has(cur));
     if(t==='c')mine=on&&M.has(clean(txt(el)));else if(t!=='p'&&t!=='d')mine=false;
-    el.classList.toggle('acmine',on&&mine&&(t==='c'||t==='p'||t==='d'))}}
+    el.classList.toggle('acmine',on&&mine&&(t==='c'||t==='p'||t==='d'))}
+  const sig=solo?[...keep].join(','):'';if(sig!==ACS.hsig){ACS.hsig=sig;try{layoutPages()}catch{}}}
 /* ---------- panel lateral ---------- */
 function acPanelEl(){let p=$('#acp');if(!p){p=document.createElement('aside');p.className='shots acp';p.id='acp';p.setAttribute('aria-label','Interpretación');$('#main').appendChild(p)}return p}
 const acVal=(o,k)=>esc(String((o||{})[k]??''));
