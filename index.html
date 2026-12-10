@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="toma-build" content="24b28a011a">
+<meta charset="utf-8"><meta name="toma-build" content="841643793e">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Take01</title>
@@ -428,7 +428,12 @@ body.ro-noselect #ed,body.ro-noselect #page,body.ro-noselect #sheets{-webkit-use
 .btn.busy{opacity:.6;pointer-events:none}
 .dtab .ccl{display:inline-flex;margin-right:5px;color:var(--acc);vertical-align:-2px}
 .fbb{position:relative}.fbbeta{position:absolute;top:-3px;right:-8px;font-size:8.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:var(--acc);color:#fff;border-radius:6px;padding:1px 4px;line-height:1.3;pointer-events:none}
-.fbk{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.fbk{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.fbbd .fld{display:flex;flex-direction:column;gap:6px;margin:0 0 14px}
+.fbbd textarea,.fbbd input[type=email]{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px}
+.fbbd .chk{display:flex;align-items:flex-start;gap:10px;margin:0 0 10px;line-height:1.4}.fbbd .chk input{margin-top:2px;flex:none}
+.fbbd input[type=file]{font-size:13px;padding:8px 10px;border-radius:10px;width:100%;box-sizing:border-box}
+.fbnote{margin:6px 0 0;color:var(--mute);font-size:12.5px}
 .rtav{display:flex;align-items:center;margin:0 8px 0 4px}.rtav[hidden]{display:none}
 .rtp{width:26px;height:26px;border-radius:50%;background:var(--pc,#888);color:#fff;display:grid;place-items:center;font-size:10.5px;font-weight:700;letter-spacing:.02em;border:2px solid var(--paper,#fff);margin-left:-6px;box-shadow:0 1px 3px #0002;cursor:default}
 .rtp:first-child{margin-left:0}.rtp.more{background:var(--mute,#888)}
@@ -3278,7 +3283,7 @@ document.addEventListener('pointerdown',e=>{const t=e.target;if(!(t instanceof E
   if(cam?K:P)return;e.preventDefault();e.stopImmediatePropagation();roWarn()},true);
 
 /* ================= beta: comentarios del equipo y registro de errores ================= */
-const APP_VER='2026.12.10-0808';
+const APP_VER='2026.12.10-0815';
 const FB_KINDS=[['idea','Idea o sugerencia'],['error','Algo no funciona'],['duda','Tengo una duda'],['otro','Otro']];
 const fbCtx=()=>({space:st.space||'',app_version:APP_VER,lang:(typeof curLang==='function'?curLang():'')||document.documentElement.lang||'',ua:navigator.userAgent.slice(0,300),screen:innerWidth+'×'+innerHeight+' @'+(devicePixelRatio||1),url:location.origin+location.pathname});
 function fbQueue(){try{return JSON.parse(localStorage.getItem('take01.fbq')||'[]')}catch{return[]}}
@@ -3290,15 +3295,15 @@ async function fbUpload(c,file){if(!file)return null;if(file.size>8*1024*1024){t
   const{error}=await c.storage.from('take01-feedback').upload(path,file,{contentType:file.type||'image/png'});return error?null:path}
 function feedbackDlg(kind0){const cc=cloudCur();
   modal(`<h2>Enviar comentarios</h2>
-   <p class="note" style="margin-top:-4px">Take01 está en beta. Cuéntanos qué mejorarías, qué echas en falta o qué no funciona: lo leemos todo.</p>
-   <div class="fbk" role="radiogroup" aria-label="Tipo de comentario">${FB_KINDS.map(([k,l])=>`<button type="button" class="welpill${k===(kind0||'idea')?' on':''}" role="radio" aria-checked="${k===(kind0||'idea')}" data-fbk="${k}">${l}</button>`).join('')}</div>
+   <p class="sub">Take01 está en beta. Cuéntanos qué mejorarías, qué echas en falta o qué no funciona: lo leemos todo.</p>
+   <div class="bd fbbd"><div class="fbk" role="radiogroup" aria-label="Tipo de comentario">${FB_KINDS.map(([k,l])=>`<button type="button" class="welpill${k===(kind0||'idea')?' on':''}" role="radio" aria-checked="${k===(kind0||'idea')}" data-fbk="${k}">${l}</button>`).join('')}</div>
    <label class="fld"><span>Tu comentario</span><textarea id="fbm" rows="6" maxlength="5000" placeholder="Explícalo con tus palabras. Si algo falla, dinos qué estabas haciendo y qué esperabas que pasara."></textarea></label>
    <label class="fld"><span>Tu email, si quieres que te respondamos</span><input id="fbe" type="email" autocomplete="email" value="${esc(sbUser?.email||'')}" placeholder="nombre@ejemplo.com"></label>
    <label class="fld"><span>Captura de pantalla (opcional)</span><input id="fbf" type="file" accept="image/*"></label>
    <label class="chk"><input type="checkbox" id="fbt" checked> Adjuntar datos técnicos: espacio en el que estás, idioma, navegador y versión de Take01</label>
    <label class="chk"><input type="checkbox" id="fbr" ${errOn()?'checked':''}> Enviar automáticamente los errores de la app para que podamos arreglarlos</label>
-   <p class="note">No se envía el contenido de tus proyectos.</p>
-   <div class="row" style="justify-content:flex-end;gap:8px;margin-top:6px"><button class="btn" data-fbx>Cancelar</button><button class="btn pri" id="fbgo">Enviar</button></div>`);
+   <p class="note fbnote">No se envía el contenido de tus proyectos.</p></div>
+   <div class="ft"><button class="btn" data-fbx>Cancelar</button><button class="btn pri" id="fbgo">Enviar</button></div>`);
   let kind=kind0||'idea';
   $$('#dlg [data-fbk]').forEach(b=>b.onclick=()=>{kind=b.dataset.fbk;$$('#dlg [data-fbk]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)})});
   $('#dlg [data-fbx]').onclick=closeModal;$('#fbr').onchange=e=>errSet(e.target.checked);setTimeout(()=>$('#fbm')?.focus(),60);
