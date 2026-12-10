@@ -1,11 +1,12 @@
 // Take01: funciona sin conexión. Cambia VERSION al publicar una versión nueva.
-const VERSION = 'tomauno-v9';
+const VERSION = 'tomauno-v10';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './maskable-192.png', './maskable-512.png', './apple-touch-icon.png'];
 const EXTRA = ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(async c => {
     await c.addAll(SHELL);
+    try { await c.add('./legal.html'); } catch (_) {}
     for (const u of EXTRA) { try { await c.add(new Request(u, { mode: 'cors' })); } catch (_) {} }
   }).then(() => self.skipWaiting()));
 });
@@ -25,7 +26,9 @@ self.addEventListener('fetch', e => {
     // Comprobación de versión nueva: siempre a la red, sin guardar copia.
     if (url.searchParams.has('build')) { e.respondWith(fetch(url.href, { cache: 'no-store' })); return; }
     const doc = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
-    const key = doc ? './index.html' : req;
+    // Solo la propia app se guarda como index.html; otras páginas (p. ej. legal.html) con su nombre.
+    const app = url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
+    const key = app ? './index.html' : req;
     const fresh = doc || url.pathname.endsWith('.webmanifest')
       ? fetch(url.href, { cache: 'no-store', credentials: 'same-origin' })
       : fetch(req);
