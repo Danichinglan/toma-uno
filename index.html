@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="toma-build" content="593b860475">
+<meta charset="utf-8"><meta name="toma-build" content="8f982911e3">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Take01</title>
@@ -3711,7 +3711,7 @@ document.addEventListener('pointerdown',e=>{const t=e.target;if(!(t instanceof E
   if(cam?K:P)return;e.preventDefault();e.stopImmediatePropagation();roWarn()},true);
 
 /* ================= beta: comentarios del equipo y registro de errores ================= */
-const APP_VER='2026.12.12-0018';
+const APP_VER='2026.12.12-0039';
 const FB_KINDS=[['idea','Idea o sugerencia'],['error','Algo no funciona'],['duda','Tengo una duda'],['otro','Otro']];
 const fbCtx=()=>({space:st.space||'',app_version:APP_VER,lang:(typeof curLang==='function'?curLang():'')||document.documentElement.lang||'',ua:navigator.userAgent.slice(0,300),screen:innerWidth+'×'+innerHeight+' @'+(devicePixelRatio||1),url:location.origin+location.pathname});
 function fbQueue(){try{return JSON.parse(localStorage.getItem('take01.fbq')||'[]')}catch{return[]}}
@@ -5640,6 +5640,7 @@ function sbaiCharTxt(n,en){const c=sbaiOf(n),nm=capN(n),kid=/^unos (\d+)/.exec(c
   const who=c.g==='f'?(young?'niña':'mujer'):c.g==='m'?(young?'niño':'hombre'):'persona';
   return`${nm}: ${who}${c.age?' de '+c.age:''}${c.build?', complexión '+c.build:''}${c.hair?(c.hair==='calvo'?', calvo':', pelo '+c.hair):''}${c.eyes?', ojos '+c.eyes:''}${c.feat?', '+c.feat:''}${c.wear?', viste '+c.wear:''}`}
 /* el prompt de una viñeta */
+const SBAI_SET={"salon": ["a living room: sofa facing a TV unit, coffee table, armchair, floor lamp, window", "un salón: sofá frente al mueble de la tele, mesa baja, sillón, lámpara de pie y ventana"], "cocina": ["a home kitchen: L-shaped counter along the walls, fridge, table with four chairs", "una cocina doméstica: encimera en L junto a las paredes, nevera y mesa con cuatro sillas"], "dormitorio": ["a bedroom: double bed with bedside tables, wardrobe, chest of drawers, window", "un dormitorio: cama doble con mesillas, armario, cómoda y ventana"], "pasillo": ["a narrow hallway with doors on both walls", "un pasillo estrecho con puertas a ambos lados"], "oficina": ["an office: desk with chairs, tall bookshelf, window", "una oficina: escritorio con sillas, estantería alta y ventana"], "sucursal": ["a bank branch: long counter with teller windows behind glass, queue barriers, advisor desks, ATMs by the entrance", "una sucursal bancaria: mostrador largo con ventanillas tras un cristal, cordones de fila, mesas de gestores y cajeros junto a la entrada"], "hotel": ["a hotel lobby: curved reception desk with a key rack behind it, columns, sofas and armchairs, lifts, revolving door", "el vestíbulo de un hotel: mostrador de recepción curvo con casillero de llaves detrás, columnas, sofás y sillones, ascensores y puerta giratoria"], "bar": ["a bar: long counter with stools, small round tables", "un bar: barra larga con taburetes y mesas redondas"], "super": ["a supermarket: aisles of tall shelving, refrigerated cabinets along the back wall, checkouts near the entrance", "un supermercado: pasillos de estanterías altas, refrigerados en la pared del fondo y cajas junto a la entrada"], "teatro": ["a theatre: raised stage with wings, rows of seats in the stalls", "un teatro: escenario elevado con hombros y filas de butacas en el patio"], "cine": ["a cinema auditorium: big screen, rows of seats, projection booth at the back", "una sala de cine: pantalla grande, filas de butacas y cabina de proyección al fondo"], "iglesia": ["a church nave: rows of wooden pews on both sides of a central aisle, stone columns, the altar on a raised chancel at the far end, a lectern, tall windows", "la nave de una iglesia: filas de bancos de madera a ambos lados de un pasillo central, columnas de piedra, el altar sobre el presbiterio elevado al fondo, un ambón y ventanales"], "coche": ["inside a car", "el interior de un coche"], "autobus": ["inside a bus, rows of seats", "el interior de un autobús, con filas de asientos"], "tren": ["inside a train carriage", "el interior de un vagón de tren"], "avion": ["inside an airliner cabin", "el interior de la cabina de pasajeros de un avión"], "barco": ["on the deck of a boat", "en la cubierta de un barco"], "calle": ["a city street with pavements and buildings", "una calle con aceras y edificios"], "esquina": ["a street corner with a pedestrian crossing", "una esquina con paso de peatones"], "plaza": ["a square with a monument, trees and benches", "una plaza con monumento, árboles y bancos"], "bosque": ["a forest", "un bosque"], "rio": ["a riverbank", "la orilla de un río"], "acantilado": ["a cliff edge", "el borde de un acantilado"], "campo": ["open countryside", "campo abierto"], "vacio": ["an empty studio", "un plató vacío"]};
 function sbaiPrompt(p,O){const en=O.lang!=='es',S=sbState(),T2=SBT.find(t=>t.id===S.tpl)||SBT[0],sid=p.sc&&p.sc.id,H=ssParse(p.sc?p.sc.x:'');
   const shotId=p.key.startsWith('sh:')?p.key.slice(3):null,A=typeof blkAll==='function'?blkAll():{},B=sid&&A[sid]?A[sid]:null;
   /* personajes en el plano */
@@ -5652,16 +5653,17 @@ function sbaiPrompt(p,O){const en=O.lang!=='es',S=sbState(),T2=SBT.find(t=>t.id=
     const plane=v=>v===Y.main?(en?'the subject of the shot':'es el sujeto del plano'):v.depth<Y.main.depth*.7?(en?'foreground, close to the camera':'primer término, cerca de cámara'):v.depth>Y.main.depth*1.4?(en?'background':'al fondo'):(en?'mid-ground':'término medio');
     const gz=v=>v.gaze>0?(en?'frame-right':'hacia la derecha del cuadro'):v.gaze<0?(en?'frame-left':'hacia la izquierda del cuadro'):(en?'straight ahead':'al frente');
     for(const v of [...Y.vis].sort((a,b)=>a.depth-b.depth)){let t;
-      if(v.isEsc||v.view==='back'){const sh=v.sx>=.5?(en?'left':'izquierdo'):(en?'right':'derecho');
+      if(v.isEsc){const sh=v.sx>=.5?(en?'left':'izquierdo'):(en?'right':'derecho');
         t=en?`foreground, seen from behind: only the back of the head and the ${sh} shoulder, ${horiz(v)}, slightly out of focus (over-the-shoulder framing), ${m(v.dist)} m from the camera`:`primer término, de espaldas a cámara: solo se ve la nuca y el hombro ${sh}, ${horiz(v)}, algo desenfocado (escorzo), a ${m(v.dist)} m de cámara`}
-      else{const face=v.view==='front'?(en?'facing the camera':'de frente a cámara'):v.view==='three'?(en?'in three-quarter view':'en tres cuartos'):(en?'in profile':'de perfil');
-        t=en?`${horiz(v)}, ${plane(v)}, ${face}, looking ${gz(v)}${v.look?' at '+nm(v.look):''}, ${m(v.dist)} m from the camera`:`${horiz(v)}, ${plane(v)}, ${face}, mirando ${gz(v)}${v.look?' a '+nm(v.look):''}, a ${m(v.dist)} m de cámara`}
+      else{const face=v.view==='back'?(en?'seen from behind, back to the camera':'de espaldas a cámara'):v.view==='front'?(en?'facing the camera':'de frente a cámara'):v.view==='three'?(en?'in three-quarter view':'en tres cuartos'):(en?'in profile':'de perfil');
+        const lk=v.view==='back'?(v.look?(en?`, facing ${nm(v.look)}`:`, mirando a ${nm(v.look)}`):''):(en?`, looking ${gz(v)}${v.look?' at '+nm(v.look):''}`:`, mirando ${gz(v)}${v.look?' a '+nm(v.look):''}`);t=en?`${horiz(v)}, ${plane(v)}, ${face}${lk}, ${m(v.dist)} m from the camera`:`${horiz(v)}, ${plane(v)}, ${face}${lk}, a ${m(v.dist)} m de cámara`}
       pos[v.ref]=t;try{const K=sbkKey(Y.D,v.it);if(K&&!v.isEsc&&v.view!=='back')pos[v.ref]+=(K.d<70||K.auto==='cenital')?(en?'; key light from directly above':'; luz principal desde arriba, en vertical'):K.back?(en?'; backlit, rim light from behind':'; contraluz, recortado desde atrás'):(en?`; key light from frame-${K.side>0?'right':'left'}, shadow side frame-${K.side>0?'left':'right'}`:`; luz principal desde la ${K.side>0?'derecha':'izquierda'} del cuadro, sombra a la ${K.side>0?'izquierda':'derecha'}`)}catch{}}
     chars=[...Y.vis].sort((a,b)=>a.depth-b.depth).map(v=>v.ref).slice(0,4);
     const fov=Math.round(2*Y.half*180/Math.PI),hgt={Picado:en?'high angle, camera above eye level looking down':'picado, cámara por encima de los ojos mirando hacia abajo',Contrapicado:en?'low angle, camera below eye level looking up':'contrapicado, cámara por debajo de los ojos mirando hacia arriba',Cenital:en?'overhead, looking straight down':'cenital, mirando en vertical hacia abajo',Nadir:en?'worm\'s-eye, looking straight up':'nadir, mirando en vertical hacia arriba',Suelo:en?'at ground level':'a ras de suelo',Cadera:en?'at hip height':'a la altura de la cadera'}[p.alt]||(en?'at eye level':'a la altura de los ojos');
     camLine=en?`Camera: ${hgt}, ${Y.cam.lens||p.lens||'35 mm'} lens (horizontal field of view about ${fov}°), ${(x=>x.length>1?x.slice(0,-1).join(', ')+' and '+x[x.length-1]:x[0])(Y.vis.map(v=>`${m(v.dist)} m from ${nm(v)}`))}.`:`Cámara: ${hgt}, óptica ${Y.cam.lens||p.lens||'35 mm'} (ángulo horizontal de unos ${fov}°), ${(x=>x.length>1?x.slice(0,-1).join(', ')+' y '+x[x.length-1]:x[0])(Y.vis.map(v=>`a ${m(v.dist)} m de ${nm(v)}`))}.`;
     const L=[...Y.vis].sort((a,b)=>a.sx-b.sx).map(nm);
     comp.push(en?`Composition, follow it exactly: from left to right, ${L.join(', then ')}. Keep this screen direction and these eyelines (180° rule): do not mirror, flip or swap the characters' sides. If a reference sketch is attached, it is the exact layout of this frame: match the positions, sizes, eyelines and camera angle, and only change the rendering.`:`Composición, respétala exactamente: de izquierda a derecha, ${L.join(', después ')}. Mantén esta dirección de pantalla y estas miradas (regla de los 180°): no reflejes, no voltees ni cambies de lado a los personajes. Si se adjunta un boceto de referencia, es la composición exacta del plano: respeta posiciones, tamaños, miradas y ángulo de cámara, y cambia solo el acabado.`)}
+  const setD=B&&B.tpl&&B.tpl!=='propio'?SBAI_SET[B.tpl]:null;
   /* iluminación */
   let light='';if(B&&Array.isArray(B.lights)&&B.lights.length){const L=B.lights.filter(l=>!l.shots||!shotId||l.shots.includes(shotId)),sch=[...new Set(L.map(l=>l.auto).filter(k=>SBAI_SCH[k]))];
     const temps=L.map(l=>+l.temp).filter(x=>x>0),avg=temps.length?temps.reduce((a,b)=>a+b,0)/temps.length:0;
@@ -5680,14 +5682,14 @@ function sbaiPrompt(p,O){const en=O.lang!=='es',S=sbState(),T2=SBT.find(t=>t.id=
   const charLines=chars.map(n=>sbaiCharTxt(n,en)+(pos[n]?` — ${pos[n]}`:''));
   const sty=(SBAI_STY[O.style]||SBAI_STY.real)[en?0:1];
   if(en){const parts=[`${sty[0].toUpperCase()+sty.slice(1)}.`,`${size[0].toUpperCase()+size.slice(1)}, ${ang}${ots?', '+ots:''}${lens?', '+lens:''}${mov?', '+mov:''}, ${ar} aspect ratio.`,
-      `Setting: ${H.ie==='EXT'?'exterior':H.ie==='INT'?'interior':'interior/exterior'}, ${H.loc||'location'}, ${tod}.`,light?`Lighting: ${light}.`:'',
+      `Setting: ${H.ie==='EXT'?'exterior':H.ie==='INT'?'interior':'interior/exterior'}, ${H.loc||'location'}, ${tod}.`,setD?`Set, laid out exactly as in the floor plan: ${setD[0]}.`:'',light?`Lighting: ${light}.`:'',
       what?`What happens in this shot (from the Spanish screenplay): "${what}"`:'',camLine,charLines.length?`Characters, keep their appearance exactly as described:\n- ${charLines.join('\n- ')}`:'',...comp,
       wear.length?`Wardrobe and make-up in this scene: ${wear.join(', ')}.`:'',props.length?`Props and set dressing: ${props.join(', ')}.`:'',
       'Realistic proportions and natural poses. No text, captions, subtitles, logos or watermarks.'].filter(Boolean);
     if(O.dest==='mj'){const arP=ar==='2.39:1'?'239:100':ar.replace(':1','');return parts.join(' ').replace(/\n- /g,' ')+` --ar ${arP.includes(':')?arP:arP+':1'} --style raw`}
     return(O.dest==='chat'?'Create an image of this storyboard frame. ':'')+parts.join('\n\n')}
   const parts=[`${sty[0].toUpperCase()+sty.slice(1)}.`,`${size[0].toUpperCase()+size.slice(1)}, ${ang}${ots?', '+ots:''}${lens?', '+lens:''}${mov?', '+mov:''}, formato ${ar}.`,
-    `Lugar: ${H.ie==='EXT'?'exterior':H.ie==='INT'?'interior':'interior/exterior'}, ${(()=>{const l=String(H.loc||'localización').toLowerCase();return l[0].toUpperCase()+l.slice(1)})()}, ${tod}.`,light?`Iluminación: ${light}.`:'',
+    `Lugar: ${H.ie==='EXT'?'exterior':H.ie==='INT'?'interior':'interior/exterior'}, ${(()=>{const l=String(H.loc||'localización').toLowerCase();return l[0].toUpperCase()+l.slice(1)})()}, ${tod}.`,setD?`Decorado, con la distribución de la planta: ${setD[1]}.`:'',light?`Iluminación: ${light}.`:'',
     what?`Lo que ocurre en el plano (del guion): «${what}»`:'',camLine,charLines.length?`Personajes, mantén su aspecto exactamente como se describe:\n- ${charLines.join('\n- ')}`:'',...comp,
     wear.length?`Vestuario y maquillaje de la escena: ${wear.join(', ')}.`:'',props.length?`Atrezo y ambientación: ${props.join(', ')}.`:'',
     'Proporciones realistas y posturas naturales. Sin textos, subtítulos, logotipos ni marcas de agua.'].filter(Boolean);
@@ -5790,6 +5792,7 @@ function sbkAfter(p,W,H,night,bk){if(p.size==='PD'||p.size==='INS')return'';cons
   return g}
 /* injerto en el boceto: el fondo es el de siempre; los personajes salen de la planta si la escena tiene puesta en escena */
 const SBK_K={GPG:.022,PG:.05,PE:.11,PA:.16,PM:.24,PMC:.3,PP:.42,PPP:.8,'2S':.2,SUB:.05};
+const sbkOrig=sketchSVG;
 sketchSVG=(f=>function(p,aspect,seed){const det=p&&(p.size==='PD'||p.size==='INS'),D=det?null:sbkData(p);
   const W=160,H=+(160/aspect).toFixed(2),hd=(p&&p.sc&&p.sc.x||'').toUpperCase(),night=/NOCHE|MADRUGADA|ANOCHECER|NIGHT|\bNIT\b|NOITE|GAUA|NUIT|NOTTE|NACHT/.test(hd);
   const put=(svg,add)=>{if(!add)return svg;const a=[svg.indexOf(`<text x="${W-3}"`),svg.indexOf('<rect x="2.5" y="2.5"')].filter(x=>x>=0);let k=Math.min(...a);if(!isFinite(k))k=svg.lastIndexOf('</svg>');if(p.alt==='Aberrante'&&svg.slice(0,k).endsWith('</g>'))k-=4;return svg.slice(0,k)+add+svg.slice(k)};
@@ -6015,6 +6018,111 @@ setSpace=(f=>function(sp){const from=st.space;let sid=null;
   const r=f.apply(this,arguments);
   if(sid&&sp==='sb'&&from!==sp)setTimeout(()=>{try{sbCurMark();const a=$(`#sbview .panel[data-pk="${CSS.escape(sbCur||'')}"]`);if(a)a.scrollIntoView({block:'center'})}catch{}},80);
   return r})(setSpace);
+
+/* ---------- GUION GRÁFICO › el boceto se construye desde la planta: decorado, muebles y personajes vistos por la cámara del plano ---------- */
+/* unidades de la planta: 1 = 1 cm; z = altura en cm */
+const SBK_WH={iglesia:1100,teatro:800,cine:700,super:450,hotel:380,sucursal:320};
+const SBK_FH={sofa:85,sillon:95,mesa:76,mesar:76,mesab:42,silla:90,taburete:76,cama:55,camai:55,mesilla:55,armario:210,comoda:90,estanteria:190,escritorio:76,sillao:100,tv:55,encimera:90,nevera:185,barra:110,asiento:115,lampara:165,planta:110,banco:45,cochep:145,edificio:1500,escalera:110,tarima:40};
+const SBK_ZONE={cesped:'#cfe3bd',agua:'#bcd7ee',arena:'#eadfc6',alfombra:'#d9c7c0',cebra:'#f4f4f4'};
+const SBK_LBLH={Edificio:1500,Altar:100,Caja:95,Refrigerados:200,Fruta:90,Carros:100,Cajeros:170,'Mostrador · ventanillas':110,'Cabina de proyección':260};
+const SBK_VEH={coche:140,autobus:260,tren:260,avion:220};
+function sbkHex(c,k){const m=/^#?([0-9a-f]{6})$/i.exec(c||'');if(!m)return c;const n=parseInt(m[1],16),f=v=>Math.max(0,Math.min(255,Math.round(v*k))).toString(16).padStart(2,'0');return'#'+f(n>>16&255)+f(n>>8&255)+f(n&255)}
+/* la escena en 3D a partir del decorado (plantilla + muros propios) y los muebles */
+function sbkWorld(B){const tpl=B.tpl||'vacio',set=String(setSVG(tpl)||''),num='([\\d.-]+)',walls=[],gaps=[],wins=[],floor=[],solids=[];
+  const WH=SBK_WH[tpl]||(SBK_VEH[tpl]?SBK_VEH[tpl]:280);
+  let m,re=new RegExp(`<path d="M${num} ${num} L${num} ${num}" stroke="(#2b2b2b|#fff|#7fb3e6)" stroke-width="(10|12)"`,'g');
+  while((m=re.exec(set))){const s={x1:+m[1],y1:+m[2],x2:+m[3],y2:+m[4]};if(m[5]==='#2b2b2b')walls.push({...s,h:WH});else if(m[5]==='#fff')gaps.push(s);else wins.push(s)}
+  re=new RegExp(`<rect x="${num}" y="${num}" width="${num}" height="${num}"([^>]*)>(?:<text[^>]*>([^<]*)</text>)?`,'g');
+  while((m=re.exec(set))){const x=+m[1],y=+m[2],w=+m[3],h=+m[4],a=m[5],lbl=(m[6]||'').trim(),fill=(/fill="(#[0-9a-f]{3,6})"/i.exec(a)||[])[1]||'#ece8e1',stroke=/stroke="/.test(a);
+    if(w>=PW-1&&h>=PH-1)continue;if(/opacity="\.?[0-4]/.test(a))continue;
+    if(!stroke){floor.push({pts:[[x,y],[x+w,y],[x+w,y+h],[x,y+h]],fill});continue}
+    if(SBK_VEH[tpl]&&w>300&&h>200){const H=SBK_VEH[tpl];walls.push({x1:x,y1:y,x2:x+w,y2:y,h:H},{x1:x+w,y1:y,x2:x+w,y2:y+h,h:H},{x1:x+w,y1:y+h,x2:x,y2:y+h,h:H},{x1:x,y1:y+h,x2:x,y2:y,h:H});continue}
+    let H=SBK_LBLH[lbl];if(H==null&&/Mostrador/.test(lbl))H=110;if(H==null&&/Casillero/.test(lbl))H=230;
+    if(H==null)H={'#cdb79a':85,'#c9cfd8':100,'#d48a8a':100,'#c9a2a2':100,'#e4e7ec':240,'#eef5fb':240,'#d9d2c6':300}[fill.toLowerCase()]??90;
+    solids.push({k:'box',cx:x+w/2,cy:y+h/2,w,d:h,rot:0,z0:0,z1:H,fill:/eef5fb/i.test(fill)?'#dfecf7':fill})}
+  re=new RegExp(`<circle cx="${num}" cy="${num}" r="${num}"([^>]*)>`,'g');
+  while((m=re.exec(set))){const a=m[4],fill=((/fill="(#[0-9a-f]{3,6})"/i.exec(a)||[])[1]||'').toLowerCase();if(!/stroke="#8a8378"/.test(a))continue;
+    const H=fill==='#ddd8cf'?(tpl==='iglesia'?WH:Math.min(WH,500)):fill==='#e3eef8'?100:90;solids.push({k:'cyl',cx:+m[1],cy:+m[2],r:+m[3],z0:0,z1:H,fill:fill||'#ddd8cf'})}
+  re=/<path d="([^"]*Z)" fill="(#[0-9a-f]{6})" stroke=/gi;
+  while((m=re.exec(set))){const H={'#e2d6c2':tpl==='teatro'?100:40,'#d9cbb5':110}[m[2].toLowerCase()];if(H==null)continue;const pts=sbkPathPts(m[1]);if(pts.length>2)solids.push({k:'poly',pts,z0:0,z1:H,fill:m[2]})}
+  /* muros, ventanas y puertas propios */
+  for(const a of B.arch||[]){const P=a.pts||[];for(let i=0;i<P.length-1;i++){const s={x1:P[i].x,y1:P[i].y,x2:P[i+1].x,y2:P[i+1].y};
+    if(a.k==='muro')walls.push({...s,h:WH});else if(a.k==='valla')walls.push({...s,h:110,fence:1});else if(a.k==='ventana')wins.push(s);else if(a.k==='puerta'||a.k==='vano')gaps.push({...s,door:a.k==='puerta'});
+    else{const wd=adef(a.k)[2]/2,dx=s.x2-s.x1,dy=s.y2-s.y1,n=Math.hypot(dx,dy)||1,nx=-dy/n*wd,ny=dx/n*wd;floor.push({pts:[[s.x1+nx,s.y1+ny],[s.x2+nx,s.y2+ny],[s.x2-nx,s.y2-ny],[s.x1-nx,s.y1-ny]],fill:{calle:'#d2d2d2',acera:'#ebe8e2',camino:'#e6dcc6',rio:'#bcd7ee'}[a.k]||'#ddd'})}}}
+  /* huecos de puertas: se restan del muro con el que coinciden */
+  const W2=[];for(const w of walls){let segs=[[0,1]];const L=Math.hypot(w.x2-w.x1,w.y2-w.y1)||1,ux=(w.x2-w.x1)/L,uy=(w.y2-w.y1)/L;
+    for(const g of gaps){const d1=Math.abs((g.x1-w.x1)*uy-(g.y1-w.y1)*ux),d2=Math.abs((g.x2-w.x1)*uy-(g.y2-w.y1)*ux);if(d1>8||d2>8)continue;let t1=((g.x1-w.x1)*ux+(g.y1-w.y1)*uy)/L,t2=((g.x2-w.x1)*ux+(g.y2-w.y1)*uy)/L;if(t1>t2)[t1,t2]=[t2,t1];
+      segs=segs.flatMap(([a,b])=>t2<=a||t1>=b?[[a,b]]:[[a,Math.max(a,t1)],[Math.min(b,t2),b]].filter(([p,q])=>q-p>.002))}
+    for(const[a,b]of segs)W2.push({...w,x1:w.x1+ux*L*a,y1:w.y1+uy*L*a,x2:w.x1+ux*L*b,y2:w.y1+uy*L*b});}
+  /* muebles */
+  for(const f of B.furn||[]){const d=fdef(f.k),round=!!d[4],zone=!!d[5];
+    if(zone){const c=SBK_ZONE[f.k];if(c){const a=d2r(f.rot||0),co=Math.cos(a),si=Math.sin(a),hw=f.w/2,hd=f.h/2;floor.push({pts:[[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]].map(([u,v])=>[f.x+u*co-v*si,f.y+u*si+v*co]),fill:c});continue}}
+    if(f.k==='arbol'){solids.push({k:'box',cx:f.x,cy:f.y,w:26,d:26,rot:0,z0:0,z1:260,fill:'#b9a68a'},{k:'cyl',cx:f.x,cy:f.y,r:f.w/2,z0:240,z1:640,fill:'#cfe6bf'});continue}
+    if(f.k==='planta'){solids.push({k:'cyl',cx:f.x,cy:f.y,r:f.w/2,z0:0,z1:110,fill:'#d8ecc9'});continue}
+    if(f.k==='farola'){solids.push({k:'box',cx:f.x,cy:f.y,w:12,d:12,rot:0,z0:0,z1:420,fill:'#8f8f8f'},{k:'box',cx:f.x,cy:f.y,w:40,d:40,rot:0,z0:400,z1:440,fill:'#f3e7b8'});continue}
+    if(f.k==='columna'||f.k==='pilar'){const H=Math.min(WH,500);solids.push(round?{k:'cyl',cx:f.x,cy:f.y,r:f.w/2,z0:0,z1:H,fill:'#ddd8cf'}:{k:'box',cx:f.x,cy:f.y,w:f.w,d:f.h,rot:f.rot||0,z0:0,z1:H,fill:'#ddd8cf'});continue}
+    const H=SBK_FH[f.k]??80;solids.push(round?{k:'cyl',cx:f.x,cy:f.y,r:Math.max(f.w,f.h)/2,z0:0,z1:H,fill:'#e8e3da'}:{k:'box',cx:f.x,cy:f.y,w:f.w,d:f.h,rot:f.rot||0,z0:0,z1:H,fill:f.k==='edificio'?'#dedbd5':'#e8e3da'})}
+  return{tpl,WH,walls:W2,wins,floor,solids,interior:W2.some(w=>!w.fence)}}
+function sbkPathPts(d){const t=d.match(/[MLHVQZ]|-?[\d.]+/gi)||[],P=[];let i=0,x=0,y=0,c='';const n=()=>+t[i++];
+  while(i<t.length){if(/[MLHVQZ]/i.test(t[i]))c=t[i++].toUpperCase();if(c==='Z')break;
+    if(c==='M'||c==='L'){x=n();y=n();P.push([x,y])}else if(c==='H'){x=n();P.push([x,y])}else if(c==='V'){y=n();P.push([x,y])}
+    else if(c==='Q'){const qx=n(),qy=n(),ex=n(),ey=n();for(let k=1;k<=6;k++){const s=k/6,a=(1-s)*(1-s),b=2*(1-s)*s,e=s*s;P.push([a*x+b*qx+e*ex,a*y+b*qy+e*ey])}x=ex;y=ey}else i++}
+  return P}
+/* cámara: posición y giro de la planta; altura e inclinación según el ángulo del plano y hacia dónde mira el sujeto */
+function sbkCamera(p,cam,W,H,Y){const alt=p.alt||'Normal',hz={Picado:240,Contrapicado:80,Cenital:420,Nadir:25,Suelo:25,Cadera:100}[alt]??160,yaw=d2r(cam.rot||0),half=sbkHalf(cam.lens||p.lens);
+  const tz={GPG:110,PG:110,PE:125,PA:135,PM:148,PMC:155,PP:162,PPP:165,PD:120,INS:100,'2S':150}[p.size]??140;
+  let pitch;if(alt==='Cenital')pitch=-d2r(82);else if(alt==='Nadir')pitch=d2r(75);else{const m=Y&&Y.main,dist=m?Math.max(60,m.depth):300;pitch=Math.atan2(tz-hz,dist);if(alt==='Picado')pitch=Math.min(pitch,-d2r(12));if(alt==='Contrapicado')pitch=Math.max(pitch,d2r(10));if(alt==='Normal'||alt==='Cadera'||alt==='Aberrante')pitch=Math.max(-d2r(14),Math.min(d2r(14),pitch))}
+  return{x:cam.x,y:cam.y,z:hz,cy:Math.cos(yaw),sy:Math.sin(yaw),rx:Math.cos(yaw+Math.PI/2),ry:Math.sin(yaw+Math.PI/2),cp:Math.cos(pitch),sp:Math.sin(pitch),f:(W/2)/Math.tan(half),W,H}}
+const sbkTo=(C,X,Y,Z)=>{const dx=X-C.x,dy=Y-C.y,dz=Z-C.z,h=dx*C.cy+dy*C.sy;return[dx*C.rx+dy*C.ry,-h*C.sp+dz*C.cp,h*C.cp+dz*C.sp]};
+function sbkClip(P,near=6){const o=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],ia=a[2]>=near,ib=b[2]>=near;if(ia)o.push(a);if(ia!==ib){const t=(near-a[2])/(b[2]-a[2]);o.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,near])}}return o}
+const sbkScr=(C,q)=>[C.W/2+q[0]/q[2]*C.f,C.H/2-q[1]/q[2]*C.f];
+function sbkLine(C,P,Q,stroke='#666',sw=.3){let a=sbkTo(C,...P),b=sbkTo(C,...Q);const n=6;if(a[2]<n&&b[2]<n)return'';if(a[2]<n||b[2]<n){const t=(n-a[2])/(b[2]-a[2]),c=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,n];if(a[2]<n)a=c;else b=c}const u=sbkScr(C,a),v=sbkScr(C,b);return`<path d="M${fx(u[0])} ${fx(u[1])} L${fx(v[0])} ${fx(v[1])}" stroke="${stroke}" stroke-width="${sw}"/>`}
+function sbkPoly(C,P3,fill,stroke,sw){const c=sbkClip(P3.map(q=>sbkTo(C,...q)));if(c.length<3)return null;const s=c.map(q=>sbkScr(C,q));
+  return{d:c.reduce((a,q)=>a+q[2],0)/c.length,svg:`<path d="M${s.map(q=>fx(q[0])+' '+fx(q[1])).join(' L')}Z" fill="${fill}"${stroke?` stroke="${stroke}" stroke-width="${sw||.35}" stroke-linejoin="round"`:''}/>`}}
+/* caras de cada sólido, con sombreado según su orientación */
+function sbkFaces(C,s){const out=[],L=[.55,-.8],shade=(nx,ny)=>.86+.14*(nx*L[0]+ny*L[1]);
+  let ring;if(s.k==='box'){const a=d2r(s.rot||0),co=Math.cos(a),si=Math.sin(a),hw=s.w/2,hd=s.d/2;ring=[[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]].map(([u,v])=>[s.cx+u*co-v*si,s.cy+u*si+v*co])}
+  else if(s.k==='cyl'){const n=10;ring=[...Array(n)].map((_,k)=>[s.cx+s.r*Math.cos(k*2*Math.PI/n),s.cy+s.r*Math.sin(k*2*Math.PI/n)])}else ring=s.pts;
+  let ar=0;for(let i=0;i<ring.length;i++){const a=ring[i],b=ring[(i+1)%ring.length];ar+=a[0]*b[1]-b[0]*a[1]}const sg=ar>0?1:-1;
+  for(let i=0;i<ring.length;i++){const a=ring[i],b=ring[(i+1)%ring.length],ex=b[0]-a[0],ey=b[1]-a[1],n=Math.hypot(ex,ey)||1,nx=sg*ey/n,ny=-sg*ex/n,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+    if((C.x-mx)*nx+(C.y-my)*ny<=0)continue;const f=sbkPoly(C,[[a[0],a[1],s.z0],[b[0],b[1],s.z0],[b[0],b[1],s.z1],[a[0],a[1],s.z1]],sbkHex(s.fill,shade(nx,ny)),s.k==='cyl'?null:'#5a5a5a');if(f)out.push(f)}
+  if(C.z>s.z1){const f=sbkPoly(C,ring.map(q=>[q[0],q[1],s.z1]),sbkHex(s.fill,1.04),'#5a5a5a');if(f){f.d-=.5;out.push(f)}}
+  return out}
+/* trozos de muro de hasta 1,2 m para que el orden de dibujo sea correcto */
+function sbkWallFaces(C,w,fill){const out=[],L=Math.hypot(w.x2-w.x1,w.y2-w.y1),n=Math.max(1,Math.ceil(L/120)),nx=-(w.y2-w.y1)/(L||1),ny=(w.x2-w.x1)/(L||1),k=.9+.1*Math.abs(nx);
+  for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n,x1=w.x1+(w.x2-w.x1)*a,y1=w.y1+(w.y2-w.y1)*a,x2=w.x1+(w.x2-w.x1)*b,y2=w.y1+(w.y2-w.y1)*b;
+    const col=sbkHex(w.fence?'#cfc8bb':fill,k),f=sbkPoly(C,[[x1,y1,0],[x2,y2,0],[x2,y2,w.h],[x1,y1,w.h]],col,col,.25);if(!f)continue;
+    f.svg+=sbkLine(C,[x1,y1,0],[x2,y2,0])+sbkLine(C,[x1,y1,w.h],[x2,y2,w.h])+(i===0?sbkLine(C,[x1,y1,0],[x1,y1,w.h]):'')+(i===n-1?sbkLine(C,[x2,y2,0],[x2,y2,w.h]):'');out.push(f)}
+  return out}
+function sbkInPoly(x,y,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function sbkBase(Wd,x,y){let z=0;for(const s of Wd.solids){if(s.z0>0||s.z1>60)continue;let inn=false;if(s.k==='poly')inn=sbkInPoly(x,y,s.pts);else if(s.k==='box'&&s.fill==='#e8e3da')continue;if(inn)z=Math.max(z,s.z1)}return z}
+function sbkScene(p,W,H,night,D,Y){const B=D.B,Wd=sbkWorld(B),C=sbkCamera(p,D.cam,W,H,Y),big=20000;let bg='',list=[];
+  if(Wd.interior){bg+=`<rect width="${W}" height="${H}" fill="${night?'#d6d8de':'#e9e8e4'}"/>`;const ce=sbkPoly(C,[[0,0,Wd.WH],[PW,0,Wd.WH],[PW,PH,Wd.WH],[0,PH,Wd.WH]],night?'#cfd2da':'#f3f2ef');if(ce)bg+=ce.svg}
+  else bg+=`<rect width="${W}" height="${H}" fill="${night?'#c9cfdc':'#eef2f6'}"/>`;
+  const fl=sbkPoly(C,Wd.interior?[[-200,-200,0],[PW+200,-200,0],[PW+200,PH+200,0],[-200,PH+200,0]]:[[-big,-big,0],[big,-big,0],[big,big,0],[-big,big,0]],Wd.interior?(night?'#c9c6c0':'#dedad2'):(night?'#bfc3b8':'#e3e5da'));if(fl)bg+=fl.svg;
+  const fp=Wd.floor.map(f=>sbkPoly(C,f.pts.map(q=>[q[0],q[1],.5]),f.fill)).filter(Boolean).sort((a,b)=>b.d-a.d);bg+=fp.map(f=>f.svg).join('');
+  for(const w of Wd.walls)list.push(...sbkWallFaces(C,w,'#f1efea'));
+  for(const v of Wd.wins){const L=Math.hypot(v.x2-v.x1,v.y2-v.y1),n=Math.max(1,Math.ceil(L/120));for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n;const f=sbkPoly(C,[[v.x1+(v.x2-v.x1)*a,v.y1+(v.y2-v.y1)*a,90],[v.x1+(v.x2-v.x1)*b,v.y1+(v.y2-v.y1)*b,90],[v.x1+(v.x2-v.x1)*b,v.y1+(v.y2-v.y1)*b,Math.min(Wd.WH-30,230)],[v.x1+(v.x2-v.x1)*a,v.y1+(v.y2-v.y1)*a,Math.min(Wd.WH-30,230)]],night?'#8fa3c8':'#cfe3f5','#6b8fb3',.4);if(f){f.d-=2;list.push(f)}}}
+  for(const s of Wd.solids)list.push(...sbkFaces(C,s));
+  /* personajes, con la misma proyección */
+  if(Y)for(const v of Y.L){const it=v.it,z0=sbkBase(Wd,it.x,it.y),q0=sbkTo(C,it.x,it.y,z0),q1=sbkTo(C,it.x,it.y,z0+172);if(q0[2]<20||q1[2]<20)continue;const a=sbkScr(C,q0),b=sbkScr(C,q1);let cx=(a[0]+b[0])/2;const top=b[1],hh=Math.max(.5,(a[1]-b[1])/7.5);
+    const half=30/q0[2]*C.f;if(!v.isEsc&&(cx+half<-W*.05||cx-half>W*1.05))continue;if(hh<H*.006&&!v.isEsc)continue;
+    let g='';const Kl=sbkKey(D,it),nm=capN(v.ref);
+    if(v.isEsc||(Y.main&&v!==Y.main&&v.depth<Y.main.depth*.55&&v.front<0)){const eh=Math.min(H*.6,Math.max(H*.3,hh*1.05)),side=cx>=W/2?1:-1;let ex=cx;if(ex-.45*eh>W*.9||ex+.45*eh<W*.1)ex=side>0?W*.95:W*.05;cx=Math.max(-W*.05,Math.min(W*1.05,ex));const ey=Math.min(top+.55*hh-.2*eh,H*.36),hy=ey+.2*eh;g=`<g data-sbk="esc"><path d="M${fx(cx-1.35*eh)} ${fx(Math.max(H,a[1]))} Q${fx(cx-1.2*eh)} ${fx(ey+.9*eh)} ${fx(cx)} ${fx(ey+.85*eh)} Q${fx(cx+1.2*eh)} ${fx(ey+.9*eh)} ${fx(cx+1.35*eh)} ${fx(Math.max(H,a[1]))} Z" fill="#3d3d3d"/><ellipse cx="${fx(cx)}" cy="${fx(hy)}" rx="${fx(.45*eh)}" ry="${fx(.55*eh)}" fill="#2f2f2f"/></g><text x="${fx(Math.max(3,Math.min(W-40,cx>W/2?cx-38:cx+4)))}" y="${fx(H*.86)}" font-size="4.5" fill="#fff" font-family="sans-serif">${esc(nm)} (escorzo)</text>`}
+    else{const f=v.gaze===0?.15:v.gaze*(v.view==='front'?.45:v.view==='three'?.75:1);g=figureS(cx,top,hh,f,night)+(v.view==='back'?sbkHeadBack(cx,top,hh):'')+sbkShade(cx,top,hh,Kl);
+      if(hh>H*.004&&cx>0&&cx<W)g+=`<text x="${fx(cx)}" y="${fx(Math.min(H-2,a[1]+5))}" text-anchor="middle" font-size="${hh<H*.02?4.2:5}" fill="#555" font-family="sans-serif" paint-order="stroke" stroke="#fff" stroke-width="1.5">${esc(nm)}</text>`}
+    list.push({d:q0[2]-25,svg:g})}
+  list.sort((a,b)=>b.d-a.d);
+  return bg+list.map(x=>x.svg).join('')+(night?`<rect width="${W}" height="${H}" fill="#1d2a4d" opacity=".14"/>`:'')}
+/* injerto: si la escena tiene decorado en la planta, el fondo y los personajes salen de ella */
+sketchSVG=(f=>function(p,aspect,seed){const det=p&&(p.size==='PD'||p.size==='INS');let D=null;try{D=det?null:sbkData(p)}catch{}
+  if(!D||!D.B||!D.B.tpl)return f.apply(this,arguments);
+  const W=160,H=+(160/aspect).toFixed(2),hd=(p.sc&&p.sc.x||'').toUpperCase(),night=/NOCHE|MADRUGADA|ANOCHECER|NIGHT|\bNIT\b|NOITE|GAUA|NUIT|NOTTE|NACHT/.test(hd);
+  let out;const keep=figureS;figureS=()=>'';try{out=sbkOrig.call(this,{...p,names:[],all:[],esc:''},aspect,seed)}finally{figureS=keep}
+  let Y=null;try{Y=sbkLayout(p)}catch{}let scene='';try{scene=sbkScene(p,W,H,night,D,Y)}catch(e){console.warn(e);return f.apply(this,arguments)}
+  const bgEnd=out.indexOf('/>',out.indexOf(`<rect width="${W}"`))+2,lab=[out.indexOf(`<text x="${W-3}"`),out.indexOf('<rect x="2.5" y="2.5"')].filter(x=>x>=0);let k=lab.length?Math.min(...lab):out.lastIndexOf('</svg>');
+  const ms=moveS(p.mov,W,H),inner=scene+ms+sbkAfter(p,W,H,night,'3d'),body=p.alt==='Aberrante'?`<g transform="translate(${W/2} ${H/2}) rotate(-9) scale(1.16) translate(${-W/2} ${-H/2})">${inner}</g>`:inner;
+  return out.slice(0,bgEnd)+body+out.slice(k)})(sketchSVG);
 
 /* ---------- tema: día, noche o automático ---------- */
 function themeSet(t,save){if(t!=='light'&&t!=='dark')t='auto';const R=document.documentElement;if(t==='auto')R.removeAttribute('data-theme');else R.setAttribute('data-theme',t);
