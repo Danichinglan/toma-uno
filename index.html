@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="toma-build" content="cd946484b5">
+<meta charset="utf-8"><meta name="toma-build" content="aef64dbff7">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Take01</title>
@@ -681,6 +681,8 @@ button.tjst,button.tjtag{cursor:pointer}button.tjst:hover,button.tjtag:hover{fil
 .tbit.tbbig .tbsy,.tbit.tbbig .tbhd{display:block;-webkit-line-clamp:unset;overflow:visible}
 .tbit.tbbig{overflow:visible}.tbit.tbbig .tjtag{max-width:100%;white-space:normal;height:auto;min-height:22px;padding:3px 8px;line-height:1.25;text-align:left}.tbit.tbbig.tjm{height:auto!important;min-height:46px;padding-top:6px;padding-bottom:6px}.tbit.tbbig.tjm span{white-space:normal}
 .tbit.tbbig .tbch .tjst>span{display:inline}.tbit.tbbig .tbch .tjst{padding:0 6px!important}
+/* el nombre ya está en la pestaña: fuera de la barra superior */
+#doct{display:none!important}
 /* deshacer / rehacer */
 .ghb{display:inline-flex;gap:2px;margin-left:6px}.ghb .tb:disabled{opacity:.3;pointer-events:none}
 /* conexiones estilo nodos */
@@ -3558,7 +3560,7 @@ document.addEventListener('pointerdown',e=>{const t=e.target;if(!(t instanceof E
   if(cam?K:P)return;e.preventDefault();e.stopImmediatePropagation();roWarn()},true);
 
 /* ================= beta: comentarios del equipo y registro de errores ================= */
-const APP_VER='2026.12.11-1821';
+const APP_VER='2026.12.11-1829';
 const FB_KINDS=[['idea','Idea o sugerencia'],['error','Algo no funciona'],['duda','Tengo una duda'],['otro','Otro']];
 const fbCtx=()=>({space:st.space||'',app_version:APP_VER,lang:(typeof curLang==='function'?curLang():'')||document.documentElement.lang||'',ua:navigator.userAgent.slice(0,300),screen:innerWidth+'×'+innerHeight+' @'+(devicePixelRatio||1),url:location.origin+location.pathname});
 function fbQueue(){try{return JSON.parse(localStorage.getItem('take01.fbq')||'[]')}catch{return[]}}
