@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="toma-build" content="c41d9ddbcc">
+<meta charset="utf-8"><meta name="toma-build" content="cd946484b5">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Take01</title>
@@ -697,7 +697,7 @@ button.tjst,button.tjtag{cursor:pointer}button.tjst:hover,button.tjtag:hover{fil
 .tblkg:hover .tblkv{stroke:#e05252!important;stroke-width:3.4;stroke-dasharray:none}.tblkg:hover .tblkx{opacity:1}.tblkg:hover .tblkw{opacity:0}
 .tblkg.hi .tblkv{stroke-width:5}.tbldrag{stroke-dasharray:6 5}
 .tbport{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:3px;background:#fff;border:2.5px solid #2851d6;box-sizing:border-box;box-shadow:0 1px 3px #0003;touch-action:none}
-.tbport.on{background:#2851d6}.tbout{cursor:crosshair}.tbout:hover{transform:scale(1.35);background:#2851d6}.tbin{cursor:default}
+.tbport.on{background:#2851d6}.tbport.tbgp{pointer-events:none}.tbout{cursor:crosshair}.tbout:hover{transform:scale(1.35);background:#2851d6}.tbin{cursor:default}
 @media (hover:none){.tbport{width:16px;height:16px;margin:-8px 0 0 -8px}}
 .tbit.tblkt{outline:3px solid #2851d6;outline-offset:3px}
 .tbpick .tbit{cursor:copy}.tbpick .tbit:hover{outline:3px dashed #2851d6;outline-offset:3px}
@@ -3558,7 +3558,7 @@ document.addEventListener('pointerdown',e=>{const t=e.target;if(!(t instanceof E
   if(cam?K:P)return;e.preventDefault();e.stopImmediatePropagation();roWarn()},true);
 
 /* ================= beta: comentarios del equipo y registro de errores ================= */
-const APP_VER='2026.12.11-1816';
+const APP_VER='2026.12.11-1821';
 const FB_KINDS=[['idea','Idea o sugerencia'],['error','Algo no funciona'],['duda','Tengo una duda'],['otro','Otro']];
 const fbCtx=()=>({space:st.space||'',app_version:APP_VER,lang:(typeof curLang==='function'?curLang():'')||document.documentElement.lang||'',ua:navigator.userAgent.slice(0,300),screen:innerWidth+'×'+innerHeight+' @'+(devicePixelRatio||1),url:location.origin+location.pathname});
 function fbQueue(){try{return JSON.parse(localStorage.getItem('take01.fbq')||'[]')}catch{return[]}}
@@ -4791,16 +4791,20 @@ const tbLkName=k=>(TB_LK.find(x=>x[0]===k)||TB_LK[3])[1];
 const tbLkCol=k=>(TB_LK.find(x=>x[0]===k)||TB_LK[3])[2];
 function tbLinks(){const b=tbData();if(!Array.isArray(b.links))b.links=[];return b.links}
 function tbLkBad(l){if(l.k!=='set'&&l.k!=='cause')return false;const ids=tjScenes().map(s=>s.id);const a=ids.indexOf(l.a),b=ids.indexOf(l.b);return a>=0&&b>=0&&b<a}
-function tbAnchor(id){const b=tbData(),p=b.pos[id];if(!p)return null;const e=$(`#tbi .tbit[data-id="${CSS.escape(id)}"]`);if(!e||e.hidden)return null;const[w0,h0]=tbSize();const w=e.offsetWidth||w0,h=e.offsetHeight||h0;return{x:p.x,y:p.y,w,h,cx:p.x+w/2,cy:p.y+h/2,ox:p.x+w+7,oy:p.y+h/2,ix:p.x-7,iy:p.y+h/2}}
+function tbFoldOf(id){return tbGroups().find(g=>g.fold&&Array.isArray(g.mem)&&g.mem.includes(id))}
+function tbAnchor(id){const b=tbData(),p=b.pos[id];if(!p)return null;const e=$(`#tbi .tbit[data-id="${CSS.escape(id)}"]`);
+  if(!e||e.hidden){const g=tbFoldOf(id);if(!g)return null;const ge=$(`#tbi .tbg[data-gid="${CSS.escape(g.id)}"]`),w=ge?ge.offsetWidth:g.w,h=ge?ge.offsetHeight:48;
+    return{x:g.x,y:g.y,w,h,cx:g.x+w/2,cy:g.y+h/2,ox:g.x+w+7,oy:g.y+h/2,ix:g.x-7,iy:g.y+h/2,grp:g.id}}const[w0,h0]=tbSize();const w=e.offsetWidth||w0,h=e.offsetHeight||h0;return{x:p.x,y:p.y,w,h,cx:p.x+w/2,cy:p.y+h/2,ox:p.x+w+7,oy:p.y+h/2,ix:p.x-7,iy:p.y+h/2}}
 function tbLkD(x1,y1,x2,y2){const k=Math.max(60,Math.abs(x2-x1)*.5);return`M${x1},${y1} C${x1+k},${y1} ${x2-k},${y2} ${x2},${y2}`}
 function tbLinksDraw(){const svg=$('#tblk'),lay=$('#tblkl');if(!svg||!lay)return;const L=tbLinks(),ro=tjRO();let g='',bad=0,ports='';const used=new Set(),usedIn=new Set();
-  for(const l of L){const A=tbAnchor(l.a),B=tbAnchor(l.b);if(!A||!B)continue;const isBad=tbLkBad(l);if(isBad)bad++;used.add(l.a);usedIn.add(l.b);
+  const gUse=new Map();for(const l of L){const A=tbAnchor(l.a),B=tbAnchor(l.b);if(!A||!B)continue;if(A.grp&&A.grp===B.grp)continue;if(A.grp)gUse.set(A.grp,{...(gUse.get(A.grp)||{}),o:A});if(B.grp)gUse.set(B.grp,{...(gUse.get(B.grp)||{}),i:B});const isBad=tbLkBad(l);if(isBad)bad++;used.add(l.a);usedIn.add(l.b);
     const col=TB_LKC[isBad?'r':tbLkCol(l.k)],d=tbLkD(A.ox,A.oy,B.ix,B.iy),mx=(A.ox+B.ix)/2,my=(A.oy+B.iy)/2;
     g+=`<g class="tblkg${isBad?' bad':''}${TBV.lkHi===l.id?' hi':''}" data-lkid="${esc(l.id)}"><path class="tblkv" d="${d}" stroke="${col}"${l.k==='time'?' stroke-dasharray="8 6"':''}/>${ro?'':`<path class="tblkh" d="${d}"><title>${esc(tbLkName(l.k))}${isBad?' · '+(l.k==='set'?'La recogida va antes que la siembra':'El efecto va antes que la causa'):''} · Pulsa para quitar</title></path>`}
       ${isBad?`<g class="tblkw" transform="translate(${mx},${my})"><circle r="11" fill="#e05252"/><text text-anchor="middle" dy="4.5" fill="#fff" font-size="13" font-weight="700">!</text></g>`:''}<g class="tblkx" transform="translate(${mx},${my})"><circle r="11"/><path d="M-4,-4 L4,4 M4,-4 L-4,4"/></g></g>`}
   svg.innerHTML=g;
   if(!ro)for(const e of $$('#tbi .tbit')){if(e.hidden)continue;const A=tbAnchor(e.dataset.id);if(!A)continue;
     ports+=`<span class="tbport tbin${usedIn.has(e.dataset.id)?' on':''}" style="left:${A.ix}px;top:${A.iy}px" data-pin="${esc(e.dataset.id)}" title="Entrada"></span><span class="tbport tbout${used.has(e.dataset.id)?' on':''}" style="left:${A.ox}px;top:${A.oy}px" data-pout="${esc(e.dataset.id)}" title="Salida · arrastra hasta otra tarjeta"></span>`}
+  for(const[gid,u]of gUse){if(u.i)ports+=`<span class="tbport tbin on tbgp" style="left:${u.i.ix}px;top:${u.i.iy}px" title="Conexiones de tarjetas del grupo plegado"></span>`;if(u.o)ports+=`<span class="tbport tbout on tbgp" style="left:${u.o.ox}px;top:${u.o.oy}px" title="Conexiones de tarjetas del grupo plegado"></span>`}
   lay.innerHTML=ports;TBV.lkBad=bad;const w=$('#tbbad');if(w){w.hidden=!bad;w.textContent=bad===1?'1 conexión al revés':bad+' conexiones al revés'}}
 tbRender=(f=>function(){const r=f.apply(this,arguments);if(r!==false){const sy=$('#tbw .tbsync');if(sy&&!$('#tbbad')){const b=document.createElement('button');b.type='button';b.id='tbbad';b.className='tbbad';b.hidden=true;b.title='Ver la primera';sy.prepend(b)}requestAnimationFrame(tbLinksDraw)}return r})(tbRender);
 function tbLkFocus(id){const l=tbLinks().find(x=>x.id===id);if(!l)return;const A=tbAnchor(l.a),B=tbAnchor(l.b),w=$('#tbw');if(!A||!B||!w)return;
