@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="toma-build" content="e1cbbc9e6b">
+<meta charset="utf-8"><meta name="toma-build" content="7511556341">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Take01</title>
@@ -726,7 +726,7 @@ button.tjst,button.tjtag{cursor:pointer}button.tjst:hover,button.tjtag:hover{fil
 .cltl-l{position:sticky;left:0;z-index:4;flex:none;width:200px;display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--paper,#fff);border-right:1px solid var(--line);font-size:13px;font-weight:600}.cltl-l i{width:9px;height:9px;border-radius:3px;flex:none}
 .cltl-r{position:relative;flex:none;cursor:pointer}
 .clth{position:sticky;top:0;z-index:5;background:var(--paper,#fff);min-height:48px}.clth .cltl-l{z-index:6}
-.clmh,.cldh{position:relative;height:24px}.clmh span{position:absolute;top:5px;padding-left:6px;font-size:12px;font-weight:700;white-space:nowrap;border-left:1px solid var(--line)}
+.clmh,.cldh{position:relative;height:24px}.clmh span{position:absolute;top:5px;padding:0 6px;box-sizing:border-box;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:1px solid var(--line)}
 .cldh span{position:absolute;top:4px;font-size:11px;color:var(--mute,#87857f);text-align:center}.cldh .clwe{color:#c0392b99}
 .clband{position:absolute;top:8px;bottom:8px;border:1px solid;border-radius:8px;display:flex;align-items:center;padding:0 10px;font-size:12px;font-weight:700;overflow:hidden;white-space:nowrap}
 .clsdb{position:absolute;top:10px;height:24px;border:0;border-radius:5px;background:#2851d6;color:#fff;font:inherit;font-size:11px;font-weight:700;cursor:pointer;touch-action:none;padding:0}
@@ -735,7 +735,7 @@ button.tjst,button.tjtag{cursor:pointer}button.tjst:hover,button.tjtag:hover{fil
 .clrs{position:absolute;right:0;top:0;bottom:0;width:8px;cursor:ew-resize;background:linear-gradient(90deg,transparent,#0003)}
 .clmsd{position:absolute;top:12px;display:flex;align-items:center;gap:4px;border:0;background:none;font:inherit;font-size:12px;cursor:pointer;color:var(--ink);transform:translateX(-7px);white-space:nowrap;touch-action:none}.clmsd s{text-decoration:none;color:#e05252;font-size:15px}
 .cltoday-l{position:absolute;top:0;bottom:0;width:2px;background:#e05252;z-index:3;pointer-events:none}
-.clempty{padding:22px;color:var(--mute,#87857f);font-size:13.5px}
+.clempty{position:sticky;left:0;z-index:4;display:inline-block;margin:14px;padding:8px 12px;border-radius:8px;background:var(--paper,#fff);color:var(--mute,#87857f);font-size:13.5px}
 /* diálogos */
 .clform{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}.clwide{grid-column:1/-1}
 .clf{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600}.clf[hidden]{display:none}
@@ -3629,7 +3629,7 @@ document.addEventListener('pointerdown',e=>{const t=e.target;if(!(t instanceof E
   if(cam?K:P)return;e.preventDefault();e.stopImmediatePropagation();roWarn()},true);
 
 /* ================= beta: comentarios del equipo y registro de errores ================= */
-const APP_VER='2026.12.11-1901';
+const APP_VER='2026.12.11-1912';
 const FB_KINDS=[['idea','Idea o sugerencia'],['error','Algo no funciona'],['duda','Tengo una duda'],['otro','Otro']];
 const fbCtx=()=>({space:st.space||'',app_version:APP_VER,lang:(typeof curLang==='function'?curLang():'')||document.documentElement.lang||'',ua:navigator.userAgent.slice(0,300),screen:innerWidth+'×'+innerHeight+' @'+(devicePixelRatio||1),url:location.origin+location.pathname});
 function fbQueue(){try{return JSON.parse(localStorage.getItem('take01.fbq')||'[]')}catch{return[]}}
@@ -5155,7 +5155,9 @@ function calTlRange(){const C=calS(),R=calRanges(),t=calToday();let a=t,b=t;cons
   a=calAdd(a,-10);a=calAdd(a,-((calD(a).getDay()+6)%7));b=calAdd(b,40);return[a,b]}
 function calTimeline(){const[a,b]=calTlRange(),px=calZ(),n=calDiff(a,b)+1,W=n*px,t=calToday(),R=calRanges(),C=calS(),ro=calRO();
   const X=d=>calDiff(a,d)*px;let mh='',dh='';
-  for(let i=0;i<n;i++){const d=calAdd(a,i),dd=calD(d);if(dd.getDate()===1||i===0){const ml=calFmt(d,{month:'long',year:'numeric'});mh+=`<span style="left:${i*px}px" data-notr>${esc(ml.charAt(0).toUpperCase()+ml.slice(1))}</span>`};
+  const segs=[];for(let i=0;i<n;i++){const d=calAdd(a,i);if(i===0||calD(d).getDate()===1)segs.push({i,d})}
+  segs.forEach((g,k)=>{const end=k+1<segs.length?segs[k+1].i:n,wd=(end-g.i)*px;if(wd<48)return;const ml=calFmt(g.d,{month:'long',year:'numeric'});mh+=`<span style="left:${g.i*px}px;width:${wd}px" data-notr>${esc(ml.charAt(0).toUpperCase()+ml.slice(1))}</span>`});
+  for(let i=0;i<n;i++){const d=calAdd(a,i),dd=calD(d);;
     if(px>=22||dd.getDay()===1)dh+=`<span class="${dd.getDay()===0||dd.getDay()===6?'clwe':''}" style="left:${i*px}px;width:${px>=22?px:px*7}px" data-notr>${dd.getDate()}</span>`}
   const row=(lab,col,inner,dep)=>`<div class="cltr"${dep!=null?` data-cldep="${esc(dep)}"`:''}><div class="cltl-l"><i style="background:${col}"></i>${lab}</div><div class="cltl-r" style="width:${W}px">${inner}</div></div>`;
   let rows=row('Fases','#87857f',CAL_PH.filter(([p])=>R[p]).map(([p,nm,c])=>`<div class="clband" style="left:${X(R[p].s)}px;width:${(calDiff(R[p].s,R[p].e)+1)*px}px;background:${c}1f;border-color:${c}"><span>${nm}</span></div>`).join(''));
