@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="toma-build" content="58ad7485e4">
+<meta charset="utf-8"><meta name="toma-build" content="d65ad0087e">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Take01</title>
@@ -651,6 +651,22 @@ body.acmode .sheet span{display:none}
 .c3 .space button,.c3 .prbtn{gap:5px}
 .spgl{display:block!important;font-size:10.5px!important;font-weight:500!important;letter-spacing:.01em!important;text-transform:none!important;opacity:1!important;color:color-mix(in srgb,var(--ink) 58%,transparent)!important;line-height:13px!important;padding:2px 8px 3px!important;white-space:nowrap;text-align:left}
 .c4 .spgl,.c5 .spgl,.ionly .spgl{display:none!important}
+
+
+.tjview.tbmode[hidden]{display:none!important}
+/* barra de espacios: nombres completos y desplazamiento lateral sin botones */
+.space{flex:0 1 auto!important;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;scroll-behavior:smooth}
+.space::-webkit-scrollbar{display:none}
+.space.sfr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+.space.sfl{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px);mask-image:linear-gradient(90deg,transparent,#000 36px)}
+.space.sfl.sfr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent)}
+.spg,.spgb{flex:none}
+:is(.c1,.c2,.c3,.c4,.c5) .space button,:is(.c1,.c2,.c3,.c4,.c5) .prbtn{font-size:12.5px!important;padding:0 11px!important;gap:6px!important}
+:is(.c1,.c2,.c3,.c4,.c5) .space button .spt,:is(.c1,.c2,.c3,.c4,.c5) .prbtn .spt{display:inline-block!important}
+.space button .sps,.prbtn .sps{display:none!important}
+:is(.c1,.c2,.c3,.c4,.c5) .space button .spi,:is(.c1,.c2,.c3,.c4,.c5) .prbtn .spi{width:15px!important;height:15px!important}
+:is(.c4,.c5) .spgl{display:block!important}
+.ionly .space button .spt,.ionly .prbtn .spt{display:none!important}
 
 .hdtogs{display:flex;flex-direction:column;align-items:flex-start;gap:3px;flex:none;margin-right:4px}
 .hdtogs .iotog{margin-right:0}
@@ -3457,7 +3473,7 @@ document.addEventListener('pointerdown',e=>{const t=e.target;if(!(t instanceof E
   if(cam?K:P)return;e.preventDefault();e.stopImmediatePropagation();roWarn()},true);
 
 /* ================= beta: comentarios del equipo y registro de errores ================= */
-const APP_VER='2026.12.11-1620';
+const APP_VER='2026.12.11-1626';
 const FB_KINDS=[['idea','Idea o sugerencia'],['error','Algo no funciona'],['duda','Tengo una duda'],['otro','Otro']];
 const fbCtx=()=>({space:st.space||'',app_version:APP_VER,lang:(typeof curLang==='function'?curLang():'')||document.documentElement.lang||'',ua:navigator.userAgent.slice(0,300),screen:innerWidth+'×'+innerHeight+' @'+(devicePixelRatio||1),url:location.origin+location.pathname});
 function fbQueue(){try{return JSON.parse(localStorage.getItem('take01.fbq')||'[]')}catch{return[]}}
@@ -4503,6 +4519,18 @@ document.addEventListener('dblclick',e=>{const c=e.target.closest&&e.target.clos
 /* etiqueta corta de cada pestaña como texto (para poder escribirla sin mayúsculas) */
 function spShortSync(){$$('.space button[data-s],.prbtn[data-s]').forEach(b=>{let x=b.querySelector('.sps');if(!x){x=document.createElement('span');x.className='sps';x.setAttribute('data-notr','');x.setAttribute('aria-hidden','true');b.appendChild(x)}if(x.textContent!==b.dataset.s)x.textContent=b.dataset.s})}
 setTimeout(()=>{spShortSync();try{new MutationObserver(spShortSync).observe($('#bar')||document.body,{subtree:true,attributes:true,attributeFilter:['data-s']})}catch{}try{fitBar()}catch{}},50);
+
+/* barra de espacios desplazable: rueda del ratón en horizontal, difuminado en los bordes y pestaña activa siempre a la vista */
+function spFade(){const sp=$('.space');if(!sp)return;const m=sp.scrollWidth-sp.clientWidth;sp.classList.toggle('sfl',m>2&&sp.scrollLeft>2);sp.classList.toggle('sfr',m>2&&sp.scrollLeft<m-2)}
+function spShowActive(){const sp=$('.space'),b=sp&&sp.querySelector('[aria-selected="true"]');if(!b)return;const r=b.getBoundingClientRect(),q=sp.getBoundingClientRect();if(r.left<q.left+8||r.right>q.right-8)sp.scrollLeft+=r.left-q.left-(q.width-r.width)/2;spFade()}
+setTimeout(()=>{const sp=$('.space');if(!sp)return;sp.addEventListener('scroll',spFade,{passive:true});
+  sp.addEventListener('wheel',e=>{if(sp.scrollWidth<=sp.clientWidth+2||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;e.preventDefault();sp.style.scrollBehavior='auto';sp.scrollLeft+=e.deltaY;sp.style.scrollBehavior=''},{passive:false});
+  window.addEventListener('resize',()=>setTimeout(spFade,60));try{new ResizeObserver(spFade).observe(sp)}catch{}spShowActive()},120);
+setSpace=(f=>function(){const r=f.apply(this,arguments);setTimeout(spShowActive,30);return r})(setSpace);
+/* color recordado: las tarjetas nuevas toman el último color elegido */
+const tjLastC=()=>{try{return localStorage.getItem('take01.tjlastc')||''}catch{return''}};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#tjmenu [data-tja^="c:"]');if(b)try{localStorage.setItem('take01.tjlastc',b.dataset.tja.slice(2))}catch{}},true);
+tjNew=(f=>function(){const before=new Set(tjScenes().map(s=>s.id));const r=f.apply(this,arguments);const c=tjLastC();if(c){const n=tjScenes().find(s=>!before.has(s.id));if(n){tjMeta().cardc[n.id]=c;changed(true);if(tbOn())tbRender();else tjRender()}}return r})(tjNew);
 
 /* ---------- tema: día, noche o automático ---------- */
 function themeSet(t,save){if(t!=='light'&&t!=='dark')t='auto';const R=document.documentElement;if(t==='auto')R.removeAttribute('data-theme');else R.setAttribute('data-theme',t);
