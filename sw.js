@@ -1,5 +1,5 @@
 // Take01: funciona sin conexión. Cambia VERSION al publicar una versión nueva.
-const VERSION = 'tomauno-v45';
+const VERSION = 'tomauno-v46';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './maskable-192.png', './maskable-512.png', './apple-touch-icon.png'];
 const EXTRA = ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js'];
 
