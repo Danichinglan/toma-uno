@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="toma-build" content="3dd0f04bad">
+<meta charset="utf-8"><meta name="toma-build" content="58ad7485e4">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Take01</title>
@@ -637,6 +637,20 @@ body.acmode .sheet span{display:none}
 .tjm[class*="tjc-"] b{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:999px;padding:0 5px;box-sizing:border-box}
 .tjmadd{height:44px;border:2px dashed var(--line);border-radius:8px;background:transparent;color:var(--mute);font-size:20px;cursor:pointer}.tjmadd:hover{color:var(--ink);border-color:var(--mute)}
 @media (max-width:700px){.tjview{padding:14px}.tjgrid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}}
+
+
+/* barra de espacios: más contraste, sin mayúsculas, departamento encima de cada grupo */
+.space button,.prbtn{font-weight:500!important;letter-spacing:0!important;font-size:12.5px;color:color-mix(in srgb,var(--ink) 80%,transparent)!important}
+.space button:hover,.prbtn:hover{color:var(--ink)!important;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.space button[aria-selected=true]{background:var(--ink)!important;color:var(--paper,#fff)!important;box-shadow:none!important}
+.space button .spt,.space button .sps,.prbtn .spt,.prbtn .sps{display:inline-block;text-transform:lowercase}
+.space button .spt::first-letter,.space button .sps::first-letter,.prbtn .spt::first-letter,.prbtn .sps::first-letter{text-transform:uppercase}
+.space button .sps,.prbtn .sps{display:none}
+.c3 .space button::after,.c3 .prbtn::after{content:none!important}
+.c3 .space button .sps,.c3 .prbtn .sps{display:inline-block;font-size:12px}
+.c3 .space button,.c3 .prbtn{gap:5px}
+.spgl{display:block!important;font-size:10.5px!important;font-weight:500!important;letter-spacing:.01em!important;text-transform:none!important;opacity:1!important;color:color-mix(in srgb,var(--ink) 58%,transparent)!important;line-height:13px!important;padding:2px 8px 3px!important;white-space:nowrap;text-align:left}
+.c4 .spgl,.c5 .spgl,.ionly .spgl{display:none!important}
 
 .hdtogs{display:flex;flex-direction:column;align-items:flex-start;gap:3px;flex:none;margin-right:4px}
 .hdtogs .iotog{margin-right:0}
@@ -3443,7 +3457,7 @@ document.addEventListener('pointerdown',e=>{const t=e.target;if(!(t instanceof E
   if(cam?K:P)return;e.preventDefault();e.stopImmediatePropagation();roWarn()},true);
 
 /* ================= beta: comentarios del equipo y registro de errores ================= */
-const APP_VER='2026.12.11-1609';
+const APP_VER='2026.12.11-1620';
 const FB_KINDS=[['idea','Idea o sugerencia'],['error','Algo no funciona'],['duda','Tengo una duda'],['otro','Otro']];
 const fbCtx=()=>({space:st.space||'',app_version:APP_VER,lang:(typeof curLang==='function'?curLang():'')||document.documentElement.lang||'',ua:navigator.userAgent.slice(0,300),screen:innerWidth+'×'+innerHeight+' @'+(devicePixelRatio||1),url:location.origin+location.pathname});
 function fbQueue(){try{return JSON.parse(localStorage.getItem('take01.fbq')||'[]')}catch{return[]}}
@@ -4485,6 +4499,10 @@ function tbTapOpen(){const T=TBV.tap;TBV.tap=null;clearTimeout(TBV.tapT);if(!T||
   if(T.dbl&&!tjRO()){tjMenuHide();tbEditDlg(el.dataset.id);return}tjMenu(el.dataset.id,el)}
 document.addEventListener('click',e=>{if(TBV.tap&&e.target.closest&&e.target.closest('#tbw')){clearTimeout(TBV.tapT);TBV.tapT=setTimeout(tbTapOpen,TBV.tap.dbl?0:260)}});
 document.addEventListener('dblclick',e=>{const c=e.target.closest&&e.target.closest('#tbi .tbit');if(c&&!tjRO()){e.preventDefault();clearTimeout(TBV.tapT);TBV.tap=null;tjMenuHide();tbEditDlg(c.dataset.id)}});
+
+/* etiqueta corta de cada pestaña como texto (para poder escribirla sin mayúsculas) */
+function spShortSync(){$$('.space button[data-s],.prbtn[data-s]').forEach(b=>{let x=b.querySelector('.sps');if(!x){x=document.createElement('span');x.className='sps';x.setAttribute('data-notr','');x.setAttribute('aria-hidden','true');b.appendChild(x)}if(x.textContent!==b.dataset.s)x.textContent=b.dataset.s})}
+setTimeout(()=>{spShortSync();try{new MutationObserver(spShortSync).observe($('#bar')||document.body,{subtree:true,attributes:true,attributeFilter:['data-s']})}catch{}try{fitBar()}catch{}},50);
 
 /* ---------- tema: día, noche o automático ---------- */
 function themeSet(t,save){if(t!=='light'&&t!=='dark')t='auto';const R=document.documentElement;if(t==='auto')R.removeAttribute('data-theme');else R.setAttribute('data-theme',t);
