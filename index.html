@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="toma-build" content="dd8765bb68">
+<meta charset="utf-8"><meta name="toma-build" content="3dd0f04bad">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Take01</title>
@@ -627,6 +627,14 @@ body.acmode .sheet span{display:none}
 .tjpend{position:sticky;top:-22px;z-index:3;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-22px -26px 18px;padding:10px 26px;background:#fff4e0;border-bottom:1px solid #f0d3a2;font-size:13px;color:#7a4a00}.tjpend span{flex:1;min-width:220px}
 @media (max-width:700px){.tjpend{margin:-14px -14px 14px;padding:10px 14px;top:-14px}}
 .hlsub{margin:10px 0 4px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}.tbl-r{background:#e05252;color:#fff}.tbl-o{background:#ec8c2e;color:#fff}.tbl-y{background:#f2d04b;color:#3a2f00}.tbl-g{background:#47a46b;color:#fff}.tbl-b{background:#3f7fd6;color:#fff}.tbl-v{background:#8d5bd0;color:#fff}.tblcols{padding:12px 0 0}.tblcols .tjsw{width:26px;height:26px}
+/* tarjetas coloreadas: color completo, tono pastel */
+.tjc[class*="tjc-"],.tbc[class*="tjc-"],.tjm[class*="tjc-"]{--tbk:transparent;color:#1d1b18}
+.tjc-r:is(.tjc,.tbc,.tjm){background:#fbdcd9}.tjc-o:is(.tjc,.tbc,.tjm){background:#fde4cb}.tjc-y:is(.tjc,.tbc,.tjm){background:#fbf0bd}.tjc-g:is(.tjc,.tbc,.tjm){background:#d6efdc}.tjc-b:is(.tjc,.tbc,.tjm){background:#d8e6fa}.tjc-v:is(.tjc,.tbc,.tjm){background:#e7dcf6}
+.tjc[class*="tjc-"]{border:1px solid #0000001a;padding-top:12px}.tjm[class*="tjc-"]{border-left-color:transparent}
+.tjc[class*="tjc-"] textarea,.tjc[class*="tjc-"] .tjn,.tjc[class*="tjc-"] .tjh{color:#1d1b18}.tjc[class*="tjc-"] .tjlen,.tjc[class*="tjc-"] .tjch,.tjc[class*="tjc-"] .tjmore,.tjc[class*="tjc-"] .tjgrip{color:#5c574e}
+.tjc[class*="tjc-"] textarea:focus{background:#ffffff8c}
+.tbc[class*="tjc-"] .tbch b,.tjm[class*="tjc-"] b{background:#ffffff99}.tbc[class*="tjc-"] .tbsy{color:#3d3a34}.tbc[class*="tjc-"] .tbch,.tbc[class*="tjc-"] .tjmore{color:#5c574e}
+.tjm[class*="tjc-"] b{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:999px;padding:0 5px;box-sizing:border-box}
 .tjmadd{height:44px;border:2px dashed var(--line);border-radius:8px;background:transparent;color:var(--mute);font-size:20px;cursor:pointer}.tjmadd:hover{color:var(--ink);border-color:var(--mute)}
 @media (max-width:700px){.tjview{padding:14px}.tjgrid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}}
 
@@ -3435,7 +3443,7 @@ document.addEventListener('pointerdown',e=>{const t=e.target;if(!(t instanceof E
   if(cam?K:P)return;e.preventDefault();e.stopImmediatePropagation();roWarn()},true);
 
 /* ================= beta: comentarios del equipo y registro de errores ================= */
-const APP_VER='2026.12.11-1446';
+const APP_VER='2026.12.11-1609';
 const FB_KINDS=[['idea','Idea o sugerencia'],['error','Algo no funciona'],['duda','Tengo una duda'],['otro','Otro']];
 const fbCtx=()=>({space:st.space||'',app_version:APP_VER,lang:(typeof curLang==='function'?curLang():'')||document.documentElement.lang||'',ua:navigator.userAgent.slice(0,300),screen:innerWidth+'×'+innerHeight+' @'+(devicePixelRatio||1),url:location.origin+location.pathname});
 function fbQueue(){try{return JSON.parse(localStorage.getItem('take01.fbq')||'[]')}catch{return[]}}
