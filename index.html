@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="toma-build" content="48fc30a304">
+<meta charset="utf-8"><meta name="toma-build" content="30e8f67864">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Take01</title>
@@ -3664,7 +3664,7 @@ document.addEventListener('pointerdown',e=>{const t=e.target;if(!(t instanceof E
   if(cam?K:P)return;e.preventDefault();e.stopImmediatePropagation();roWarn()},true);
 
 /* ================= beta: comentarios del equipo y registro de errores ================= */
-const APP_VER='2026.12.11-2310';
+const APP_VER='2026.12.11-2320';
 const FB_KINDS=[['idea','Idea o sugerencia'],['error','Algo no funciona'],['duda','Tengo una duda'],['otro','Otro']];
 const fbCtx=()=>({space:st.space||'',app_version:APP_VER,lang:(typeof curLang==='function'?curLang():'')||document.documentElement.lang||'',ua:navigator.userAgent.slice(0,300),screen:innerWidth+'×'+innerHeight+' @'+(devicePixelRatio||1),url:location.origin+location.pathname});
 function fbQueue(){try{return JSON.parse(localStorage.getItem('take01.fbq')||'[]')}catch{return[]}}
@@ -5715,6 +5715,26 @@ sketchSVG=(f=>function(p,aspect,seed){const det=p&&(p.size==='PD'||p.size==='INS
   if(!D){const out=f.apply(this,arguments);return det?out:put(out,sbkAfter(p,W,H,night,null))}
   const keep=figureS;let out;figureS=()=>'';try{out=f.call(this,{...p,names:[],all:[],esc:''},aspect,seed)}finally{figureS=keep}
   const K=SBK_K[p.size]??.05,fig=sbkFigures(p,W,H,K,night);return put(out,(fig||'')+sbkAfter(p,W,H,night,fig==null?null:fig))})(sketchSVG);
+
+/* ---------- la lente del rayado y la de Puesta en escena son la misma ---------- */
+function lensSidOf(shotId){try{const p=sbPanels().find(x=>x.key==='sh:'+shotId);return p&&p.sc?p.sc.id:null}catch{return null}}
+/* rayado → puesta en escena: la cámara de ese plano en la planta */
+function lensToBlk(sh){if(!sh)return false;const sid=lensSidOf(sh.id),A=st.blk&&typeof st.blk==='object'?st.blk:null,B=A&&sid?A[sid]:null;if(!B||!Array.isArray(B.items))return false;
+  const ref=sh.cam||'A';B.setups=B.setups||{};let su=B.setups[sh.id];
+  if(!su){const base=B.items.find(i=>i.t==='cam'&&i.ref===ref);if(!base)return false;su=JSON.parse(JSON.stringify(base));B.setups[sh.id]=su}
+  if(su.ref!==ref)return false;su.lens=sh.lens||'';return true}
+/* puesta en escena → rayado: el plano elegido, o los planos de la escena que usan esa cámara sin una propia */
+function lensToShots(it){if(!it||it.t!=='cam')return false;const S=curScene();if(!S)return false;let n=0;
+  if(plShot){const sh=st.shots.find(x=>x.id===plShot);if(sh&&(sh.cam||'A')===it.ref){sh.lens=it.lens||'';n++}}
+  else{const B=curBlk();for(const x of sceneShots(S.id)){if((x.cam||'A')!==it.ref||(B&&B.setups&&B.setups[x.id]))continue;const sh=st.shots.find(y=>y.id===x.id);if(sh){sh.lens=it.lens||'';n++}}}
+  return n>0}
+const lensEv=e=>{const t=e.target;if(!t||!t.matches)return;
+  if(t.matches('#shots [data-k="lens"]')){if(lensToBlk(curShot()))changed(true);return}
+  if(t.matches('#plview [data-plk="lens"]')){let it=null;try{const B=curBlk();it=B&&itemsFor(B,plShot).find(i=>i.id===plItem)}catch{}if(lensToShots(it)){changed(true);try{renderShots();drawLines()}catch{}}}};
+document.addEventListener('input',lensEv);document.addEventListener('change',lensEv);
+/* si el rayado tiene una lente que no está en la lista, que aparezca igualmente en el menú de Puesta en escena */
+renderPlan=(f=>function(){const r=f.apply(this,arguments);try{const sel=$('#plview select[data-plk="lens"]');if(sel){const B=curBlk(),it=B&&itemsFor(B,plShot).find(i=>i.id===plItem);const v=it&&it.lens;
+  if(v&&![...sel.options].some(o=>o.value===v)){const o=document.createElement('option');o.value=v;o.textContent=v;sel.prepend(o)}if(v)sel.value=v}}catch{}return r})(renderPlan);
 
 /* ---------- tema: día, noche o automático ---------- */
 function themeSet(t,save){if(t!=='light'&&t!=='dark')t='auto';const R=document.documentElement;if(t==='auto')R.removeAttribute('data-theme');else R.setAttribute('data-theme',t);
