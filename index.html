@@ -1,11 +1,18 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta name="toma-build" content="5409865b42">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Take01</title>
-<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
+<meta name="theme-color" content="#2851d6">
+<meta name="description" content="Editor de guiones con formato estándar, separatas e informes.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" id="ati" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Take01">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -371,6 +378,72 @@ body.sbmode .status>*:not(#st-save):not(.sp){display:none}
 .langm button{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:7px;font-size:14px;color:inherit}
 .langm button:hover,.langm button[aria-checked=true]{background:rgba(127,127,127,.15)}.langm .lc{font-size:11px;font-weight:700;letter-spacing:.06em;opacity:.6;width:22px}.langm .ok{margin-left:auto;color:#2851d6}
 #langb .lb{display:inline!important;font-size:11px;font-weight:700;letter-spacing:.05em}
+.updbar{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:300;display:flex;align-items:center;gap:10px;background:#1b1c1e;color:#fff;padding:8px 8px 8px 16px;border-radius:12px;box-shadow:0 10px 30px #0005;font-size:14px;max-width:calc(100vw - 24px)}
+.updbar .btn:not(.pri){background:#ffffff1a;color:#fff;border-color:#ffffff33}
+#accb .lb{display:inline!important;font-size:12px;font-weight:600}
+#accb.in svg{display:none}#accb.in .lb{display:inline-grid!important;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.02em}
+.cseg{display:flex;gap:4px;background:rgba(127,127,127,.12);border-radius:9px;padding:3px;margin:4px 0 14px}
+.cseg button{all:unset;cursor:pointer;flex:1;text-align:center;padding:7px 10px;border-radius:7px;font-size:13.5px;font-weight:500}
+.cseg button[aria-selected=true]{background:var(--paper);box-shadow:0 1px 3px #0002}
+.cf{display:flex;flex-direction:column;gap:5px;margin:0 0 12px;font-size:13px}.cf>span{font-weight:600}
+.cf input,.cf select{font:inherit;font-size:15px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);min-width:0}
+.cf input:focus,.cf select:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.cf small{color:var(--mute);font-size:12px;line-height:1.4}
+.clink{all:unset;cursor:pointer;color:var(--acc);font-size:13px;margin:-2px 0 6px}.clink:hover{text-decoration:underline}
+.cerr{margin:8px 0 0;padding:9px 12px;border-radius:8px;background:light-dark(#fdecec,#3a2224);color:light-dark(#b3261e,#ffb4ab);font-size:13px}
+.cmail{font-weight:600;font-size:15px}
+.cacc section{margin:0 0 18px}.cacc h3{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.crow2{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.crow2 .cf{flex:1 1 200px;margin:0}
+.cprj{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:0 0 8px;background:var(--paper)}
+.cprj.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.cprj>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.cprj b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cprj small{color:var(--mute);font-size:12px}.cprj small i{font-style:normal}
+.cbtns{display:flex;gap:6px}.cdel{color:light-dark(#b3261e,#ffb4ab)}
+.cempty,.cload{color:var(--mute);font-size:14px}
+.robar{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 104px);transform:translateX(-50%);z-index:60;background:light-dark(#fff4d6,#3b3220);color:light-dark(#7a5200,#ffd98a);border:1px solid light-dark(#f0d48a,#6b5626);padding:6px 14px;border-radius:999px;font-size:12.5px;box-shadow:0 4px 14px #0002;pointer-events:none;max-width:calc(100vw - 24px)}
+.robar>span:first-child{font-weight:700}
+body:has(.modal:not([hidden])) .robar,body:has(#modal:not([hidden])) .robar,body:has(.tour) .robar,body:has(.tourask) .robar{display:none!important}
+#admb[hidden]{display:none!important}#admb .lb{display:inline!important;font-size:12px;font-weight:600}
+.cadm section{margin:0 0 20px}
+.ainv{display:flex;gap:10px;flex-wrap:wrap}.ainv .cf:first-child{flex:1 1 260px}.ainv .cf:last-child{flex:0 0 180px}
+.adeps{display:flex;flex-wrap:wrap;gap:6px}
+.achip{position:relative;display:inline-flex;align-items:center;cursor:pointer}.achip input{position:absolute;opacity:0;pointer-events:none}
+.achip span{padding:4px 10px;border:1px solid var(--line);border-radius:999px;font-size:12px;font-weight:500;background:var(--paper)}
+.achip input:checked+span{background:var(--accbg);border-color:var(--acc);color:var(--acc)}.achip input:focus-visible+span{outline:2px solid var(--acc)}
+.arow{display:flex;justify-content:flex-end;margin-top:6px}
+.atw{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.atab{border-collapse:collapse;width:100%;font-size:13px}.atab th,.atab td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle;text-align:left}
+.atab tr:last-child td{border-bottom:0}.atab th{font-size:11px;font-weight:600;color:var(--mute);vertical-align:bottom}
+.atab th.arot{height:118px;width:30px;padding:4px 2px}.atab th.arot span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;display:inline-block}
+.atab td.ack{text-align:center}.atab td.ack input{width:17px;height:17px;accent-color:var(--acc)}
+#aipj[hidden]{display:none}.apj{margin-top:8px}.apj>span{display:block;font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}.achip.atk{opacity:.55;cursor:not-allowed}.achip small{margin-left:4px;font-size:10.5px;color:var(--mute)}.aper{min-width:300px}.aper .adeps{gap:4px}.aper b{font-weight:600}.aper small{display:block;color:var(--mute);font-size:11.5px;margin:1px 0 6px}.ayou{font-style:normal;color:var(--mute);font-size:12px}
+.aper .achip span{font-size:10.5px;padding:2px 7px}
+.atab select{max-width:140px;font:inherit;font-size:13px;padding:5px 6px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink)}
+.aact{padding-right:10px!important}.aactw{display:flex;flex-direction:column;gap:4px}.aactw .btn{white-space:nowrap}
+.rolock input,.rolock select,.rolock textarea,.rolock button:not(.rofree){opacity:.55;cursor:not-allowed}
+.rolock svg,.rolock canvas,.rolock img{opacity:.92}
+.rohide{display:none!important}[data-space].rohid{opacity:.35;cursor:not-allowed}
+body.ro-noselect #ed,body.ro-noselect #page,body.ro-noselect #sheets{-webkit-user-select:none!important;user-select:none!important;cursor:default}
+#ctxbar [data-rolk]{opacity:.4;cursor:not-allowed}
+.btn.busy{opacity:.6;pointer-events:none}
+.dtab .ccl{display:inline-flex;margin-right:5px;color:var(--acc);vertical-align:-2px}
+.fbb{position:relative}.fbbeta{position:absolute;top:-3px;right:-8px;font-size:8.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:var(--acc);color:#fff;border-radius:6px;padding:1px 4px;line-height:1.3;pointer-events:none}
+.fbk{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.fbbd .fld{display:flex;flex-direction:column;gap:6px;margin:0 0 14px}
+.fbbd textarea,.fbbd input[type=email]{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px}
+.fbbd .chk{display:flex;align-items:flex-start;gap:10px;margin:0 0 10px;line-height:1.4}.fbbd .chk input{margin-top:2px;flex:none}
+.fbbd input[type=file]{font-size:13px;padding:8px 10px;border-radius:10px;width:100%;box-sizing:border-box}
+.ctrm{display:flex;align-items:flex-start;gap:8px;margin:12px 0 0;font-size:13px;line-height:1.45}.ctrm input{margin-top:3px;flex:none}
+.fbnote{margin:6px 0 0;color:var(--mute);font-size:12.5px}
+.cdelacc ul{margin:4px 0 12px;padding-left:20px}.cwarn{background:#f5a62322;border-radius:8px;padding:8px 10px}.cdanger{background:#c0392b!important;border-color:#c0392b!important}
+.rtav{display:flex;align-items:center;margin:0 8px 0 4px}.rtav[hidden]{display:none}
+.rtp{width:26px;height:26px;border-radius:50%;background:var(--pc,#888);color:#fff;display:grid;place-items:center;font-size:10.5px;font-weight:700;letter-spacing:.02em;border:2px solid var(--paper,#fff);margin-left:-6px;box-shadow:0 1px 3px #0002;cursor:default}
+.rtp:first-child{margin-left:0}.rtp.more{background:var(--mute,#888)}
+.rted{position:fixed;right:16px;top:calc(env(safe-area-inset-top) + 104px);z-index:55;display:flex;align-items:center;gap:6px;background:var(--paper);color:var(--ink);border:1px solid var(--line);box-shadow:0 6px 20px #0002;border-radius:999px;padding:6px 14px;font-size:12.5px}
+.rted[hidden]{display:none}.rted span[data-notr]{font-weight:700}
+.rtdot{width:8px;height:8px;border-radius:50%;background:#2fb36a;box-shadow:0 0 0 3px #2fb36a33;animation:rtpu 1.6s infinite}
+@keyframes rtpu{50%{box-shadow:0 0 0 6px #2fb36a11}}
+body:has(#modal:not([hidden])) .rted,body:has(.tour) .rted{display:none!important}
 .tipf .clink{all:unset;cursor:pointer;color:var(--acc)}.tipf .clink:hover{text-decoration:underline}
 .tour{position:fixed;inset:0;z-index:200}
 .tourspot{position:fixed;border-radius:10px;box-shadow:0 0 0 9999px rgba(10,14,30,.25),0 0 0 2px var(--acc) inset;transition:all .28s ease;pointer-events:none}
@@ -1002,10 +1075,13 @@ kbd{font:12px "IBM Plex Sans",sans-serif;background:var(--paper);border:1px soli
   <button class="tb more" data-a="more" aria-haspopup="true" title="Más opciones"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg><span class="lb">Más</span></button>
   <button class="tb" data-a="prefs" title="Ajustes de Enter (⌘,)"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
   <button class="tb" data-a="keys" title="Atajos de teclado (⌘/)"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button>
+  <button class="tb" id="admb" title="Administración del proyecto" hidden><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.9-3.2 3.2-4.8 6-4.8s5.1 1.6 6 4.8"/><path d="M15.5 5.6a3.2 3.2 0 0 1 0 5.8M18 14.9c1.5.7 2.5 2.2 3 4.6"/></svg><span class="lb">Equipo</span></button>
+  <button class="tb" id="accb" title="Cuenta y nube" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.8 4-5.6 7.5-5.6s6.3 1.8 7.5 5.6"/></svg><span class="lb">Entrar</span></button>
   <button class="tb" id="langb" title="Idioma" aria-haspopup="menu"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg><span class="lb" data-notr>ES</span></button>
   <button class="tb" id="helpb" title="Ayuda" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button>
   <button class="tb" id="inst" hidden></button>
 </header>
+<div class="robar" id="robar" role="status" hidden></div>
 <div class="ctxbar" id="ctxbar" role="toolbar" aria-label="Herramientas de la sección"><div class="ctxg" id="ctxg"></div><div class="ctxg" id="ctxd" hidden></div></div>
 <nav class="tabsbar" id="tabsbar" aria-label="Guiones abiertos"></nav>
 <div class="main" id="main">
@@ -1087,7 +1163,7 @@ function setH(d,h){d.innerHTML=runsHTML(hRuns(h));if(!d.textContent)setTxt(d,'')
 function reflow(el){const rs=runsOf(el);el.innerHTML=runsHTML(rs);if(!el.textContent)setTxt(el,'')}
 function needsClean(n){return[...n.querySelectorAll('*')].some(e=>!['B','I','BR'].includes(e.tagName)||e.attributes.length)}
 function setTxt(d,x){d.textContent=x||'';if(!x)d.appendChild(document.createElement('br'))}
-function txt(d){return d.textContent.replace(/ /g,' ')}
+function txt(d){return d.textContent.replace(/\u00a0/g,' ')}
 function blocks(){return [...ed.children].map(d=>({t:d.dataset.t||'a',x:txt(d),id:d.dataset.id,h:fmtOf(d)}))}
 function render(bs){ed.textContent='';for(const b of (bs.length?bs:[{t:'s',x:''}]))ed.appendChild(mk(b.t,b.x,b.id,b.h))}
 function normalize(){
@@ -1439,31 +1515,25 @@ async function reportPDF(rep){
   for(const row of rep.rows){const cells=row.map((v,k)=>pdf.splitTextToSize(String(v),cw[k]-8));const h=Math.max(...cells.map(c=>c.length))*11+6;if(y+h>H-M){pdf.addPage();y=M+10;head()}let x=M;cells.forEach((c,k)=>{pdf.text(c,rep.r[k]?x+cw[k]-4:x,y,{align:rep.r[k]?'right':'left'});x+=cw[k]});pdf.setDrawColor(225);pdf.line(M,y+h-9,W-M,y+h-9);y+=h}
   return pdf;
 }
-const toCSV=rep=>'﻿'+[rep.cols,...rep.rows].map(r=>r.map(v=>{v=String(v);return/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\r\n');
+const toCSV=rep=>'\ufeff'+[rep.cols,...rep.rows].map(r=>r.map(v=>{v=String(v);return/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\r\n');
 
 /* ---------- guardar archivos (app de Mac: disco; navegador: descarga) ---------- */
 const DIR='~/Documents/Toma Uno';
-const slug=s=>(s||'guion').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,' ')||'guion';
+const slug=s=>(s||'guion').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,' ')||'guion';
 async function hasFS(ask){if(!desk?.fs)return false;try{let s=await desk.permissions.state('full-access');
   if(s==='prompt'&&ask){try{s=(await desk.permissions.request(['full-access']))['full-access']}catch(e){if(/ENOTSUP/.test(e.message))toast('Haz clic dentro de la ventana de Take01 y vuelve a intentarlo para dar permiso de guardado.');}}
   diskChip(s);return s==='granted'}catch{return false}}
 function diskChip(s){const b=$('#ch-disk');if(!b||!desk?.fs)return;b.hidden=s==='granted';b.textContent=s==='denied'?'Guardado en disco desactivado · Activar':'Permitir guardar en disco'}
-async function writeOut(name,data,{open=false}={}){
-  // data: string | Uint8Array | Blob
-  if(await hasFS()){
-    try{await desk.fs.mkdir(DIR,{recursive:true});const p=DIR+'/'+name;
-      if(data instanceof Blob)data=new Uint8Array(await data.arrayBuffer());
-      await desk.fs.writeFile(p,data,typeof data==='string'?'utf8':undefined);
-      toast('Guardado en Documentos › Toma Uno › '+name,'Mostrar',()=>desk.shell.showItemInFolder(p).catch(()=>{}));
-      if(open)desk.shell.openPath(p).catch(()=>{});return p}
-    catch(e){if(!/EPERM|ENOTSUP/.test(e.message)){toast('No se pudo guardar: '+e.message);return null}}
+const MIME={pdf:'application/pdf',fdx:'application/xml',fountain:'text/plain',txt:'text/plain',csv:'text/csv'};
+async function writeOut(name,data){
+  const ext=name.split('.').pop().toLowerCase(),type=MIME[ext]||'application/octet-stream';
+  const blob=data instanceof Blob?data:new Blob([data],{type});
+  if(window.showSaveFilePicker){
+    try{const h=await showSaveFilePicker({suggestedName:name,types:[{description:ext.toUpperCase(),accept:{[type]:['.'+ext]}}]});const w=await h.createWritable();await w.write(blob);await w.close();toast('Guardado: '+h.name);return h}
+    catch(e){if(e.name==='AbortError')return null}
   }
-  if(!dl&&desk?.fs){toast('Take01 necesita permiso para guardar en disco. Pulsa «Permitir guardar en disco» abajo.');return null}
-  if(!dl){toast('Este entorno no permite descargar archivos. Instala Take01 como app de Mac para guardar en disco.');return null}
-  const ext=name.split('.').pop().toLowerCase();let fn=name,payload=data;
-  if(!['pdf','txt','csv','md','html','json','zip'].includes(ext)){const bytes=typeof data==='string'?new TextEncoder().encode(data):data instanceof Blob?new Uint8Array(await data.arrayBuffer()):data;payload=new Blob([zip([{name,data:bytes}])]);fn=name.replace(/\.[^.]+$/,'')+'.'+ext+'.zip'}
-  try{await dl.save({filename:fn,data:payload});toast(fn===name?'Descargado: '+fn:'Descargado '+fn+' (descomprímelo para obtener el .'+ext+')');return fn}
-  catch(e){if(e?.code!=='declined')toast('No se pudo descargar ('+(e?.code||e)+')');return null}
+  const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);
+  toast('Descargado: '+name);return name;
 }
 function zip(files){
   const crcT=new Uint32Array(256).map((_,n)=>{let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;return c>>>0});
@@ -1576,21 +1646,20 @@ document.addEventListener('dragover',e=>{if([...(e.dataTransfer?.items||[])].som
 document.addEventListener('drop',e=>{const f=e.dataTransfer?.files?.[0];if(!f)return;e.preventDefault();if(/\.(pdf|fdx|fountain|txt|md|spmd)$/i.test(f.name))openFile(f);else toast('Arrastra un guion en PDF, .fdx o .fountain')});
 
 /* ---------- documento: nuevo / abrir / guardar ---------- */
-function load(d,path=null){st.name=d.name||'';st.meta={...st.meta,title:'',author:'',source:'',draft:'',contact:'',credit:'Escrito por',...(d.meta||{})};st.path=path;render(d.blocks||[]);loadShots(d);if(d.extra)applyExtra(d.extra);hist=[];hi=-1;commit();st.dirty=false;title();refresh();setCaret(0,0);scr.scrollTop=0}
+let fileHandle=null;
+function load(d,path=null){st.name=d.name||'';fileHandle=null;st.meta={...st.meta,title:'',author:'',source:'',draft:'',contact:'',credit:'Escrito por',...(d.meta||{})};st.path=path;render(d.blocks||[]);loadShots(d);if(d.extra)applyExtra(d.extra);hist=[];hi=-1;commit();st.dirty=false;title();refresh();setCaret(0,0);scr.scrollTop=0}
 function importText(name,s,path){if(st.dirty||st.path)newTab();try{const isF=/\.fdx$/i.test(name)||/<FinalDraft[\s>]/i.test(s.slice(0,2000));if(isF&&!/\.fdx$/i.test(name))name=name.replace(/(\.fdx)?\.[^.]*$/i,'')+'.fdx';const d=isF?fromFDX(s):parseFountain(s);if(!d.blocks.length)throw new Error('No se encontró texto de guion');d.name=name.replace(/(\.fdx)?\.[^.]+$/i,'');load(d,path);toast(d.extra?'Abierto con todos sus espacios: '+name:'Abierto: '+name)}catch(e){toast(e.message)}}
 async function doSave(as){
-  if(await hasFS(true)){
-    let p=st.path;if(p&&!as&&st.name&&p.split('/').pop()!==fileBase()+'.fdx'){const np=DIR+'/'+fileBase()+'.fdx';try{if(await desk.fs.exists(p)&&!(await desk.fs.exists(np)))await desk.fs.rename(p,np)}catch{}p=np}if(as||!p){const nm=await ask('Guardar guion','Nombre del archivo',fileBase());if(!nm)return;st.name=nm.replace(/\.fdx$/i,'');p=DIR+'/'+fileBase()+'.fdx'}
-    try{await desk.fs.mkdir(DIR,{recursive:true});await desk.fs.writeFile(p,toFDX(await packExtra()),'utf8');st.path=p;st.dirty=false;title();refresh();toast('Guardado: '+p.split('/').pop(),'Mostrar',()=>desk.shell.showItemInFolder(p).catch(()=>{}));return}
-    catch(e){if(!/EPERM|ENOTSUP/.test(e.message)){toast('No se pudo guardar: '+e.message);return}}
-  }
-  const r=await writeOut(fileBase()+'.fdx',toFDX(await packExtra()));if(r){st.dirty=false;title()}
+  const data=toFDX(await packExtra());
+  if(fileHandle&&!as){try{const w=await fileHandle.createWritable();await w.write(new Blob([data],{type:'application/xml'}));await w.close();st.path=fileHandle.name;st.dirty=false;title();refresh();toast('Guardado: '+fileHandle.name);return}catch(e){if(e.name==='AbortError')return}}
+  const r=await writeOut(fileBase()+'.fdx',data);
+  if(r){if(typeof r==='object'){fileHandle=r;st.path=r.name;st.name=r.name.replace(/\.fdx$/i,'')}st.dirty=false;title();refresh()}
 }
 async function doOpen(){
-  if(await hasFS(true)){
-    let files=[];try{await desk.fs.mkdir(DIR,{recursive:true});files=(await desk.fs.readdir(DIR)).filter(f=>f.isFile&&/\.(fdx|fountain|pdf)$/i.test(f.name)).map(f=>f.name).sort()}catch(e){if(/EPERM/.test(e.message))return $('#fileIn').click()}
-    modal(`<h2>Abrir guion</h2><p class="sub">Documentos › Toma Uno</p><div class="bd"><div class="sl">${files.length?files.map(f=>`<label style="grid-template-columns:1fr;cursor:pointer" data-f="${esc(f)}"><span style="text-transform:none">${esc(f)}</span></label>`).join(''):'<p class="empty">No hay guiones guardados todavía.</p>'}</div></div><div class="ft"><button class="btn" data-x="pick">Otro archivo…</button><button class="btn" data-x="close">Cancelar</button></div>`);
-    $('#dlg').onclick=async e=>{const f=e.target.closest('[data-f]');if(f){closeModal();const p=DIR+'/'+f.dataset.f;if(/\.pdf$/i.test(p)){importPDF(await desk.fs.readFile(p),f.dataset.f);return}importText(f.dataset.f,await desk.fs.readFile(p,'utf8'),/\.fdx$/i.test(p)?p:null)}if(e.target.dataset.x==='pick'){closeModal();$('#fileIn').click()}};return}
+  if(window.showOpenFilePicker&&!isTouchDev()){
+    try{const [h]=await showOpenFilePicker({multiple:false,excludeAcceptAllOption:false,types:[{description:'Guiones (.fdx, .fountain, .txt, .pdf)',accept:{'application/xml':['.fdx'],'text/plain':['.fountain','.txt','.md','.spmd'],'application/pdf':['.pdf']}}]});const f=await h.getFile();const isF=await openFile(f);if(isF)fileHandle=h;return}
+    catch(e){if(e.name==='AbortError')return}
+  }
   $('#fileIn').click();
 }
 $('#fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;openFile(f)};
@@ -1614,7 +1683,7 @@ function dlgTitle(){const m=st.meta;
   $('#m-ok').onclick=()=>{for(const k of ['title','credit','author','source','draft','contact'])st.meta[k]=$('#m-'+k).value.trim();closeModal();changed(true);toast('Portada actualizada')};
 }
 function dlgExport(){
-  modal(`<h2>Exportar</h2><p class="sub">${desk?.fs?'Se guarda en Documentos › Toma Uno.':'Se descarga en tu equipo. Los .fdx y .fountain se entregan dentro de un .zip en el navegador; en la app de Mac se guardan directamente.'}</p><div class="bd"><div class="opts">
+  modal(`<h2>Exportar</h2><p class="sub">${window.showSaveFilePicker?'Eliges la carpeta y el nombre al exportar.':'El archivo se descarga en tu carpeta de Descargas.'}</p><div class="bd"><div class="opts">
   <label class="opt"><input type="radio" name="fmt" value="pdf" checked><b>PDF del guion</b><small>Formato estándar de la industria, Courier 12, numerado</small></label>
   <label class="opt"><input type="radio" name="fmt" value="fdx"><b>Final Draft (.fdx)</b><small>Para abrirlo en Final Draft u otros programas compatibles</small></label>
   <label class="opt"><input type="radio" name="fmt" value="fountain"><b>Fountain (.fountain)</b><small>Texto plano para Highland, WriterSolo, Slugline…</small></label>
@@ -3234,6 +3303,673 @@ $('#langb').addEventListener('click',e=>{e.stopPropagation();langMenu()});
 setTimeout(()=>{const noTr=f=>async function(...a){trPdfOff++;try{return await f.apply(this,a)}finally{trPdfOff--}};try{buildPDF=noTr(buildPDF)}catch{}try{linedPDF=noTr(linedPDF)}catch{}try{quickPDF=noTr(quickPDF)}catch{}
   try{['text','splitTextToSize','getTextWidth'].forEach(n=>{const f=CanvasPDF.prototype[n];if(typeof f==='function')CanvasPDF.prototype[n]=function(t,...a){return f.call(this,trP(t),...a)}})}catch{}},0);
 i18nMap();setTimeout(()=>setLang(LANG,true),0);
+/* ---------- nube (cuentas y proyectos en Supabase) ---------- */
+const SB_URL='https://ksafsmsumsmiiiftcmvr.supabase.co',SB_KEY='sb_publishable_wyBYpWXQxwqbfAC9Z-Jggw_pthUj-Xj';
+const SB_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
+const DEPTS=[['guion','Guion'],['direccion','Equipo de dirección'],['foto','Dirección de fotografía'],['arte','Dirección de arte'],['vestuario','Vestuario'],['maquillaje','Maquillaje y peluquería'],['produccion','Producción'],['reparto','Reparto']];
+const AREAS=[['guion','Guion'],['rayado','Guion rayado'],['storyboard','Guion gráfico'],['puesta','Puesta en escena'],['camaras','Cámaras'],['iluminacion','Iluminación'],['arte','Arte'],['vestuario','Vestuario'],['maquillaje','Maquillaje y peluquería'],['proyecto','Ficha del proyecto'],['plan','Plan de rodaje']];
+const ALL_AREAS=['guion','rayado','storyboard','puesta','camaras','iluminacion','arte','vestuario','maquillaje','proyecto','plan','interpretacion'];
+const PERM_AREAS=()=>[...AREAS,['interpretacion','Interpretación']];
+const DEPT_AREAS={guion:['guion'],direccion:ALL_AREAS,foto:['iluminacion','camaras','rayado'],arte:['arte'],vestuario:['vestuario'],maquillaje:['maquillaje'],produccion:ALL_AREAS,reparto:['interpretacion']};
+const deptName=k=>(DEPTS.find(d=>d[0]===k)||[,''])[1];
+const areaName=k=>(PERM_AREAS().find(d=>d[0]===k)||[,k])[1];
+let sbc=null,sbUser=null,sbProf=null,sbLoading=null,cState='ok',cErr='';
+DOCF.push('cloud');
+function sbLoad(){if(sbc)return Promise.resolve(sbc);if(sbLoading)return sbLoading;
+  sbLoading=new Promise((res,rej)=>{const go=()=>{try{sbc=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'take01.auth'}});
+      sbc.auth.onAuthStateChange((ev,ses)=>{sbUser=ses?.user||null;if(!sbUser)sbProf=null;accUI();if(ev==='PASSWORD_RECOVERY')setTimeout(cloudNewPass,60);if(sbUser&&!sbProf)cloudProfile()});
+      res(sbc)}catch(e){sbLoading=null;rej(e)}};
+    if(window.supabase?.createClient)return go();
+    const s=document.createElement('script');s.src=SB_LIB;s.crossOrigin='anonymous';s.onload=go;s.onerror=()=>{s.remove();sbLoading=null;rej(new Error('net'))};document.head.appendChild(s)});
+  return sbLoading}
+async function cloudProfile(){if(!sbc||!sbUser)return null;try{const{data}=await sbc.from('profiles').select('*').eq('id',sbUser.id).maybeSingle();sbProf=data||{nombre:sbUser.user_metadata?.nombre||'',departamento:sbUser.user_metadata?.departamento||''};accUI()}catch{}return sbProf}
+function initials(n){const p=String(n||'').trim().split(/\s+/).filter(Boolean);return((p[0]||'?')[0]+(p.length>1?p[p.length-1][0]:'')).toUpperCase()}
+function accUI(){const b=$('#accb');if(!b)return;const lb=b.querySelector('.lb');
+  if(sbUser){const n=sbProf?.nombre||sbUser.user_metadata?.nombre||sbUser.email;b.classList.add('in');lb.textContent=initials(n);lb.setAttribute('data-notr','');b.title='Cuenta y nube'}
+  else{b.classList.remove('in');lb.removeAttribute('data-notr');lb.textContent='Entrar';b.title='Cuenta y nube'}}
+const cErrMsg=e=>{const m=String(e?.message||e||'');
+  if(/invalid login credentials/i.test(m))return'Email o contraseña incorrectos';
+  if(/not confirmed/i.test(m))return'Todavía no has confirmado tu email. Revisa tu correo.';
+  if(/already registered|already exists/i.test(m))return'Ya existe una cuenta con ese email';
+  if(/at least 6|password.*(short|length)|weak/i.test(m))return'La contraseña debe tener al menos 6 caracteres';
+  if(/rate limit|too many|security purposes/i.test(m))return'Demasiados intentos. Espera unos minutos y vuelve a probar.';
+  if(/failed to fetch|network|net$/i.test(m))return'No se puede conectar con la nube. Comprueba la conexión.';
+  return m};
+function cErrShow(e){const p=$('#cerr');if(!p)return toast(cErrMsg(e));const m=cErrMsg(e);p.innerHTML='';const sp=document.createElement('span');sp.textContent=m;if(m===String(e?.message||e))sp.setAttribute('data-notr','');p.appendChild(sp);p.hidden=false}
+const busyBtn=(b,on)=>{if(b){b.disabled=on;b.classList.toggle('busy',on)}};
+async function cloudDlg(){if(!sbc&&navigator.onLine===false)return toast('No se puede conectar con la nube. Comprueba la conexión.');
+  try{await sbLoad()}catch{return toast('No se puede conectar con la nube. Comprueba la conexión.')}
+  const{data}=await sbc.auth.getSession();sbUser=data.session?.user||null;accUI();
+  if(sbUser)accountDlg();else authDlg('in')}
+const deptOpts=sel=>DEPTS.map(([k,n])=>`<option value="${k}"${k===sel?' selected':''}>${n}</option>`).join('');
+function authDlg(mode,email){const up=mode==='up';
+  modal(`<h2>Cuenta y nube</h2><p class="sub">Accede a tus proyectos en la nube y trabaja en equipo.</p>
+  <div class="bd cauth"><div class="cseg" role="tablist"><button role="tab" aria-selected="${!up}" data-cm="in">Entrar</button><button role="tab" aria-selected="${up}" data-cm="up">Crear cuenta</button></div>
+  <form id="cform" autocomplete="on">
+  ${up?`<label class="cf"><span>Nombre y apellidos</span><input id="cnm" autocomplete="name" required></label>`:''}
+  <label class="cf"><span>Email</span><input id="cem" type="email" autocomplete="email" required value="${esc(email||'')}"></label>
+  <label class="cf"><span>Contraseña</span><input id="cpw" type="password" minlength="6" autocomplete="${up?'new-password':'current-password'}" required>${up?'<small>Mínimo 6 caracteres</small>':''}</label>
+  ${up?`<label class="cf"><span>Departamento</span><select id="cdp">${deptOpts((()=>{try{return localStorage.getItem('take01.dept')||'guion'}catch{return'guion'}})())}</select><small>Tu departamento decide qué espacios podrás editar en los proyectos a los que te inviten. El administrador del proyecto puede cambiarlo.</small></label>
+  <label class="chk ctrm"><input type="checkbox" id="ctrm" required> <span>He leído y acepto las <a href="${LEGAL_URL}#condiciones" target="_blank" rel="noopener">Condiciones de uso</a> y la <a href="${LEGAL_URL}#privacidad" target="_blank" rel="noopener">Política de privacidad</a>.</span></label>`:`<button type="button" class="clink" id="cfgt">¿Has olvidado la contraseña?</button>`}
+  <p class="cerr" id="cerr" hidden></p><button type="submit" hidden></button></form></div>
+  <div class="ft"><button class="btn" data-x="close">Cancelar</button><button class="btn pri" id="cgo">${up?'Crear cuenta':'Entrar'}</button></div>`);
+  $$('#dlg [data-cm]').forEach(b=>b.onclick=()=>authDlg(b.dataset.cm,$('#cem')?.value));
+  const go=async e=>{e&&e.preventDefault();const f=$('#cform');if(!f.reportValidity())return;const b=$('#cgo');busyBtn(b,true);$('#cerr').hidden=true;
+    const em=$('#cem').value.trim(),pw=$('#cpw').value;
+    try{if(up){const nombre=$('#cnm').value.trim(),departamento=$('#cdp').value;
+        const{data,error}=await sbc.auth.signUp({email:em,password:pw,options:{data:{nombre,departamento,terms_v:'2026-12-10',terms_at:new Date().toISOString()},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
+        if(data.session){sbUser=data.session.user;await cloudProfile();toast('Cuenta creada');accountDlg()}else checkMail(em)}
+      else{const{data,error}=await sbc.auth.signInWithPassword({email:em,password:pw});if(error)throw error;sbUser=data.user;await cloudProfile();accountDlg()}}
+    catch(err){busyBtn(b,false);cErrShow(err)}};
+  $('#cform').onsubmit=go;$('#cgo').onclick=go;
+  const fg=$('#cfgt');if(fg)fg.onclick=async()=>{const em=$('#cem').value.trim();if(!em||!$('#cem').checkValidity()){cErrShow('Escribe tu email');$('#cem').focus();return}
+    try{const{error}=await sbc.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});if(error)throw error;toast('Te hemos enviado un email para cambiar la contraseña.')}catch(err){cErrShow(err)}};
+  setTimeout(()=>($('#cnm')||($('#cem').value?$('#cpw'):$('#cem')))?.focus(),40)}
+function checkMail(em){modal(`<h2>Revisa tu correo</h2><div class="bd"><p class="cmail"><span data-notr>${esc(em)}</span></p><p>Te hemos enviado un email para confirmar la cuenta. Pulsa el enlace que contiene y después entra aquí con tu email y contraseña.</p></div>
+  <div class="ft"><button class="btn pri" id="cback">Entrar</button></div>`);$('#cback').onclick=()=>authDlg('in',em)}
+function cloudNewPass(){modal(`<h2>Nueva contraseña</h2><div class="bd"><form id="cform"><label class="cf"><span>Nueva contraseña</span><input id="cpw" type="password" minlength="6" autocomplete="new-password" required><small>Mínimo 6 caracteres</small></label><p class="cerr" id="cerr" hidden></p></form></div>
+  <div class="ft"><button class="btn" data-x="close">Cancelar</button><button class="btn pri" id="cgo">Guardar</button></div>`);
+  const go=async e=>{e&&e.preventDefault();if(!$('#cform').reportValidity())return;try{const{error}=await sbc.auth.updateUser({password:$('#cpw').value});if(error)throw error;closeModal();toast('Contraseña cambiada')}catch(err){cErrShow(err)}};
+  $('#cform').onsubmit=go;$('#cgo').onclick=go}
+const cloudCur=()=>st.cloud&&st.cloud.id?st.cloud:null;
+const canArea=(c,a)=>!!c&&(c.rol==='admin'||(c.permisos||[]).includes(a));
+function permHTML(m){const pj=(m.personajes||[]).length?` · <span>Personaje:</span> <i data-notr>${esc(m.personajes.join(', '))}</i>`:'';return permHTML0(m)+pj}
+function permHTML0(m){if(m.rol==='admin')return'<span>Administración</span>';const p=(m.permisos||[]);return p.length?'<span>Puedes editar:</span> '+p.map(a=>'<i>'+esc(areaName(a))+'</i>').join(', '):'<span>Solo lectura</span>'}
+async function accountDlg(){if(!sbUser)return authDlg('in');
+  modal(`<h2>Tu cuenta</h2><div class="bd"><p class="cload">Cargando…</p></div><div class="ft"><button class="btn" data-x="close">Cerrar</button></div>`,true);
+  if(!sbProf)await cloudProfile();
+  const[mr,ir]=await Promise.all([sbc.from('project_members').select('*,projects(titulo,created_at)').eq('user_id',sbUser.id),
+    sbc.rpc('my_invitations').then(r=>r.error?sbc.from('invitations').select('*').is('accepted_at',null).ilike('email',sbUser.email):r)]);
+  if($('#modal').hidden)return;
+  if(mr.error){$('#dlg .bd').innerHTML='<p class="cerr" id="cerr"></p>';return cErrShow(mr.error)}
+  const mem=(mr.data||[]).sort((a,b)=>String(a.projects?.titulo||'').localeCompare(String(b.projects?.titulo||''),'es')),inv=ir.data||[];
+  const cc=cloudCur(),p=sbProf||{};
+  modal(`<h2>Tu cuenta</h2><p class="sub"><span data-notr>${esc(sbUser.email)}</span></p>
+  <div class="bd cacc">
+   <section><h3>Mi perfil</h3><div class="crow2"><label class="cf"><span>Nombre y apellidos</span><input id="cpn" value="${esc(p.nombre||'')}" autocomplete="name"></label>
+   <label class="cf"><span>Departamento</span><select id="cpd">${deptOpts(p.departamento||'guion')}</select></label><button class="btn" id="cpsave">Guardar</button></div></section>
+   ${inv.length?`<section><h3>Invitaciones pendientes</h3>${inv.map(i=>`<div class="cprj"><div>${i.titulo?`<b data-notr>${esc(i.titulo)}</b>`:'<b>Te han invitado a un proyecto</b>'}<small>${i.invitado_por?`<span>Te invita</span> <i data-notr>${esc(i.invitado_por)}</i> · `:''}${permHTML(i)}</small></div><button class="btn pri sm" data-cinv="${i.id}">Aceptar</button></div>`).join('')}</section>`:''}
+   <section><h3>Proyectos en la nube</h3>${mem.length?mem.map(m=>`<div class="cprj${cc&&cc.id===m.project_id?' on':''}"><div><b data-notr>${esc(m.projects?.titulo||'Sin título')}</b><small>${permHTML(m)}</small></div>
+     <span class="cbtns">${m.rol==='admin'?`<button class="btn sm cdel" data-cdel="${m.project_id}" title="Eliminar de la nube">Eliminar</button><button class="btn sm" data-cadm="${m.project_id}">Equipo</button>`:''}<button class="btn sm pri" data-copen="${m.project_id}">Abrir</button></span></div>`).join(''):'<p class="cempty">Todavía no tienes proyectos en la nube.</p>'}</section>
+   <section><h3>Tus datos</h3><p class="note">Descarga una copia de todo lo que Take01 guarda sobre ti, o elimina tu cuenta.</p><div class="cbtns"><button class="btn sm" id="cexport">Descargar mis datos</button><button class="btn sm cdel" id="cdelacc">Eliminar mi cuenta</button></div></section>
+  </div>
+  <div class="ft"><button class="btn" id="cout">Cerrar sesión</button><span style="flex:1"></span>${cc?`<button class="btn" id="creload">Recargar desde la nube</button>`:`<button class="btn" id="cup">Subir este guion a la nube</button>`}<button class="btn pri" data-x="close">Cerrar</button></div>`,true);
+  $('#cpsave').onclick=async()=>{const nombre=$('#cpn').value.trim(),departamento=$('#cpd').value;const{error}=await sbc.from('profiles').update({nombre,departamento}).eq('id',sbUser.id);if(error)return toast(cErrMsg(error));sbProf={...sbProf,nombre,departamento};accUI();toast('Perfil guardado')};
+  $('#cout').onclick=async()=>{await cloudSync();await sbc.auth.signOut();sbUser=null;sbProf=null;accUI();closeModal();toast('Sesión cerrada')};
+  const up=$('#cup');if(up)up.onclick=()=>cloudUpload(up);
+  $('#cexport').onclick=()=>myDataExport($('#cexport'));$('#cdelacc').onclick=()=>myAccountDelete(mem);
+  const rl=$('#creload');if(rl)rl.onclick=async()=>{const c=cloudCur();closeModal();if(c){await cloudSync();cloudOpen(c.id,true)}};
+  $$('#dlg [data-cadm]').forEach(b=>b.onclick=()=>adminDlg(b.dataset.cadm));
+  $$('#dlg [data-copen]').forEach(b=>b.onclick=()=>{closeModal();cloudOpen(b.dataset.copen)});
+  $$('#dlg [data-cinv]').forEach(b=>b.onclick=async()=>{busyBtn(b,true);const{error}=await sbc.rpc('accept_invitation',{inv:b.dataset.cinv});if(error){busyBtn(b,false);return toast(cErrMsg(error))}toast('Invitación aceptada');accountDlg()});
+  $$('#dlg [data-cdel]').forEach(b=>b.onclick=async()=>{const id=b.dataset.cdel;
+    if(!(await confirmBox('¿Eliminar el proyecto de la nube?','Se borrará para todo el equipo. Las copias abiertas en pestañas se quedarán en este dispositivo.','Eliminar')))return accountDlg();
+    const{error}=await sbc.from('projects').delete().eq('id',id);if(error)return toast(cErrMsg(error));
+    tabs.forEach((t,i)=>{const c=i===cur?st.cloud:t.cloud;if(c&&c.id===id){if(i===cur)st.cloud=null;else t.cloud=null}});renderTabs();refresh();toast('Proyecto eliminado de la nube');accountDlg()})}
+/* reparto del documento en áreas (cada área se guarda y se protege por separado) */
+function splitAreas(t){const blk=t.blk&&typeof t.blk==='object'?t.blk:{},art=t.art&&typeof t.art==='object'?t.art:{},ss=t.ss&&typeof t.ss==='object'?t.ss:{};
+  const puesta={},luz={},pos={};for(const[k,v]of Object.entries(blk)){if(!v||typeof v!=='object')continue;const{lights,setups,...rest}=v;const its=Array.isArray(rest.items)?rest.items:[];
+    puesta[k]={...rest,items:its.filter(i=>!i||i.t!=='cam')};const ci=its.filter(i=>i&&i.t==='cam');if(ci.length||(setups&&Object.keys(setups).length))pos[k]={items:ci,setups:setups||{}};if(lights&&lights.length)luz[k]=lights}
+  const A={},V={},M={};for(const[k,v]of Object.entries(art.items||{}))(v&&v.cat==='vest'?V:v&&v.cat==='mup'?M:A)[k]=v;
+  const{items:_i,...artRest}=art,{prod,...plan}=ss;
+  return{guion:{blocks:(t.blocks||[]).map(({t:tt,x,id,h})=>({t:tt,x,id,h})),meta:t.meta||{},name:t.name||'',paper:t.paper||'letter'},
+    rayado:{shots:t.shots||[],hl:t.hl||{}},storyboard:{sb:t.sb||null},puesta,iluminacion:luz,camaras:{cams:t.cams||1,camColors:t.camColors||{},pos},
+    arte:{items:A,rest:artRest},vestuario:{items:V},maquillaje:{items:M},proyecto:{prod:prod||null},plan}}
+function joinAreas(d){const g=d.guion||{},r=d.rayado||{},blk={};
+  const pos=d.camaras&&d.camaras.pos;
+  for(const[k,v]of Object.entries(d.puesta||{}))blk[k]={...v,lights:[]};
+  if(pos){for(const k of Object.keys(blk)){const its=(blk[k].items||[]).filter(i=>!i||i.t!=='cam');blk[k].items=its}
+    for(const[k,v]of Object.entries(pos)){if(!blk[k])blk[k]={tpl:null,items:[],lights:[]};blk[k].items=[...(blk[k].items||[]),...((v&&v.items)||[])];if(v&&v.setups&&Object.keys(v.setups).length)blk[k].setups=v.setups;else delete blk[k].setups}}
+  for(const[k,v]of Object.entries(d.iluminacion||{})){blk[k]=blk[k]||{tpl:null,items:[]};blk[k].lights=v}
+  const ar=d.arte||{},items={...(ar.items||{}),...(d.vestuario?.items||{}),...(d.maquillaje?.items||{})},rest=ar.rest||{};
+  const plan=d.plan||{},prod=d.proyecto?.prod;
+  return{blocks:g.blocks&&g.blocks.length?g.blocks:[{t:'s',x:''}],meta:g.meta||{},name:g.name||'',paper:g.paper||'letter',shots:r.shots||[],hl:r.hl||{},sb:d.storyboard?.sb||null,
+    blk:Object.keys(blk).length?blk:null,cams:d.camaras?.cams||1,camColors:d.camaras?.camColors||{},
+    art:Object.keys(items).length||Object.keys(rest).length?{...rest,items}:null,ss:Object.keys(plan).length||prod?{...plan,...(prod?{prod}:{})}:null}}
+function fnv(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return(h>>>0).toString(36)+':'+s.length}
+const areaHashes=t=>{const d=splitAreas(t),h={};for(const[a]of AREAS)h[a]=fnv(JSON.stringify(d[a]));return h};
+async function cloudUpload(btn){if(!sbUser)return authDlg('in');busyBtn(btn,true);
+  try{saveTab();const t=tabs[cur],titulo=tabName(cur);
+    const{data:p,error}=await sbc.from('projects').insert({titulo}).select('id,titulo').single();if(error)throw error;
+    const d=splitAreas(t),up=[];for(const[a]of AREAS)up.push({project_id:p.id,area:a,data:await toCloud(p.id,d[a]),version:1});const{error:e2}=await sbc.from('project_docs').upsert(up);if(e2)throw e2;
+    st.cloud={id:p.id,titulo:p.titulo,camPos:true,rol:'admin',permisos:PERM_AREAS().map(a=>a[0]),h:areaHashes(t),v:Object.fromEntries(AREAS.map(([a])=>[a,1])),warn:{}};rtBase(p.id,d);st.dirty=false;saveTab();title();renderTabs();refresh();closeModal();toast('Subido a la nube · '+titulo)}
+  catch(err){busyBtn(btn,false);cErrShow(err)}}
+async function cloudOpen(id,reload){try{await sbLoad()}catch{return toast('No se puede conectar con la nube. Comprueba la conexión.')}
+  const ex=tabs.findIndex((t,i)=>{const c=i===cur?st.cloud:t.cloud;return c&&c.id===id});
+  if(ex>=0&&!reload){showTab(ex);return}
+  toast('Abriendo proyecto…');
+  const[m,dr]=await Promise.all([sbc.from('project_members').select('*,projects(titulo)').eq('project_id',id).eq('user_id',sbUser.id).maybeSingle(),sbc.from('project_docs').select('area,data,version').eq('project_id',id)]);
+  if(m.error||dr.error||!m.data)return toast(cErrMsg(m.error||dr.error||'No se ha podido abrir el proyecto'));
+  const d={},v={};for(const r of dr.data||[]){d[r.area]=await fromCloud(r.data);v[r.area]=r.version||1}
+  const t={...joinAreas(d),docId:'c'+id.replace(/-/g,'').slice(0,12),dirty:false,path:null,
+    cloud:{id,titulo:m.data.projects?.titulo||'',rol:m.data.rol,permisos:m.data.permisos||[],deps:m.data.departamentos||[],personajes:m.data.personajes||[],v,camPos:!!(d.camaras&&d.camaras.pos),warn:{}}};
+  if(!t.name)t.name=t.cloud.titulo;
+  saveTab();
+  if(ex>=0)cur=ex;else{const c0=tabs[cur]||{};const empty=!c0.cloud&&!c0.path&&!(c0.blocks||[]).some(b=>b.x&&b.x.trim());if(!empty){tabs.push({});cur=tabs.length-1}}
+  tabs[cur]=t;applyTab(t);st.cloud.h=areaHashes(snapshot());rtBase(id,splitAreas(snapshot()));saveTab();renderTabs();refresh();roUpdate();
+  toast(reload?'Recargado desde la nube':'Proyecto abierto · '+(t.name||t.cloud.titulo))}
+let cBusy=false;
+async function cloudSync(){const c=cloudCur();if(!c||!sbc||!sbUser||cBusy)return;
+  const t=snapshot(),d=splitAreas(t),ch=[];
+  for(const[a]of AREAS){const h=fnv(JSON.stringify(d[a]));if(h===(c.h||{})[a])continue;
+    if(canArea(c,a))ch.push([a,h]);else if(!(c.warn||{})[a]){c.warn={...(c.warn||{}),[a]:1};toast('No tienes permiso para editar esta parte del proyecto. Los cambios no se guardarán en la nube. · '+areaName(a))}}
+  const nm=tabName(cur);const ren=c.rol==='admin'&&nm&&nm!=='Sin título'&&nm!==c.titulo;
+  if(!ch.length&&!ren)return;
+  if(navigator.onLine===false){cSet('off');return}
+  cBusy=true;cSet('saving');
+  try{if(ch.length){const now=new Date().toISOString();c.v=c.v||{};
+      for(const[a,h]of ch){const v0=c.v[a];let da=d[a];
+        if(a==='puesta'&&!c.camPos&&!canArea(c,'camaras')){da=JSON.parse(JSON.stringify(da));for(const[k,v]of Object.entries(d.camaras.pos||{})){if(!da[k])continue;da[k].items=[...(da[k].items||[]),...((v&&v.items)||[])];if(v&&v.setups)da[k].setups=v.setups}}
+        if(a==='camaras')c.camPos=true;const cd=await toCloud(c.id,da);
+        if(v0==null){const{data:ex,error:e0}=await sbc.from('project_docs').select('version').eq('project_id',c.id).eq('area',a).maybeSingle();if(e0)throw e0;
+          if(!ex){const{error}=await sbc.from('project_docs').insert({project_id:c.id,area:a,data:cd,version:1,updated_at:now,updated_by:sbUser.id});if(error)throw error;c.v[a]=1;c.h={...(c.h||{}),[a]:h};rtBaseSet(c.id,a,d[a]);continue}
+          c.v[a]=ex.version;await rtConflict(c,a);continue}
+        const{data:ok,error}=await sbc.from('project_docs').update({data:cd,version:v0+1,updated_at:now,updated_by:sbUser.id}).eq('project_id',c.id).eq('area',a).eq('version',v0).select('version');if(error)throw error;
+        if(ok&&ok.length){c.v[a]=v0+1;c.h={...(c.h||{}),[a]:h};rtBaseSet(c.id,a,d[a])}else await rtConflict(c,a)}
+      rtEdited(ch.map(x=>x[0]))}
+    if(ren){const{error}=await sbc.from('projects').update({titulo:nm,updated_at:new Date().toISOString()}).eq('id',c.id);if(!error)c.titulo=nm}
+    cSet('ok');if(st.cloud===c){st.dirty=false;title();renderTabs()}}
+  catch(err){cSet('err',cErrMsg(err))}finally{cBusy=false}}
+function cSet(s,m){cState=s;cErr=m||'';cloudStatus()}
+function cloudStatus(){const el=$('#st-save');if(!el||!cloudCur())return;
+  el.textContent=cState==='saving'?'Guardando en la nube…':cState==='off'?'Sin conexión · se guardará en la nube al volver':cState==='err'?'No se ha podido guardar en la nube':'Guardado en la nube';
+  el.title=cState==='err'?cErr:''}
+refresh=(f=>function(){const r=f.apply(this,arguments);try{cloudStatus()}catch{}return r})(refresh);
+load=(f=>function(){st.cloud=null;return f.apply(this,arguments)})(load);
+newTab=(f=>function(){const r=f.apply(this,arguments);st.cloud=null;return r})(newTab);
+renderTabs=(f=>function(){const r=f.apply(this,arguments);try{$$('#tabsbar .dtab').forEach(el=>{const i=+el.dataset.ti,c=i===cur?st.cloud:(tabs[i]||{}).cloud;if(c&&c.id&&!el.querySelector('.ccl')){const s=document.createElement('span');s.className='ccl';s.title='Guardado en la nube';s.innerHTML='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.2 4.5 4.5 0 0 0 7 18z"/></svg>';el.insertBefore(s,el.firstChild)}})}catch{}return r})(renderTabs);
+setInterval(()=>{cloudSync()},4000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cloudSync()});
+window.addEventListener('online',()=>{if(cState==='off')cloudSync()});
+$('#accb').addEventListener('click',()=>cloudDlg());
+try{const hs=location.hash+location.search;if(localStorage.getItem('take01.auth')||/access_token|error_description|type=(signup|recovery)|[?&]code=/.test(hs))sbLoad().then(c=>c.auth.getSession()).then(r=>{sbUser=r.data.session?.user||null;accUI();if(sbUser)cloudProfile();if(/type=signup/.test(hs)&&sbUser)toast('Cuenta confirmada')}).catch(()=>{})}catch{}
+/* ---------- reparto: personajes asignados ---------- */
+function acCast(c,pj){if(pj===undefined)return;const n=(pj||[]).slice(),was=(c.personajes||[]).join('\u0001');c.personajes=n;
+  if(was!==n.join('\u0001')&&c===cloudCur()&&typeof acOn==='function'&&acOn()){acApplySolo();syncCtx();acPanel(true);toast('La administración ha cambiado tus personajes en este proyecto')}}
+async function projChars(pid){const cc=cloudCur();if(cc&&cc.id===pid)return acChars();
+  const{data}=await sbc.from('project_docs').select('data').eq('project_id',pid).eq('area','guion').maybeSingle();const n=[];
+  for(const b of(data&&data.data&&data.data.blocks)||[])if(b.t==='c'){const k=clean(b.x||'');if(k&&!n.includes(k))n.push(k)}return n}
+/* notas de voz del actor: carpeta privada en la nube (usuario/proyecto/nota) */
+const ACT_B='take01-actor';
+setTimeout(()=>{anAudioCloudUp=async(id,blob)=>{const c=cloudCur();if(!c||!sbUser||!sbc.storage)return;try{await sbc.storage.from(ACT_B).upload(`${sbUser.id}/${c.id}/${id}`,blob,{upsert:true,contentType:blob.type||'audio/webm'})}catch{}};
+  anAudioCloudDel=id=>{const c=cloudCur();if(!c||!sbUser||!sbc.storage)return;sbc.storage.from(ACT_B).remove([`${sbUser.id}/${c.id}/${id}`]).catch(()=>{})};
+  anAudioCloudGet=async(id,owner)=>{const c=cloudCur();if(!c||!sbUser||!sbc.storage)return null;try{const{data}=await sbc.storage.from(ACT_B).download(`${owner||sbUser.id}/${c.id}/${id}`);return data||null}catch{return null}}},0);
+setTimeout(()=>{acAllowed=()=>{const c=cloudCur();return c?(c.personajes||[]):null};acOwner=()=>{const c=cloudCur();return c?(sbUser?sbUser.id:false):undefined}},0);
+/* ---------- administración del proyecto (equipo, invitaciones, permisos) ---------- */
+const SPACE_AREAS={guion:['guion','rayado'],sb:['storyboard'],bl:['puesta','camaras'],li:['iluminacion'],pd:['arte','vestuario','maquillaje'],ss:['plan'],pr:['proyecto']};
+const deptAreas=ds=>[...new Set((ds||[]).flatMap(d=>DEPT_AREAS[d]||[]))];
+const chipsH=(name,all,sel,lab)=>all.map(([k,n])=>`<label class="achip"><input type="checkbox" data-${name}="${k}"${sel.includes(k)?' checked':''}><span>${lab?lab(n):n}</span></label>`).join('');
+async function adminDlg(pid){const c=pid?{id:pid}:cloudCur();if(!c||!sbc||!sbUser)return toast('Abre un proyecto de la nube para gestionar su equipo');
+  modal(`<h2>Administración del proyecto</h2><div class="bd"><p class="cload">Cargando…</p></div><div class="ft"><button class="btn" data-x="close">Cerrar</button></div>`,true);
+  const[pr,mr,ir]=await Promise.all([sbc.from('projects').select('id,titulo').eq('id',c.id).maybeSingle(),sbc.from('project_members').select('*').eq('project_id',c.id),sbc.from('invitations').select('*').eq('project_id',c.id).is('accepted_at',null)]);
+  if($('#modal').hidden)return;
+  const err=pr.error||mr.error||ir.error;if(err){$('#dlg .bd').innerHTML='<p class="cerr" id="cerr"></p>';return cErrShow(err)}
+  const mem=mr.data||[],me=mem.find(m=>m.user_id===sbUser.id);
+  if(!me||me.rol!=='admin'){$('#dlg .bd').innerHTML='<p class="cempty">Solo el administrador del proyecto puede gestionar el equipo.</p>';return}
+  const ids=mem.map(m=>m.user_id);const{data:profs}=await sbc.from('profiles').select('id,nombre,email,departamento').in('id',ids);
+  const P=new Map((profs||[]).map(p=>[p.id,p])),admins=mem.filter(m=>m.rol==='admin').length,titulo=pr.data?.titulo||'';
+  const hasPj=mem.some(m=>'personajes' in m),CH=await projChars(c.id),TK=new Map();
+  for(const m of mem)for(const n of m.personajes||[])TK.set(n,{k:'m'+m.user_id,who:P.get(m.user_id)?.nombre||P.get(m.user_id)?.email||''});
+  for(const i of ir.data||[])for(const n of i.personajes||[])if(!TK.has(n))TK.set(n,{k:'i'+i.id,who:i.email});
+  const allCh=[...new Set([...CH,...TK.keys()])];
+  const pjH=(attr,sel,key)=>allCh.length?allCh.map(n=>{const tk=TK.get(n),other=tk&&tk.k!==key;return`<label class="achip${other?' atk':''}"${other?` title="${esc('Asignado a '+tk.who)}"`:''}><input type="checkbox" data-${attr}="${esc(n)}"${(sel||[]).includes(n)?' checked':''}${other?' disabled':''}><span data-notr>${esc(n)}</span>${other?`<small data-notr>${esc(tk.who)}</small>`:''}</label>`}).join(''):'<small>El guion todavía no tiene personajes con diálogo.</small>';
+  const pjRow=m=>hasPj&&((m.departamentos||[]).includes('reparto')||(m.personajes||[]).length)?`<div class="apj"><span>Personajes</span><div class="adeps">${pjH('mpj',m.personajes,'m'+m.user_id)}</div></div>`:'';
+  mem.sort((a,b)=>(b.rol==='admin')-(a.rol==='admin')||String(P.get(a.user_id)?.nombre||'').localeCompare(String(P.get(b.user_id)?.nombre||''),'es'));
+  const head=`<tr><th>Persona</th><th>Rol</th>${PERM_AREAS().map(([k,n])=>`<th class="arot"><span>${n}</span></th>`).join('')}<th></th></tr>`;
+  const row=m=>{const p=P.get(m.user_id)||{},ad=m.rol==='admin',self=m.user_id===sbUser.id;
+    return`<tr data-mu="${m.user_id}"><td class="aper"><b data-notr>${esc(p.nombre||p.email||'—')}${self?'</b> <i class="ayou">(tú)</i><b>':''}</b><small data-notr>${esc(p.email||'')}</small>
+      <div class="adeps">${chipsH('mdep',DEPTS,m.departamentos||[])}</div>${pjRow(m)}</td>
+     <td><select data-mrol aria-label="Rol"${ad&&admins<2?' disabled title="El proyecto debe tener al menos un administrador"':''}><option value="miembro"${ad?'':' selected'}>Miembro</option><option value="admin"${ad?' selected':''}>Administración</option></select></td>
+     ${PERM_AREAS().map(([k,n])=>`<td class="ack"><input type="checkbox" data-marea="${k}" aria-label="${esc(n)}"${ad||(m.permisos||[]).includes(k)?' checked':''}${ad?' disabled':''}></td>`).join('')}
+     <td class="aact"><div class="aactw">${ad?'':`<button class="btn sm" data-mdef title="Volver a los permisos de sus departamentos">Por defecto</button>`}${self&&ad&&admins<2?'':`<button class="btn sm cdel" data-mdel>${self?'Salir':'Quitar'}</button>`}</div></td></tr>`};
+  modal(`<h2>Administración del proyecto</h2><p class="sub"><span data-notr>${esc(titulo)}</span></p>
+   <div class="bd cadm">
+    <section><h3>Invitar a alguien</h3>
+     <div class="ainv"><label class="cf"><span>Email</span><input id="aiem" type="email" placeholder="nombre@ejemplo.com" autocomplete="off"></label>
+      <label class="cf"><span>Rol</span><select id="airol"><option value="miembro">Miembro</option><option value="admin">Administración</option></select></label></div>
+     <div class="cf"><span>Departamento</span><div class="adeps" id="aidep">${chipsH('idep',DEPTS,[])}</div></div>
+     ${hasPj?`<div class="cf" id="aipj" hidden><span>Personajes</span><div class="adeps">${pjH('ipj',[],'new')}</div><small>Entrará directamente con su personaje. Nadie más podrá elegirlo ni ver sus notas privadas.</small></div>`:''}
+     <div class="cf" id="aiperm"><span>Puede editar</span><div class="adeps">${chipsH('iarea',PERM_AREAS(),[])}</div><small>Se marcan solos según el departamento; puedes cambiarlos.</small></div>
+     <p class="cerr" id="cerr" hidden></p><div class="arow"><button class="btn pri" id="aigo">Crear invitación</button></div></section>
+    <section><h3>Invitaciones pendientes</h3>${(ir.data||[]).length?(ir.data||[]).map(i=>`<div class="cprj"><div><b data-notr>${esc(i.email)}</b><small>${i.rol==='admin'?'<span>Administración</span>':(i.departamentos||[]).map(d=>'<i>'+esc(deptName(d))+'</i>').join(', ')||'<span>Solo lectura</span>'}${(i.personajes||[]).length?` · <span data-notr>${esc(i.personajes.join(', '))}</span>`:''}</small></div><span class="cbtns"><button class="btn sm" data-icopy="${esc(i.email)}">Copiar mensaje</button><button class="btn sm cdel" data-idel="${i.id}">Cancelar</button></span></div>`).join(''):'<p class="cempty">No hay invitaciones pendientes.</p>'}</section>
+    <section><h3>Equipo y permisos</h3><div class="atw"><table class="atab">${head}${mem.map(row).join('')}</table></div>
+     <p class="note">Las casillas marcan qué partes del proyecto puede ver y editar cada persona. El guion, la ficha y el plan de rodaje los ve todo el equipo. Administración puede verlo y editarlo todo y gestionar el equipo.</p></section>
+   </div><div class="ft"><button class="btn pri" data-x="close">Cerrar</button></div>`,true);
+  const D=$('#dlg'),reload=()=>{const sc=D.querySelector('.bd')?.scrollTop||0;adminDlg(c.id).then(()=>{const b=$('#dlg .bd');if(b)b.scrollTop=sc})};
+  const upd=async(uid,patch)=>{const{error}=await sbc.from('project_members').update(patch).eq('project_id',c.id).eq('user_id',uid);if(error){toast(cErrMsg(error));reload();return false}
+    if(uid===sbUser.id)cloudPerms();return true};
+  const rowOf=el=>el.closest('[data-mu]');
+  const permsOf=tr=>[...tr.querySelectorAll('[data-marea]:checked')].map(i=>i.dataset.marea),depsOf=tr=>[...tr.querySelectorAll('[data-mdep]:checked')].map(i=>i.dataset.mdep);
+  if(D.__admCh)D.removeEventListener('change',D.__admCh);if(D.__admCl)D.removeEventListener('click',D.__admCl);
+  D.addEventListener('change',D.__admCh=async e=>{const t=e.target,tr=rowOf(t);
+    if(tr&&t.matches('[data-marea]')){if(await upd(tr.dataset.mu,{permisos:permsOf(tr)}))toast('Permisos guardados')}
+    else if(tr&&t.matches('[data-mpj]')){const pj=[...tr.querySelectorAll('[data-mpj]:checked')].map(i=>i.dataset.mpj);if(await upd(tr.dataset.mu,{personajes:pj})){toast('Personajes guardados');reload()}}
+    else if(tr&&t.matches('[data-mdep]')){const deps=depsOf(tr);if(await upd(tr.dataset.mu,{departamentos:deps})){toast('Departamentos guardados · pulsa «Por defecto» para aplicar sus permisos');if(t.dataset.mdep==='reparto')reload()}}
+    else if(tr&&t.matches('[data-mrol]')){if(await upd(tr.dataset.mu,{rol:t.value})){toast('Rol cambiado');reload()}}
+    else if(t.matches('[data-idep]')){const deps=[...D.querySelectorAll('[data-idep]:checked')].map(i=>i.dataset.idep),a=deptAreas(deps);D.querySelectorAll('[data-iarea]').forEach(i=>i.checked=a.includes(i.dataset.iarea));const pj=$('#aipj');if(pj)pj.hidden=!deps.includes('reparto')}
+    else if(t.id==='airol'){$('#aiperm').hidden=t.value==='admin'}});
+  D.addEventListener('click',D.__admCl=async e=>{const b=e.target.closest('button');if(!b)return;const tr=rowOf(b);
+    if(b.matches('[data-mdef]')){const p=deptAreas(depsOf(tr));if(await upd(tr.dataset.mu,{permisos:p}))reload()}
+    else if(b.matches('[data-mdel]')){const self=tr.dataset.mu===sbUser.id;
+      if(!(await confirmBox(self?'¿Salir del proyecto?':'¿Quitar a esta persona del proyecto?',self?'Dejarás de ver el proyecto en la nube. La pestaña abierta se queda en este dispositivo.':'Dejará de ver el proyecto en la nube. Lo que haya hecho se queda en el proyecto.',self?'Salir':'Quitar')))return reload();
+      const{error}=await sbc.from('project_members').delete().eq('project_id',c.id).eq('user_id',tr.dataset.mu);if(error){toast(cErrMsg(error));return reload()}
+      if(self){tabs.forEach((t,i)=>{const cc=i===cur?st.cloud:t.cloud;if(cc&&cc.id===c.id){if(i===cur)st.cloud=null;else t.cloud=null}});renderTabs();refresh();closeModal();toast('Has salido del proyecto')}else{toast('Persona quitada del proyecto');reload()}}
+    else if(b.matches('[data-idel]')){const{error}=await sbc.from('invitations').delete().eq('id',b.dataset.idel);if(error)return toast(cErrMsg(error));toast('Invitación cancelada');reload()}
+    else if(b.matches('[data-icopy]'))invCopy(b.dataset.icopy,titulo);
+    else if(b.id==='aigo'){const em=$('#aiem').value.trim().toLowerCase();if(!em||!$('#aiem').checkValidity()){cErrShow('Escribe un email válido');$('#aiem').focus();return}
+      if(mem.some(m=>(P.get(m.user_id)?.email||'').toLowerCase()===em)){cErrShow('Esa persona ya está en el equipo');return}
+      const rol=$('#airol').value,departamentos=[...D.querySelectorAll('[data-idep]:checked')].map(i=>i.dataset.idep),permisos=rol==='admin'?[]:[...D.querySelectorAll('[data-iarea]:checked')].map(i=>i.dataset.iarea);
+      const personajes=departamentos.includes('reparto')?[...D.querySelectorAll('[data-ipj]:checked')].map(i=>i.dataset.ipj):[];
+      busyBtn(b,true);const{error}=await sbc.from('invitations').insert({project_id:c.id,email:em,rol,departamentos,permisos,...(personajes.length?{personajes}:{})});if(error){busyBtn(b,false);return cErrShow(error)}
+      invCopy(em,titulo,true);reload()}});}
+function invCopy(em,titulo,fresh){const url=location.origin+location.pathname,msg=`Te invito al proyecto «${titulo}» en Take01.\n\n1. Abre ${url}\n2. Pulsa «Entrar» y crea tu cuenta con este email: ${em}\n3. En «Tu cuenta» verás la invitación: pulsa «Aceptar».`;
+  const ok=()=>toast(fresh?'Invitación creada · mensaje copiado para enviárselo':'Mensaje copiado');
+  const now=Date.now();if(invCopy.t&&now-invCopy.t<1200)return;invCopy.t=now;
+  const fall=()=>invCopyBox(msg,fresh);try{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(msg).then(ok,fall);else fall()}catch{fall()}}
+/* si el navegador no deja copiar solo, se muestra el mensaje en un panel de Take01 (nunca un aviso del navegador) */
+function invCopyBox(msg,fresh){document.querySelector('.invcb')?.remove();const el=document.createElement('div');el.className='invcb';el.setAttribute('role','dialog');el.setAttribute('aria-label','Mensaje de invitación');
+  el.innerHTML=`<div class="invcbh"><b>${fresh?'Invitación creada':'Mensaje de invitación'}</b><button type="button" class="invcbx" aria-label="Cerrar">×</button></div><p>Copia este mensaje y envíaselo por WhatsApp o por email:</p><textarea readonly rows="7">${esc(msg)}</textarea><div class="invcbf"><button type="button" class="btn sm" data-invc="sel">Seleccionar todo</button><button type="button" class="btn pri sm" data-invc="copy">Copiar</button></div>`;
+  document.body.appendChild(el);const ta=el.querySelector('textarea');setTimeout(()=>{ta.focus();ta.select()},30);
+  el.onclick=async e=>{if(e.target.closest('.invcbx')){el.remove();return}const b=e.target.closest('[data-invc]');if(!b)return;ta.focus();ta.select();if(b.dataset.invc==='sel')return;
+    let done=false;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(msg);done=true}}catch{}if(!done){try{done=document.execCommand('copy')}catch{}}
+    if(done){toast('Mensaje copiado');el.remove()}else toast('Pulsa Cmd+C (o Ctrl+C) para copiarlo: ya está seleccionado')}}
+/* permisos al día y modo de solo lectura */
+async function cloudPerms(){const c=cloudCur();if(!c||!sbc||!sbUser||navigator.onLine===false)return;
+  const{data,error}=await sbc.from('project_members').select('*').eq('project_id',c.id).eq('user_id',sbUser.id).maybeSingle();if(error)return;
+  if(data)acCast(c,data.personajes);
+  if(!data){if(st.cloud===c){st.cloud=null;renderTabs();refresh();toast('Ya no formas parte de este proyecto en la nube')}return}
+  const was=c.rol+(c.permisos||[]).join();c.rol=data.rol;c.permisos=data.permisos||[];if(was!==c.rol+c.permisos.join()){c.warn={};roUpdate();toast('Tus permisos en este proyecto han cambiado');try{rtQ(()=>rtCatchUp(c))}catch{}}}
+function roUpdate(){const c=cloudCur(),areas=SPACE_AREAS[st.space||'guion']||SPACE_AREAS.guion,ro=!!c&&!areas.some(a=>canArea(c,a));
+  const b=$('#robar');if(b){b.hidden=!ro;if(ro)b.innerHTML=`<span>Solo lectura</span> · <span>No tienes permiso para editar este espacio en este proyecto.</span>`}
+  const gro=!!c&&!canArea(c,'guion');if(ed.getAttribute('contenteditable')!==String(!gro))ed.setAttribute('contenteditable',String(!gro));
+  const ab=$('#admb');if(ab)ab.hidden=!(c&&c.rol==='admin'&&sbUser)}
+setSpace=(f=>function(){const r=f.apply(this,arguments);try{roUpdate()}catch{}return r})(setSpace);
+renderTabs=(f=>function(){const r=f.apply(this,arguments);try{roUpdate()}catch{}return r})(renderTabs);
+setInterval(()=>{if(!document.hidden)cloudPerms()},30000);
+$('#admb').addEventListener('click',()=>adminDlg());
+/* ---------- bloqueo real de lo que no te corresponde (no solo en la nube: tampoco en tu sesión) ---------- */
+const VIEW_SPACE={prview:'pr',sbview:'sb',plview:null,pdview:'pd',ssview:'ss'};
+const CTX_FREE='[data-ctx=prev],[data-ctx=next],select.plshot,[data-ssv],[data-pdv],[data-a=side],[data-a=lined],[data-a=hl],[data-a=keys],[data-a=more],[data-ctx=rayado]';
+const artArea=c=>c==='vest'?'vestuario':c==='mup'?'maquillaje':'arte';
+const HIDE_SP={sb:['storyboard'],bl:['puesta','camaras'],li:['iluminacion'],pd:['arte','vestuario','maquillaje']};
+const spHidden=sp=>{const c=roLocked();return!!c&&!!HIDE_SP[sp]&&!HIDE_SP[sp].some(a=>canArea(c,a))};
+function roDis(b,on){if(on){if(!b.dataset.rohd){b.dataset.rohd=b.disabled?'2':'1'}b.disabled=true}else if(b.dataset.rohd){b.disabled=b.dataset.rohd==='2';delete b.dataset.rohd}}
+const roLocked=()=>{const c=cloudCur();return c&&c.rol!=='admin'?c:null};
+const spaceLocked=sp=>{const c=roLocked();return!!c&&!(SPACE_AREAS[sp||'guion']||[]).some(a=>canArea(c,a))};
+function roApply(){const c=roLocked(),sp=st.space||'guion';
+  for(const[id,s0]of Object.entries(VIEW_SPACE)){const v=document.getElementById(id);if(!v)continue;const s=s0||(sp==='li'?'li':'bl');v.classList.toggle('rolock',!!c&&spaceLocked(s))}
+  const noRay=!!c&&!canArea(c,'rayado');const sh=$('#shots');if(sh){sh.classList.toggle('rolock',noRay);const nc=!noRay&&!!c&&!canArea(c,'camaras');sh.querySelectorAll('.sh-cams,.camleg').forEach(x=>x.classList.toggle('rolock',nc))}
+  const ln=$('#lines');if(ln)ln.classList.toggle('rolock',noRay);
+  if(noRay&&st.lined){st.lined=false;selShot=null;try{renderShots();drawLines();setTimeout(fit,0)}catch{}}
+  $$('[data-a=lined],[data-ctx=rayado],#dlg input[name=fmt][value=lined]').forEach(b=>roDis(b,noRay));
+  $$('[data-space]').forEach(b=>{const h=spHidden(b.dataset.space);roDis(b,h);b.classList.toggle('rohid',h)});
+  if(spHidden(sp)){setTimeout(()=>setSpace('pr'),0);return}
+  try{paintArt()}catch{}
+  $$('#pdview .pdcat').forEach(sec=>{const i=sec.querySelector('[data-pdadd]');const a=i?artArea(i.dataset.pdadd):'arte';const h=!!c&&!canArea(c,a);sec.classList.toggle('rolock',h);sec.classList.toggle('rohide',h)});
+  const lockCtx=!!c&&spaceLocked(sp);
+  $$('#ctxbar button,#ctxbar select,#ctxbar input').forEach(b=>{const free=b.matches(CTX_FREE);const lk=lockCtx&&!free||(!!c&&sp==='guion'&&!free&&!canArea(c,'guion'));
+    if(lk){if(!b.dataset.rolk){b.dataset.rolk='1';b.dataset.rodis=b.disabled?'1':''}b.disabled=true}else if(b.dataset.rolk){b.disabled=b.dataset.rodis==='1';delete b.dataset.rolk;delete b.dataset.rodis}});
+  document.body.classList.toggle('ro-noselect',!!c&&!canArea(c,'guion')&&!canArea(c,'rayado')&&!['arte','vestuario','maquillaje'].some(x=>canArea(c,x)));
+  if(sp==='bl'&&c&&!spaceLocked('bl'))roBl(c);else $$('#plview .plside .rolock').forEach(x=>x.classList.remove('rolock'));
+  if(sp==='pd'&&c){const all=['arte','vestuario','maquillaje'].every(a=>canArea(c,a));const sa=$('#ctxbar [data-ctx=sugall]');if(sa&&!all){sa.disabled=true;sa.dataset.rolk='1'}}}
+/* nada se escribe, se pega ni se arrastra dentro de lo bloqueado */
+for(const ev of['beforeinput','paste','drop','dragstart','keydown','change','input'])document.addEventListener(ev,e=>{const t=e.target;if(!(t instanceof Element))return;if(t.closest('.rolock')){if(ev==='keydown'&&/^(Tab|Escape|Arrow|Page|Home|End)/.test(e.key))return;e.preventDefault();e.stopImmediatePropagation();if(ev==='keydown'||ev==='beforeinput')roWarn()}},true);
+const RO_FREE='[data-sc],[data-pdsc],[data-plch],[data-ssv],[data-pdv],[data-ctx],summary,.rofree';
+const RO_HIT='input,select,textarea,button,label,a,[role=button],[draggable=true],[contenteditable],svg,[data-strip],[data-pdit],.frame,.panel';
+for(const ev of['pointerdown','mousedown','click','dblclick','touchstart'])document.addEventListener(ev,e=>{const t=e.target;if(!(t instanceof Element)||!t.closest('.rolock'))return;if(t.closest(RO_FREE))return;if(!t.closest(RO_HIT))return;e.preventDefault();e.stopImmediatePropagation();if(ev==='click')roWarn()},{capture:true,passive:false});
+document.addEventListener('focusin',e=>{const t=e.target;if(t instanceof Element&&t.closest('.rolock')&&t.matches('input,textarea,select,[contenteditable=true]')){t.blur();setTimeout(()=>{if(document.activeElement===t)t.blur()},0)}},true);
+let roWarnT=0;function roWarn(){if(!$('#modal').hidden||$('.tour')||$('.tourask'))return;const n=Date.now();if(n-roWarnT<4000)return;roWarnT=n;toast('Solo lectura · No tienes permiso para editar este espacio en este proyecto.')}
+/* exportaciones y acciones fuera de tu departamento */
+const ACT_AREA={export:'guion',pdf:'guion',save:'guion',saveas:'guion',reports:'guion',sides:'guion',title:'guion',rep:'guion',repall:'guion',sbgen:'storyboard',sbtpl:'storyboard',sbpdf:'storyboard',linedpdf:'rayado'};
+setTimeout(()=>{for(const[n,a]of Object.entries(ACT_AREA))if(A[n]){const f=A[n];A[n]=function(){const c=roLocked();if(c&&!canArea(c,a)){toast('No tienes permiso para exportar ni modificar esta parte del proyecto.');return}return f.apply(this,arguments)}}
+for(const n of Object.keys(A))if(/^shot/.test(n)&&n!=='shotclose'){const f=A[n];A[n]=function(){const c=roLocked();if(c&&!canArea(c,'rayado')){toast('No tienes permiso para exportar ni modificar esta parte del proyecto.');return}return f.apply(this,arguments)}}},0);
+syncCtx=(f=>function(){const r=f.apply(this,arguments);try{roApply()}catch{}return r})(syncCtx);
+roUpdate=(f=>function(){const r=f.apply(this,arguments);try{roApply()}catch{}return r})(roUpdate);
+{let q=0;const mo=new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{roApply()}catch{}})});['prview','sbview','plview','pdview','ssview','shots','ctxbar'].forEach(id=>{const v=document.getElementById(id);if(v)mo.observe(v,{childList:true,subtree:id==='pdview'||id==='ctxbar'})})}
+
+artAdd=(f=>function(name,cat){const c=roLocked();if(c&&!canArea(c,artArea(cat||'accion'))){roWarn();return null}return f.apply(this,arguments)})(artAdd);
+document.addEventListener('selectstart',e=>{if(document.body.classList.contains('ro-noselect')&&e.target instanceof Node&&(e.target.nodeType===1?e.target:e.target.parentElement)?.closest('#ed,#sheets,#page'))e.preventDefault()},true);
+
+/* rayar no es reescribir: quien solo puede rayar selecciona el texto, pero no ve el menú de Arte ni las categorías que no son suyas */
+artSelCheck=(f=>function(){const r=f.apply(this,arguments);const c=roLocked();if(c&&!artChip.hidden){const ok=['arte','vestuario','maquillaje'].filter(a=>canArea(c,a));if(!ok.length)artChip.hidden=true;else artChip.querySelectorAll('[data-ac]').forEach(b=>b.hidden=!ok.includes(artArea(b.dataset.ac)))}else if(!c)artChip.querySelectorAll('[data-ac]').forEach(b=>b.hidden=false);return r})(artSelCheck);
+
+/* lo que no es tuyo ni se ve: rayado, espacios de otros departamentos y marcas de Arte ajenas */
+setSpace=(f=>function(sp){if(spHidden(sp)){toast('No tienes acceso a este espacio en este proyecto.');sp=st.space&&!spHidden(st.space)?st.space:'pr'}return f.call(this,sp)})(setSpace);
+toggleLined=(f=>function(){const c=roLocked();if(c&&!canArea(c,'rayado')&&!st.lined){toast('No tienes acceso al guion rayado en este proyecto.');return}return f.apply(this,arguments)})(toggleLined);
+drawLines=(f=>function(){const c=roLocked();if(c&&!canArea(c,'rayado')){const v=$('#lines');if(v)v.innerHTML='';return}return f.apply(this,arguments)})(drawLines);
+paintArt=(f=>function(){const r=f.apply(this,arguments);const c=roLocked();if(c&&typeof HAPI!=='undefined'&&HAPI)ART_CATS.forEach((x,k)=>{if(!canArea(c,artArea(x[0])))CSS.highlights.delete('ar'+k)});return r})(paintArt);
+setTimeout(()=>{for(const n of['lined','linedpdf'])if(A[n]){const f=A[n];A[n]=function(){const c=roLocked();if(c&&!canArea(c,'rayado')&&!(n==='lined'&&st.lined)){toast('No tienes acceso al guion rayado en este proyecto.');return}return f.apply(this,arguments)}}},0);
+
+/* ================= trabajo en equipo en tiempo real ================= */
+/* --- imágenes: en la nube viajan como archivos de Supabase Storage, no dentro del documento --- */
+const MEDIA_B='take01-media',MEDIA_MIN=1500,mediaUp=new Set(),mediaDl=new Map();
+const isObjJ=x=>x&&typeof x==='object'&&!Array.isArray(x);
+async function walkStr(x,f){if(typeof x==='string')return f(x);if(Array.isArray(x)){const o=[];for(const v of x)o.push(await walkStr(v,f));return o}
+  if(isObjJ(x)){const o={};for(const[k,v]of Object.entries(x))o[k]=await walkStr(v,f);return o}return x}
+function dataBlob(u){const m=/^data:([^;,]+)?(;base64)?,(.*)$/s.exec(u);if(!m)return null;const t=m[1]||'application/octet-stream';
+  if(m[2]){const b=atob(m[3]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:t})}return new Blob([decodeURIComponent(m[3])],{type:t})}
+const blobData=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
+async function toCloud(pid,data){if(!sbc||!sbc.storage)return data;
+  return walkStr(data,async s=>{if(s.length<MEDIA_MIN||!/^data:(image|application\/pdf)/.test(s))return s;
+    const ext=(/^data:image\/([a-z0-9+.-]+)/i.exec(s)||[,'bin'])[1].replace('svg+xml','svg').replace('jpeg','jpg');
+    const path=pid+'/'+fnv(s).replace(':','-')+'.'+ext;if(mediaUp.has(path))return'sbm:'+path;
+    try{const b=dataBlob(s);if(!b)return s;const{error}=await sbc.storage.from(MEDIA_B).upload(path,b,{upsert:false,contentType:b.type,cacheControl:'31536000'});
+      if(error&&!/exist|duplicate|409/i.test(error.message||String(error.statusCode||'')))return s;mediaUp.add(path);mediaDl.set(path,s);return'sbm:'+path}catch{return s}})}
+async function fromCloud(data){if(!data)return data;
+  return walkStr(data,async s=>{if(!s.startsWith('sbm:'))return s;const path=s.slice(4);if(mediaDl.has(path))return mediaDl.get(path);
+    try{if(!sbc||!sbc.storage)return'';const{data:b,error}=await sbc.storage.from(MEDIA_B).download(path);if(error||!b)return'';const u=await blobData(b);mediaDl.set(path,u);mediaUp.add(path);return u}catch{return''}})}
+
+/* --- última versión común de cada área (para combinar cambios simultáneos sin pisar a nadie) --- */
+const RTB=new Map();
+const cloneD=x=>x==null?x:JSON.parse(JSON.stringify(x));
+function rtBase(pid,d){const o={};for(const[a]of AREAS)o[a]=cloneD(d[a]);RTB.set(pid,o)}
+function rtBaseSet(pid,a,v){const o=RTB.get(pid)||{};o[a]=cloneD(v);RTB.set(pid,o)}
+const JS=x=>JSON.stringify(x===undefined?null:x);
+const idArr=a=>Array.isArray(a)&&a.length>0&&a.every(x=>x&&typeof x==='object'&&typeof x.id==='string');
+function merge3(b,l,r){const jl=JS(l),jr=JS(r);if(jl===jr)return l;const jb=JS(b);if(jl===jb)return r;if(jr===jb)return l;
+  if(isObjJ(l)&&isObjJ(r)){const bb=isObjJ(b)?b:{},o={};
+    for(const k of new Set([...Object.keys(r),...Object.keys(l)])){const iL=k in l,iR=k in r,iB=k in bb;
+      if(iL&&iR)o[k]=merge3(bb[k],l[k],r[k]);
+      else if(iL){if(iB&&JS(bb[k])===JS(l[k]))continue;o[k]=l[k]}
+      else{if(iB&&JS(bb[k])===JS(r[k]))continue;o[k]=r[k]}}return o}
+  if((idArr(l)||!l.length)&&(idArr(r)||!r.length)&&Array.isArray(l)&&Array.isArray(r)){
+    const B=new Map((Array.isArray(b)?b:[]).filter(x=>x&&x.id).map(x=>[x.id,x])),L=new Map(l.map(x=>[x.id,x])),R=new Set(r.map(x=>x.id)),out=[];
+    for(const x of r){if(L.has(x.id))out.push(merge3(B.get(x.id),L.get(x.id),x));else if(B.has(x.id)&&JS(B.get(x.id))===JS(x))continue;else out.push(x)}
+    l.forEach((x,i)=>{if(R.has(x.id))return;if(B.has(x.id)&&JS(B.get(x.id))===JS(x))return;let pos=0;for(let j=i-1;j>=0;j--){const k=out.findIndex(y=>y.id===l[j].id);if(k>=0){pos=k+1;break}}out.splice(pos,0,x)});
+    return out}
+  return l}
+
+/* --- aplicar al documento abierto lo que llega de la nube --- */
+const RT={pid:null,ch:null,q:Promise.resolve(),pend:{},me:{ed:[],edT:0},peers:[],names:new Map()};
+const rtQ=fn=>RT.q=RT.q.then(fn).catch(e=>console.warn('rt',e));
+const SP_OF_AREA={guion:'guion',rayado:'guion',storyboard:'sb',puesta:'bl',camaras:'bl',iluminacion:'li',arte:'pd',vestuario:'pd',maquillaje:'pd',plan:'ss',proyecto:'pr'};
+function rtBusyInput(){const a=document.activeElement;return!!a&&a!==ed&&a.matches&&a.matches('input,textarea,select,[contenteditable=true]')&&!a.closest('#modal,.tour,#find')&&!!a.closest('#prview,#sbview,#plview,#pdview,#ssview,#shots')}
+function rtApply(c,upd,merged){if(st.cloud!==c)return;
+  if(rtBusyInput()){Object.assign(RT.pend,upd);RT.pendM={...(RT.pendM||{}),...merged};return}
+  const t=snapshot(),d=splitAreas(t);Object.assign(d,upd);const J=joinAreas(d);
+  for(const k of['shots','hl','sb','blk','cams','camColors','art','ss','meta','name','paper'])st[k]=cloneJ(J[k]);
+  if('guion'in upd){const k=ed.children,ce=curEl(),cid=ce&&ce.dataset.id,off=cid?lastCaret.o:0,sc=scr.scrollTop,foc=document.activeElement===ed;
+    render(J.blocks);try{commit()}catch{}scr.scrollTop=sc;
+    if(foc&&cid){const i=[...ed.children].findIndex(x=>x.dataset.id===cid);if(i>=0)try{setCaret(i,Math.min(off,txt(ed.children[i]).length))}catch{}}}
+  try{title();refresh();renderShots();drawLines();paintArt()}catch{}
+  const sp=st.space;try{if(sp==='sb')renderSB();else if(sp==='bl'||sp==='li')renderPlan();else if(sp==='ss')renderSS();else if(sp==='pr')renderPR();else if(sp==='pd')renderPD()}catch{}
+  const nd=splitAreas(snapshot());c.h={...(c.h||{})};for(const a of Object.keys(upd))c.h[a]=merged&&merged[a]?merged[a]:fnv(JSON.stringify(nd[a]));
+  try{saveTab()}catch{}}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(rtBusyInput()||!Object.keys(RT.pend).length)return;const c=cloudCur();const u=RT.pend,m=RT.pendM;RT.pend={};RT.pendM={};if(c&&c.id===RT.pid)rtApply(c,u,m)},120),true);
+/* llega una versión nueva de un área: si no la habías tocado se aplica tal cual; si la estabas cambiando, se combinan */
+async function rtIncoming(c,a,row){if(a==='camaras'&&row.data&&row.data.pos)c.camPos=true;const remote=await fromCloud(row.data),cur0=splitAreas(snapshot())[a],h0=fnv(JSON.stringify(cur0));
+  const base=(RTB.get(c.id)||{})[a];c.v={...(c.v||{}),[a]:row.version};
+  if(h0===(c.h||{})[a]||JS(cur0)===JS(remote)||!canArea(c,a)){rtBaseSet(c.id,a,remote);rtApply(c,{[a]:remote});return false}
+  const m=merge3(base,cur0,remote);rtBaseSet(c.id,a,remote);rtApply(c,{[a]:m},{[a]:fnv(JSON.stringify(remote))});return true}
+async function rtConflict(c,a){const{data:row,error}=await sbc.from('project_docs').select('area,data,version,updated_by').eq('project_id',c.id).eq('area',a).maybeSingle();if(error||!row)return;
+  const mixed=await rtIncoming(c,a,row);if(mixed)toast('Cambios combinados con los tuyos · '+rtWho(row.updated_by)+' · '+areaName(a))}
+async function rtFetch(c,a,by){const{data:row,error}=await sbc.from('project_docs').select('area,data,version,updated_by').eq('project_id',c.id).eq('area',a).maybeSingle();if(error||!row)return;
+  if(row.version<=((c.v||{})[a]||0))return;const mixed=await rtIncoming(c,a,row);rtNotice(row.updated_by||by,a,mixed)}
+let rtNT=0,rtNL='';function rtNotice(uid,a,mixed){if(!uid||uid===sbUser?.id)return;const k=uid+a,n=Date.now();if(k===rtNL&&n-rtNT<15000)return;rtNL=k;rtNT=n;
+  if(SP_OF_AREA[a]!==st.space&&!(a==='rayado'&&st.lined))return;toast((mixed?'Cambios combinados con los tuyos':'Cambios recibidos')+' · '+rtWho(uid)+' · '+areaName(a))}
+function rtWho(uid){const p=RT.peers.find(x=>x.uid===uid);return(p&&p.n)||RT.names.get(uid)||'otra persona'}
+/* al entrar en un proyecto (o volver a él) se recupera lo que haya cambiado mientras tanto */
+async function rtCatchUp(c){const{data,error}=await sbc.from('project_docs').select('area,version,updated_by').eq('project_id',c.id);if(error||!data)return;
+  const loc=splitAreas(snapshot());
+  const need=data.filter(r=>r.version>(((c.v||{})[r.area])||0)||(!canArea(c,r.area)&&fnv(JSON.stringify(loc[r.area]))!==(c.h||{})[r.area]));if(!need.length)return;
+  const{data:rows}=await sbc.from('project_docs').select('area,data,version,updated_by').eq('project_id',c.id).in('area',need.map(r=>r.area));
+  for(const row of rows||[]){if(st.cloud!==c)return;await rtIncoming(c,row.area,row)}}
+
+/* --- canal del proyecto: cambios en directo + quién está conectado --- */
+const SP_NAME={pr:'Ficha del proyecto',guion:'Guion',sb:'Guion gráfico',bl:'Puesta en escena',li:'Iluminación',pd:'Diseño de producción',ss:'Plan de rodaje'};
+function rtMe(){const n=(sbProf&&sbProf.nombre)||sbUser?.user_metadata?.nombre||(sbUser?.email||'').split('@')[0]||'?';
+  return{uid:sbUser.id,n,d:(sbProf&&sbProf.departamento)||'',sp:st.space||'guion',ed:Date.now()-RT.me.edT<20000?RT.me.ed:[],t:Date.now()}}
+let rtTT=0;function rtTrack(){if(!RT.ch||!RT.joined)return;clearTimeout(rtTT);rtTT=setTimeout(()=>{try{RT.ch.track(rtMe())}catch{}},250)}
+function rtEdited(as){RT.me.ed=[...new Set(as)];RT.me.edT=Date.now();rtTrack();clearTimeout(RT.edTo);RT.edTo=setTimeout(rtTrack,21000)}
+async function rtLeave(){const ch=RT.ch;RT.ch=null;RT.pid=null;RT.joined=false;RT.peers=[];rtPeersUI();if(ch)try{await sbc.removeChannel(ch)}catch{}}
+async function rtJoin(c){await rtLeave();RT.pid=c.id;if(!RTB.has(c.id))rtBase(c.id,splitAreas(snapshot()));
+  const ch=sbc.channel('take01:'+c.id,{config:{presence:{key:sbUser.id}}});RT.ch=ch;
+  ch.on('postgres_changes',{event:'*',schema:'public',table:'project_docs',filter:'project_id=eq.'+c.id},p=>{const n=p.new||{};const cc=cloudCur();if(!cc||cc.id!==c.id||!n.area)return;
+      if(n.version!=null&&n.version<=((cc.v||{})[n.area]||0))return;rtQ(async()=>{while(cBusy)await new Promise(r=>setTimeout(r,150));await rtFetch(cc,n.area,n.updated_by)})})
+    .on('postgres_changes',{event:'*',schema:'public',table:'project_members',filter:'project_id=eq.'+c.id},()=>{setTimeout(()=>{try{cloudPerms()}catch{}},300)})
+    .on('presence',{event:'sync'},()=>{const s=ch.presenceState(),L=[];for(const[k,arr]of Object.entries(s)){if(k===sbUser.id)continue;const x=(arr||[]).slice(-1)[0];if(x){L.push(x);RT.names.set(x.uid,x.n)}}RT.peers=L;rtPeersUI()})
+    .subscribe(async stt=>{if(stt==='SUBSCRIBED'){RT.joined=true;rtTrack();rtQ(()=>rtCatchUp(c))}});
+  try{const{data}=await sbc.from('project_members').select('user_id').eq('project_id',c.id);const ids=(data||[]).map(x=>x.user_id).filter(x=>!RT.names.has(x));
+    if(ids.length){const{data:pr}=await sbc.from('profiles').select('id,nombre,email').in('id',ids);(pr||[]).forEach(p=>RT.names.set(p.id,p.nombre||(p.email||'').split('@')[0]))}}catch{}}
+function rtEnsure(){const c=cloudCur(),want=c&&sbc&&sbUser&&typeof sbc.channel==='function'?c.id:null;if(want===RT.pid)return;if(!want){if(RT.pid)rtLeave();return}rtJoin(c)}
+setInterval(rtEnsure,1500);
+setSpace=(f=>function(){const r=f.apply(this,arguments);try{rtTrack();rtPeersUI()}catch{}return r})(setSpace);
+
+/* --- caras del equipo en la cabecera y aviso de «está editando aquí» --- */
+const rtCol=uid=>'hsl('+(parseInt(fnv(uid),36)%360)+' 55% 45%)';
+const rtIni=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
+function rtPeersUI(){let box=$('#rtav');const ab=$('#accb');if(!box&&ab){box=document.createElement('div');box.id='rtav';box.className='rtav';ab.parentNode.insertBefore(box,ab)}
+  if(!box)return;const L=RT.peers;box.hidden=!L.length;
+  box.innerHTML=L.slice(0,5).map(p=>`<span class="rtp" style="--pc:${rtCol(p.uid)}" title="${esc(p.n)}${p.d?' · '+esc(deptName(p.d)):''} · ${esc(SP_NAME[p.sp]||'')}"><b data-notr>${esc(rtIni(p.n))}</b></span>`).join('')+(L.length>5?`<span class="rtp more">+${L.length-5}</span>`:'');
+  let pill=$('#rted');if(!pill){pill=document.createElement('div');pill.id='rted';pill.className='rted';pill.setAttribute('role','status');document.body.appendChild(pill)}
+  const here=(SPACE_AREAS[st.space||'guion']||[]),now=Date.now(),eds=L.filter(p=>p.sp===st.space&&(p.ed||[]).some(a=>here.includes(a))&&now-(p.t||0)<25000);
+  pill.hidden=!eds.length||!cloudCur();if(eds.length)pill.innerHTML=`<span class="rtdot"></span><span data-notr>${esc(eds.map(p=>p.n).join(', '))}</span> <span>${eds.length>1?'están editando aquí ahora mismo':'está editando aquí ahora mismo'}</span>`}
+setInterval(()=>{try{if(RT.peers.length)rtPeersUI()}catch{}},5000);
+
+/* Puesta en escena compartida: quien solo tiene Cámaras toca las cámaras; quien solo tiene Puesta en escena, todo menos las cámaras */
+const plSelIt=()=>{try{const B=curBlk();return B&&plItem?itemsFor(B,plShot).find(i=>i.id===plItem)||null:null}catch{return null}};
+function roBl(c){const P=canArea(c,'puesta'),K=canArea(c,'camaras'),D=canArea(c,'decorado'),side=$('#plview .plside');if(!side)return;
+  const kids=[...side.children];kids.forEach(x=>x.classList.remove('rolock'));if(P&&K&&D)return;
+  const free=x=>x.querySelectorAll('button').forEach(b=>b.classList.add('rofree'));
+  if(plMode()==='bl'&&(plEdit==='mueble'||plEdit==='decor')){kids.forEach(x=>{if(x.classList.contains('plseg')){free(x);return}x.classList.toggle('rolock',!D)});return}
+  if(P&&K)return;
+  const it=plSelIt(),isCam=!!it&&it.t==='cam';let ci=-1;
+  if(isCam&&plMode()==='bl'&&(!plEdit||plEdit==='escena'))ci=kids.findIndex(x=>x.tagName==='H3'&&x.textContent.trim().split(/\s+/).pop()===String(it.ref));
+  kids.forEach((x,i)=>{if(x.classList.contains('plseg')){free(x);return}
+    const camPart=ci>=0&&i>=ci;x.classList.toggle('rolock',!P&&!K?true:K&&!P?!camPart:camPart)})}
+document.addEventListener('pointerdown',e=>{const t=e.target;if(!(t instanceof Element)||!t.closest('#plsvg'))return;const c=roLocked();if(!c||st.space!=='bl'||spaceLocked('bl'))return;
+  const P=canArea(c,'puesta'),K=canArea(c,'camaras'),D=canArea(c,'decorado');if(P&&K&&D)return;const h=t.closest('[data-pid]');let need;
+  if(h&&h.dataset.kind)need=D;
+  else if(h){let cam=false;try{const x=itemsFor(curBlk(),plShot).find(i=>i.id===h.dataset.pid);cam=!!x&&x.t==='cam'}catch{}need=cam?K:P}
+  else{if(typeof plDrawArch!=='undefined'&&plDrawArch)need=D;else{const x=plSelIt();if(!(plDraw&&x))return;need=x.t==='cam'?K:P}}
+  if(need)return;e.preventDefault();e.stopImmediatePropagation();roWarn()},true);
+
+/* ================= beta: comentarios del equipo y registro de errores ================= */
+const APP_VER='2026.12.15-2200';
+const FB_KINDS=[['idea','Idea o sugerencia'],['error','Algo no funciona'],['duda','Tengo una duda'],['otro','Otro']];
+const fbCtx=()=>({space:st.space||'',app_version:APP_VER,lang:(typeof curLang==='function'?curLang():'')||document.documentElement.lang||'',ua:navigator.userAgent.slice(0,300),screen:innerWidth+'×'+innerHeight+' @'+(devicePixelRatio||1),url:location.origin+location.pathname});
+function fbQueue(){try{return JSON.parse(localStorage.getItem('take01.fbq')||'[]')}catch{return[]}}
+function fbSaveQ(q){try{localStorage.setItem('take01.fbq',JSON.stringify(q.slice(-20)))}catch{}}
+async function fbFlush(){const q=fbQueue();if(!q.length||navigator.onLine===false)return;let c;try{c=await sbLoad()}catch{return}const rest=[];
+  for(const r of q){try{const{error}=await c.from('feedback').insert(r);if(error)throw error}catch{rest.push(r)}}fbSaveQ(rest)}
+async function fbUpload(c,file){if(!file)return null;if(file.size>8*1024*1024){toast('La imagen pesa demasiado (máximo 8 MB)');return null}
+  const ext=(file.name.split('.').pop()||'png').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'png';const path=(sbUser?sbUser.id:'anon')+'/'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)+'.'+ext;
+  const{error}=await c.storage.from('take01-feedback').upload(path,file,{contentType:file.type||'image/png'});return error?null:path}
+function feedbackDlg(kind0){const cc=cloudCur();
+  modal(`<h2>Enviar comentarios</h2>
+   <p class="sub">Take01 está en beta. Cuéntanos qué mejorarías, qué echas en falta o qué no funciona: lo leemos todo.</p>
+   <div class="bd fbbd"><div class="fbk" role="radiogroup" aria-label="Tipo de comentario">${FB_KINDS.map(([k,l])=>`<button type="button" class="welpill${k===(kind0||'idea')?' on':''}" role="radio" aria-checked="${k===(kind0||'idea')}" data-fbk="${k}">${l}</button>`).join('')}</div>
+   <label class="fld"><span>Tu comentario</span><textarea id="fbm" rows="6" maxlength="5000" placeholder="Explícalo con tus palabras. Si algo falla, dinos qué estabas haciendo y qué esperabas que pasara."></textarea></label>
+   <label class="fld"><span>Tu email, si quieres que te respondamos</span><input id="fbe" type="email" autocomplete="email" value="${esc(sbUser?.email||'')}" placeholder="nombre@ejemplo.com"></label>
+   <label class="fld"><span>Captura de pantalla (opcional)</span><input id="fbf" type="file" accept="image/*"></label>
+   <label class="chk"><input type="checkbox" id="fbt" checked> Adjuntar datos técnicos: espacio en el que estás, idioma, navegador y versión de Take01</label>
+   <label class="chk"><input type="checkbox" id="fbr" ${errOn()?'checked':''}> Enviar automáticamente los errores de la app para que podamos arreglarlos</label>
+   <p class="note fbnote">No se envía el contenido de tus proyectos. <a href="${LEGAL_URL}#privacidad" target="_blank" rel="noopener">Política de privacidad</a></p></div>
+   <div class="ft"><button class="btn" data-fbx>Cancelar</button><button class="btn pri" id="fbgo">Enviar</button></div>`);
+  let kind=kind0||'idea';
+  $$('#dlg [data-fbk]').forEach(b=>b.onclick=()=>{kind=b.dataset.fbk;$$('#dlg [data-fbk]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)})});
+  $('#dlg [data-fbx]').onclick=closeModal;$('#fbr').onchange=e=>errSet(e.target.checked);setTimeout(()=>$('#fbm')?.focus(),60);
+  $('#fbgo').onclick=async()=>{const m=$('#fbm').value.trim();if(m.length<3){toast('Escribe tu comentario antes de enviarlo');$('#fbm').focus();return}
+    const em=$('#fbe').value.trim();if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast('Revisa el email');$('#fbe').focus();return}
+    const b=$('#fbgo');b.disabled=true;b.textContent='Enviando…';
+    const row={kind,message:m.slice(0,5000),email:em||null,project_id:cc?cc.id:null,...($('#fbt').checked?fbCtx():{app_version:APP_VER})};
+    try{const c=await sbLoad();const f=$('#fbf').files[0];if(f){const p=await fbUpload(c,f);if(p)row.screenshot_path=p}
+      const{error}=await c.from('feedback').insert(row);if(error)throw error;closeModal();toast('¡Gracias! Hemos recibido tu comentario')}
+    catch(e){const q=fbQueue();q.push(row);fbSaveQ(q);closeModal();toast('Sin conexión: lo enviaremos en cuanto vuelvas a tener internet')}}}
+setInterval(fbFlush,60000);addEventListener('online',()=>{fbFlush();errFlush()});setTimeout(fbFlush,8000);
+/* botón en la cabecera, junto a la ayuda */
+setTimeout(()=>{const hb=$('#helpb');if(!hb||$('#fbb'))return;const b=document.createElement('button');b.className='tb fbb';b.id='fbb';b.title='Enviar comentarios';b.setAttribute('aria-haspopup','dialog');
+  b.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4"/></svg><span class="fbbeta">Beta</span>';
+  b.onclick=()=>feedbackDlg();hb.parentNode.insertBefore(b,hb)},0);
+
+/* registro automático de errores (sin contenido de proyectos) */
+const ERR={q:[],seen:new Set(),sent:0};
+function errOn(){try{return localStorage.getItem('take01.errlog')!=='off'}catch{return true}}
+function errSet(on){try{localStorage.setItem('take01.errlog',on?'on':'off')}catch{}if(!on)ERR.q=[]}
+function errPush(msg,src,line,col,stack){if(!errOn()||ERR.sent+ERR.q.length>=25)return;msg=String(msg||'').slice(0,500);
+  if(!msg||/^Script error\.?$/i.test(msg)||/ResizeObserver loop|extension:\/\/|Load failed|NetworkError|Failed to fetch|AbortError/i.test(msg+' '+(src||'')))return;
+  if(src&&!String(src).startsWith(location.origin)&&!String(src).startsWith('blob:'))return;
+  const fp=fnv(msg+'|'+(src||'')+'|'+(line||0));if(ERR.seen.has(fp))return;ERR.seen.add(fp);
+  ERR.q.push({message:msg,stack:String(stack||'').replace(/https?:\/\/[^\s)]+\//g,'').slice(0,2000),src:String(src||'').replace(location.origin,'').split('?')[0].slice(0,200),line:line||null,col:col||null,fingerprint:fp,...fbCtx()});
+  clearTimeout(ERR.t);ERR.t=setTimeout(errFlush,4000)}
+async function errFlush(){if(!ERR.q.length||navigator.onLine===false)return;const batch=ERR.q.splice(0);let c;try{c=await sbLoad()}catch{ERR.q.unshift(...batch);return}
+  try{const{error}=await c.from('error_log').insert(batch);if(error)throw error;ERR.sent+=batch.length}catch{ERR.q.unshift(...batch.slice(0,10))}}
+addEventListener('error',e=>{if(e.target&&e.target!==window)return;errPush(e.message,e.filename,e.lineno,e.colno,e.error&&e.error.stack)});
+addEventListener('unhandledrejection',e=>{const r=e.reason;errPush((r&&r.message)||String(r),location.href,0,0,r&&r.stack)});
+
+/* ---------- Interpretación en la nube: notas de cada actor con su privacidad ---------- */
+const ACN={h:{},others:[],pulled:{},t:0};
+const AC_GROUP={bio:['ch','bio'],sup:['ch','sup'],rel:['ch','rel'],cuerpo:['ch','gesto','laban'],voz:['ch','voz'],diario:['ch','diario'],obj:['sc','obj','obs','acc','prev'],emo:['sc','emo','emoTxt'],notas:['sc','notas']};
+function acPick(a,scope){const o={ch:{},sc:{},opt:{char:(a.opt||{}).char||''},ann:(a.ann||[]).filter(n=>n&&((a.priv||{})[n.k==='voice'?'vozn':'anot']||'me')===scope).map(({_orph,...n})=>n)};
+  for(const[f,[where,...keys]]of Object.entries(AC_GROUP)){if(((a.priv||{})[f]||'me')!==scope)continue;
+    if(where==='ch')for(const[c,v]of Object.entries(a.ch||{})){for(const k of keys)if(v&&v[k]!=null){o.ch[c]=o.ch[c]||{};o.ch[c][k]=v[k]}}
+    else for(const[c,byS]of Object.entries(a.sc||{}))for(const[sid,v]of Object.entries(byS||{}))for(const k of keys)if(v&&v[k]!=null){o.sc[c]=o.sc[c]||{};o.sc[c][sid]=o.sc[c][sid]||{};o.sc[c][sid][k]=v[k]}}
+  return o}
+async function acPush(c){if(!st.act||!sbUser)return;acD();const a=st.act,h=fnv(JSON.stringify(a));if(ACN.h[c.id]===h)return;
+  const now=new Date().toISOString(),rows=[['me',a],['dir',acPick(a,'dir')],['team',acPick(a,'team')]].map(([scope,data])=>({project_id:c.id,user_id:sbUser.id,scope,data,updated_at:now}));
+  const{error}=await sbc.from('actor_notes').upsert(rows,{onConflict:'project_id,user_id,scope'});if(!error)ACN.h[c.id]=h}
+function acMerge(x,y){const o={ch:{},sc:{},opt:{...(x.opt||{}),...(y.opt||{})},ann:[...(x.ann||[]),...(y.ann||[])].filter((n,i,L)=>n&&L.findIndex(m=>m&&m.id===n.id)===i)};for(const s of[x,y]){for(const[c,v]of Object.entries(s.ch||{}))o.ch[c]={...(o.ch[c]||{}),...v};
+  for(const[c,byS]of Object.entries(s.sc||{})){o.sc[c]=o.sc[c]||{};for(const[sid,v]of Object.entries(byS||{}))o.sc[c][sid]={...(o.sc[c][sid]||{}),...v}}}return o}
+async function acPull(c){const[{data,error},mr]=await Promise.all([sbc.from('actor_notes').select('user_id,scope,data,updated_at').eq('project_id',c.id),sbc.from('project_members').select('*').eq('project_id',c.id)]);if(error||!data)return;acD();
+  const cast=new Map(((mr&&mr.data)||[]).filter(m=>'personajes' in m).map(m=>[m.user_id,m.personajes||[]]));const meRow=((mr&&mr.data)||[]).find(m=>m.user_id===sbUser.id);if(meRow)acCast(c,meRow.personajes);
+  const mine=data.find(r=>r.user_id===sbUser.id&&r.scope==='me');
+  if(mine&&!ACN.pulled[c.id]){const loc=st.act||{};if(!loc.t||(mine.data&&(mine.data.t||0)>(loc.t||0))){st.act=mine.data;ACN.h[c.id]=fnv(JSON.stringify(st.act))}}
+  ACN.pulled[c.id]=true;const by={};for(const r of data){if(r.user_id===sbUser.id)continue;by[r.user_id]=acMerge(by[r.user_id]||{},r.data||{})}
+  for(const[uid,d]of Object.entries(by)){const cs=cast.get(uid);if(!cs)continue;d.chars=cs;for(const k of Object.keys(d.ch))if(!cs.includes(k))delete d.ch[k];for(const k of Object.keys(d.sc))if(!cs.includes(k))delete d.sc[k];d.ann=(d.ann||[]).filter(n=>!n.ch||cs.includes(n.ch))}
+  ACN.others=Object.entries(by).filter(([,d])=>Object.keys(d.ch).length||Object.keys(d.sc).length||(d.ann||[]).length).map(([uid,d])=>({uid,n:(typeof rtWho==='function'?rtWho(uid):'')||'Actor',data:d}));
+  if(acOn())acPanel()}
+setInterval(()=>{const c=cloudCur();if(!c||!sbUser||!sbc||typeof acOn!=='function')return;if(!acOn()&&ACN.pulled[c.id]&&ACN.h[c.id]===fnv(JSON.stringify(st.act||{})))return;
+  acPush(c).catch(()=>{});if(acOn()&&Date.now()-ACN.t>15000){ACN.t=Date.now();acPull(c).catch(()=>{})}},4000);
+setTimeout(()=>{setSpace=(f=>function(sp){const r=f.apply(this,arguments);if(sp==='ac'){const c=cloudCur();if(c&&sbUser){ACN.t=Date.now();acPull(c).catch(()=>{})}}return r})(setSpace)},0);
+
+/* ---------- RGPD: descargar mis datos y eliminar mi cuenta ---------- */
+async function myDataExport(b){busyBtn(b,true);try{
+  const mem=(await sbc.from('project_members').select('project_id,rol,departamentos,permisos,added_at,projects(titulo,created_at)').eq('user_id',sbUser.id)).data||[];
+  const proyectos=[];for(const m of mem){const d=(await sbc.from('project_docs').select('area,data,updated_at').eq('project_id',m.project_id)).data||[];
+    proyectos.push({id:m.project_id,titulo:m.projects?.titulo||'',rol:m.rol,departamentos:m.departamentos,permisos:m.permisos,incorporado:m.added_at,documentos:Object.fromEntries(d.map(x=>[x.area,x.data]))})}
+  const notas=(await sbc.from('actor_notes').select('project_id,scope,data,updated_at').eq('user_id',sbUser.id)).data||[];
+  const fb=(await sbc.from('feedback').select('created_at,kind,message,email,space,app_version,status').eq('user_id',sbUser.id)).data||[];
+  const out={generado:new Date().toISOString(),aplicacion:'Take01',cuenta:{id:sbUser.id,email:sbUser.email,creada:sbUser.created_at,ultimo_acceso:sbUser.last_sign_in_at,datos_de_registro:sbUser.user_metadata||{}},perfil:sbProf||{},proyectos,notas_de_interpretacion:notas,comentarios_beta:fb};
+  const blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='take01-mis-datos-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Tus datos se han descargado')}
+  catch(e){toast(cErrMsg(e))}finally{busyBtn(b,false)}}
+async function myAccountDelete(mem){const adm=(mem||[]).filter(m=>m.rol==='admin').map(m=>m.project_id);let sole=[],shared=[];
+  if(adm.length){const all=(await sbc.from('project_members').select('project_id,user_id,rol').in('project_id',adm)).data||[];
+    for(const pid of adm){const ms=all.filter(x=>x.project_id===pid),otherAdm=ms.some(x=>x.user_id!==sbUser.id&&x.rol==='admin'),others=ms.some(x=>x.user_id!==sbUser.id);
+      const t=(mem.find(m=>m.project_id===pid)?.projects?.titulo)||'Sin título';if(!otherAdm)(others?shared:sole).push({pid,t})}}
+  const lst=a=>a.map(x=>`<li data-notr>${esc(x.t)}</li>`).join('');
+  modal(`<h2>Eliminar mi cuenta</h2><div class="bd cdelacc"><p>Se borrarán para siempre tu cuenta, tu perfil, tus notas de interpretación y tu participación en los proyectos. <b>No se puede deshacer.</b></p>
+   ${sole.length||shared.length?`<p>Estos proyectos de los que eres la única persona administradora <b>se eliminarán también</b>, con todo su contenido e imágenes:</p><ul>${lst(sole)}${lst(shared)}</ul>`:''}
+   ${shared.length?`<p class="cwarn">En algunos de ellos trabaja más gente. Si quieres que sigan existiendo, cancela y, desde <b>Equipo</b>, nombra administradora a otra persona antes de eliminar tu cuenta.</p>`:''}
+   <p>Antes de seguir, puedes <button type="button" class="clink" id="cdlx">descargar una copia de tus datos</button>.</p>
+   <p class="note">Los proyectos abiertos en este dispositivo se quedarán como copias locales.</p>
+   <label class="cf"><span>Para confirmar, escribe ELIMINAR</span><input id="cdelc" autocomplete="off"></label></div>
+   <div class="ft"><button class="btn" data-x="close">Cancelar</button><button class="btn pri cdanger" id="cdelgo" disabled>Eliminar mi cuenta</button></div>`);
+  $('#cdlx').onclick=()=>myDataExport($('#cdlx'));
+  $('#cdelc').oninput=e=>{$('#cdelgo').disabled=e.target.value.trim().toUpperCase()!=='ELIMINAR'};
+  $('#cdelgo').onclick=async()=>{const b=$('#cdelgo');busyBtn(b,true);
+    try{for(const{pid}of[...sole,...shared]){for(let k=0;k<20;k++){const{data}=await sbc.storage.from(MEDIA_B).list(pid,{limit:1000});if(!data||!data.length)break;await sbc.storage.from(MEDIA_B).remove(data.map(f=>pid+'/'+f.name))}}
+      const{error}=await sbc.rpc('delete_my_account');if(error)throw error;
+      try{for(const t of tabs)if(t&&t.cloud)delete t.cloud;if(st.cloud)st.cloud=null;persistTabs()}catch{}
+      try{await sbc.auth.signOut()}catch{}sbUser=null;sbProf=null;accUI();closeModal();try{rtLeave()}catch{}title();toast('Tu cuenta se ha eliminado')}
+    catch(e){busyBtn(b,false);toast(cErrMsg(e))}}}
+
+/* ---------- Tu cuenta › Gestión de proyectos: dónde está guardado cada proyecto, cuándo se abrió y qué puedes hacer ---------- */
+const PM_KEY='take01.lastopen';
+const pmGet=()=>{try{return JSON.parse(localStorage.getItem(PM_KEY)||'{}')||{}}catch{return{}}};
+const pmKeyOf=(c,docId)=>c&&c.id?'c:'+c.id:docId?'l:'+docId:null;
+let pmLast=null;
+function pmStamp(){try{const k=pmKeyOf(st.cloud,st.docId);if(!k||k===pmLast)return;pmLast=k;const o=pmGet();o[k]=Date.now();const ks=Object.keys(o);if(ks.length>300)ks.sort((a,b)=>o[a]-o[b]).slice(0,ks.length-300).forEach(x=>delete o[x]);localStorage.setItem(PM_KEY,JSON.stringify(o))}catch{}}
+renderTabs=(f=>function(){const r=f.apply(this,arguments);pmStamp();return r})(renderTabs);
+setTimeout(pmStamp,1500);
+function pmWhen(t){if(!t)return'<span class="pmnev">No se ha abierto en este dispositivo</span>';const d=new Date(t),n=new Date(),hm=d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}),day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),dd=(day(n)-day(d))/864e5;
+  return dd===0?`Abierto hoy a las ${hm}`:dd===1?`Abierto ayer a las ${hm}`:`Abierto el <span data-notr>${d.toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'})}</span> a las ${hm}`}
+const PM_IC={dev:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+  cloud:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.2 4.5 4.5 0 0 0 7 18z"/></svg>'};
+const pmTabOf=id=>tabs.findIndex((t,i)=>{const c=i===cur?st.cloud:t.cloud;return c&&c.id===id});
+function pmTabDoc(i){return i===cur?st.docId:(tabs[i]||{}).docId}
+async function pmEnhance(){const box=$('#dlg .cacc');if(!box||$('#dlg .pm'))return;const sec=[...box.querySelectorAll('section')].find(s=>/Proyectos en la nube/.test(s.querySelector('h3')?.textContent||''));if(!sec)return;
+  let mem=[];try{const r=await sbc.from('project_members').select('*,projects(titulo,created_at,owner)').eq('user_id',sbUser.id);if(r.error)throw r.error;mem=r.data||[]}catch(e){return}
+  if(!$('#dlg .cacc'))return;saveTab();const L=pmGet(),rows=[];
+  for(const m of mem){const ti=pmTabOf(m.project_id);rows.push({kind:'cloud',m,ti,id:m.project_id,title:m.projects?.titulo||'Sin título',owner:!!(m.projects&&m.projects.owner===sbUser.id),admin:m.rol==='admin',last:L['c:'+m.project_id]||0})}
+  tabs.forEach((t,i)=>{const c=i===cur?st.cloud:t.cloud;if(c&&c.id)return;const d=pmTabDoc(i);rows.push({kind:'local',ti:i,title:tabName(i),last:L['l:'+d]||(i===cur?Date.now():0)})});
+  rows.sort((a,b)=>(b.last||0)-(a.last||0)||String(a.title).localeCompare(String(b.title),'es'));
+  const row=(r,k)=>{const dev=r.ti>=0,cl=r.kind==='cloud',now=r.ti===cur;
+    const ic=`<span class="pmic">${dev?`<span class="pmi dev" title="Guardado en este dispositivo">${PM_IC.dev}</span>`:''}${cl?`<span class="pmi cl" title="Guardado en la nube">${PM_IC.cloud}</span>`:''}</span>`;
+    const who=cl?(r.owner?'<span>Creado por ti</span>':r.admin?'<span>Administración</span>':permHTML(r.m)):'<span>Solo en este dispositivo</span>';
+    const b=[];b.push(`<button class="btn sm" data-pmexp="${k}">Exportar</button>`);
+    if(!cl)b.push(`<button class="btn sm" data-pmup="${k}">Subir a la nube</button>`);
+    if(cl)b.push((r.owner||r.admin)?`<button class="btn sm" data-pmperm="${k}">Permisos</button>`:`<button class="btn sm" data-pmmine="${k}">Mis permisos</button>`);
+    if(cl&&r.owner)b.push(`<button class="btn sm cdel" data-pmdel="${k}" title="Eliminar de la nube">Eliminar</button>`);
+    b.push(now?'<span class="pmnow">Abierto ahora</span>':`<button class="btn sm pri" data-pmopen="${k}">Abrir</button>`);
+    return`<div class="cprj pmrow${now?' on':''}">${ic}<div><b data-notr>${esc(r.title)}</b><small>${pmWhen(now?Date.now():r.last)} · ${who}</small></div><span class="cbtns">${b.join('')}</span></div>`};
+  const nsec=document.createElement('section');nsec.className='pm';
+  nsec.innerHTML=`<div class="pmh"><h3>Gestión de proyectos</h3><span class="cbtns"><button class="btn sm" id="pmimp">Importar…</button><button class="btn sm" id="pmnew">Nuevo</button></span></div>
+   <p class="pmleg"><span class="pmi dev">${PM_IC.dev}</span> Guardado en este dispositivo <span class="pmi cl">${PM_IC.cloud}</span> Guardado en la nube</p>
+   ${rows.length?rows.map(row).join(''):'<p class="cempty">Todavía no tienes proyectos.</p>'}`;
+  sec.replaceWith(nsec);const up=$('#cup');if(up)up.remove();
+  const R=i=>rows[+i];
+  const goLocal=i=>{if(i!==cur)showTab(i)};
+  const openCloud=async r=>{if(r.ti>=0){goLocal(r.ti);return true}closeModal();await cloudOpen(r.id);return pmTabOf(r.id)>=0};
+  $('#pmimp').onclick=()=>{closeModal();doOpen()};
+  $('#pmnew').onclick=()=>{closeModal();doNew()};
+  nsec.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+    if(d.pmopen!=null){const r=R(d.pmopen);if(r.kind==='cloud'){closeModal();cloudOpen(r.id)}else{closeModal();goLocal(r.ti)}}
+    else if(d.pmexp!=null){const r=R(d.pmexp);if(r.kind==='cloud'){const ok=await openCloud(r);if(ok)setTimeout(dlgExport,r.ti>=0?0:400)}else{goLocal(r.ti);dlgExport()}}
+    else if(d.pmup!=null){const r=R(d.pmup);goLocal(r.ti);cloudUpload(t)}
+    else if(d.pmperm!=null)adminDlg(R(d.pmperm).id);
+    else if(d.pmmine!=null){const r=R(d.pmmine),m=r.m;modal(`<h2>Mis permisos</h2><p class="sub"><span data-notr>${esc(r.title)}</span></p><div class="bd"><p class="pmmine">${permHTML(m)}</p><p class="note">Los permisos los gestiona quien creó el proyecto o la administración. Si necesitas editar otra parte, pídeselo.</p></div><div class="ft"><button class="btn" id="pmback">Volver</button><span style="flex:1"></span><button class="btn pri" data-x="close">Cerrar</button></div>`);$('#pmback').onclick=()=>accountDlg()}
+    else if(d.pmdel!=null){const r=R(d.pmdel);if(!(await confirmBox('¿Eliminar el proyecto de la nube?','Se borrará para todo el equipo. Las copias abiertas en pestañas se quedarán en este dispositivo.','Eliminar')))return accountDlg();
+      const{error}=await sbc.from('projects').delete().eq('id',r.id);if(error)return toast(cErrMsg(error));
+      tabs.forEach((x,i)=>{const c=i===cur?st.cloud:x.cloud;if(c&&c.id===r.id){if(i===cur)st.cloud=null;else x.cloud=null}});renderTabs();refresh();toast('Proyecto eliminado de la nube');accountDlg()}})}
+accountDlg=(f=>async function(){const r=await f.apply(this,arguments);try{await pmEnhance()}catch(e){console.warn(e)}return r})(accountDlg);
+
+/* ---------- área «Decorado»: plantilla, muros, puertas, ventanas y mobiliario, aparte de los personajes ---------- */
+const DECO_K=['tpl','furn','arch','tplAuto'];
+{const i=AREAS.findIndex(a=>a[0]==='puesta');if(!AREAS.some(a=>a[0]==='decorado'))AREAS.splice(i+1,0,['decorado','Decorado']);
+ if(!ALL_AREAS.includes('decorado'))ALL_AREAS.splice(ALL_AREAS.indexOf('puesta')+1,0,'decorado');
+ for(const[k,v]of Object.entries(DEPT_AREAS))if(Array.isArray(v)&&v!==ALL_AREAS&&(k==='arte'||v.includes('puesta'))&&!v.includes('decorado'))v.push('decorado');
+ for(const M of[SPACE_AREAS,HIDE_SP])if(M.bl&&!M.bl.includes('decorado'))M.bl.push('decorado')}
+splitAreas=(f=>function(t){const d=f.apply(this,arguments),dec={};for(const[k,v]of Object.entries(d.puesta||{})){if(!v||typeof v!=='object')continue;const o={};for(const x of DECO_K)if(x in v){o[x]=v[x];delete v[x]}if(Object.keys(o).length)dec[k]=o}d.decorado=dec;return d})(splitAreas);
+joinAreas=(f=>function(d){if(d&&d.decorado&&typeof d.decorado==='object'&&Object.keys(d.decorado).length){const p={...(d.puesta||{})};for(const[k,v]of Object.entries(d.decorado)){if(!v||typeof v!=='object')continue;p[k]={tpl:null,items:[],...(p[k]||{}),...v}}d={...d,puesta:p}}return f.call(this,d)})(joinAreas);
+/* sin permiso de Decorado no se cambia la plantilla; sin Puesta en escena no se genera */
+document.addEventListener('click',e=>{const t=e.target;if(!(t instanceof Element)||st.space!=='bl')return;const c=roLocked();if(!c||spaceLocked('bl'))return;
+  const tp=t.closest('#plview [data-tpl2],#plview [data-pl="tpl"]'),gn=t.closest('#plview [data-pl^="gen:"]');
+  if((tp&&!canArea(c,'decorado'))||(gn&&!canArea(c,'puesta'))){e.preventDefault();e.stopImmediatePropagation();roWarn()}},true);
+/* quien solo tiene Decorado entra directamente a editar los muebles */
+let decoTold=false;
+setSpace=(f=>function(sp){const r=f.apply(this,arguments);try{const c=roLocked();if(sp==='bl'&&c&&!spaceLocked('bl')&&canArea(c,'decorado')&&!canArea(c,'puesta')&&!canArea(c,'camaras')){if(plEdit==='escena'||!plEdit){plEdit='mueble';renderPlan()}
+  if(!decoTold){decoTold=true;setTimeout(()=>toast('Puedes mover el decorado y el mobiliario. Personajes, cámaras y luces son de solo lectura.'),400)}}}catch{}return r})(setSpace);
+
+/* ---------- Beta VIP: plan de la cuenta, bienvenida y límite de proyectos en la nube ---------- */
+let sbPlan=null;
+async function vipLoad(){if(!sbc||!sbUser)return null;try{const{data,error}=await sbc.rpc('take01_my_plan');if(error)throw error;sbPlan=data||null}catch{sbPlan=null}
+  if(sbPlan&&sbPlan.plan==='vip'&&!sbPlan.welcomed)vipWelcomeSoon();return sbPlan}
+cloudProfile=(f=>async function(){const r=await f.apply(this,arguments);try{await vipLoad()}catch{}return r})(cloudProfile);
+let vipWT=null;function vipWelcomeSoon(){clearTimeout(vipWT);vipWT=setTimeout(()=>{const m=$('#modal');if(m&&!m.hidden){vipWelcomeSoon();return}vipWelcome()},900)}
+function vipWelcome(){if(!sbPlan||sbPlan.plan!=='vip')return;
+  modal(`<div class="vipw"><div class="vipstar" aria-hidden="true">★</div><h2>Bienvenido/a a la beta de Take01</h2><p class="sub">Eres una de las personas invitadas a probar Take01 antes de su lanzamiento. Como agradecimiento, tu cuenta es <b>VIP</b>:</p>
+    <ul class="vipl"><li><b>Take01 gratis para siempre.</b> Nunca tendrás que pagar la suscripción.</li>
+    <li><b>Hasta 10 proyectos en la nube</b>, para trabajar en equipo y desde cualquier dispositivo. Si algún día necesitas más, podrás ampliarlo con la suscripción.</li>
+    <li><b>Tu equipo tampoco paga.</b> Las personas que invites a tus proyectos trabajan en ellos gratis.</li>
+    <li><b>Es personal e intransferible:</b> va unido a tu cuenta.</li>
+    <li><b>Tu opinión cuenta.</b> Usa el botón <span class="vipbeta">BETA</span> de arriba para contarnos fallos e ideas.</li></ul></div>
+    <div class="ft"><span style="flex:1"></span><button class="btn pri" data-x="close" id="vipok">Empezar</button></div>`);
+  try{sbc.rpc('take01_vip_welcomed').then(()=>{if(sbPlan)sbPlan.welcomed=true},()=>{})}catch{}}
+/* «Tu cuenta»: insignia y cuántos proyectos quedan */
+function vipBadge(){if(!sbPlan)return'';const n=sbPlan.cloud|0,L=sbPlan.limit;const cnt=L==null?`${n===1?'1 proyecto':n+' proyectos'} en la nube`:`${n} de ${L} proyectos en la nube`;
+  return`<p class="vipacc">${sbPlan.plan==='vip'?'<button type="button" class="vipchip" data-vipinfo title="Ver las ventajas de la beta">★ Beta · VIP</button>':sbPlan.plan==='pro'?'<span class="vipchip pro">Suscripción</span>':''}<span>${cnt}</span>${L!=null&&n>=L?'<b class="vipfull">Límite alcanzado</b>':''}</p>`}
+accountDlg=(f=>async function(){try{if(sbUser)await vipLoad()}catch{}const r=await f.apply(this,arguments);try{const sub=$('#dlg .cacc')?.parentElement?.querySelector('p.sub')||$('#dlg p.sub');if(sub&&!$('#dlg .vipacc')&&sbPlan)sub.insertAdjacentHTML('afterend',vipBadge())}catch{}return r})(accountDlg);
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#dlg [data-vipinfo]'))vipWelcome()});
+/* límite de proyectos en la nube */
+function vipLimitDlg(){const vip=sbPlan&&sbPlan.plan==='vip',L=(sbPlan&&sbPlan.limit)||10;
+  modal(`<h2>Has llegado al límite de proyectos en la nube</h2><p class="sub">${vip?`Tu cuenta VIP incluye hasta ${L} proyectos propios en la nube.`:`Tu cuenta incluye hasta ${L} proyectos propios en la nube.`} Para subir más necesitarás la suscripción de Take01, que estará disponible próximamente.</p>
+    <div class="bd"><p class="note">Mientras tanto, puedes eliminar de la nube algún proyecto tuyo que ya no uses. Si lo tienes abierto en una pestaña, se queda guardado en este dispositivo. Los proyectos de otras personas en los que participas no cuentan para el límite.</p></div>
+    <div class="ft"><button class="btn" id="vipmg">Gestionar proyectos</button><span style="flex:1"></span><button class="btn pri" data-x="close">Entendido</button></div>`);
+  $('#vipmg').onclick=()=>accountDlg()}
+cloudUpload=(f=>async function(btn){if(sbUser){try{await vipLoad()}catch{}if(sbPlan&&sbPlan.limit!=null&&(sbPlan.cloud|0)>=sbPlan.limit){vipLimitDlg();return}}
+  const r=await f.apply(this,arguments);try{if(st.cloud)vipLoad()}catch{}return r})(cloudUpload);
+cErrShow=(f=>function(e){if(/TAKE01_LIMIT/.test(String(e&&e.message||e||''))){vipLoad().finally(vipLimitDlg);return}return f.apply(this,arguments)})(cErrShow);
+
 /* guiones de ejemplo originales, traducidos a los 8 idiomas */
 const SAMPLES={"last": {"es": {"meta": {"title": "La última función", "credit": "Escrito por", "author": "Tu nombre", "draft": "Guion de ejemplo · bórralo con ⌘N", "contact": "correo@ejemplo.com", "source": ""}, "blocks": [{"t": "s", "x": "INT. CINE ROYAL - SALA 2 - NOCHE"}, {"t": "a", "x": "Butacas rojas, casi todas vacías. El proyector zumba en lo alto. MARTA (63), acomodadora desde hace cuarenta años, recorre el pasillo con una linterna que ya no necesita."}, {"t": "a", "x": "En la fila siete, un único espectador: LEO (17), sudadera empapada, la mirada fija en la pantalla en blanco."}, {"t": "c", "x": "Marta"}, {"t": "d", "x": "La película terminó hace diez minutos."}, {"t": "c", "x": "Leo"}, {"t": "p", "x": "(sin apartar la vista)"}, {"t": "d", "x": "Ya lo sé. Estoy esperando a que salga el nombre de mi abuelo."}, {"t": "a", "x": "Marta se detiene. Apaga la linterna."}, {"t": "c", "x": "Marta"}, {"t": "d", "x": "Los créditos no salen dos veces, chaval."}, {"t": "c", "x": "Leo"}, {"t": "d", "x": "Aquí sí. Él era el proyeccionista. Decía que en el Royal las películas acaban cuando él quiere."}, {"t": "t", "x": "Corte a:"}, {"t": "s", "x": "INT. CINE ROYAL - CABINA DE PROYECCIÓN - CONTINUO"}, {"t": "a", "x": "Estrecha, polvorienta, llena de latas de película. Un proyector de 35 mm, viejo y reluciente, junto a otro digital que parpadea en azul."}, {"t": "a", "x": "Marta empuja la puerta. Leo entra detrás de ella, despacio, como en una iglesia."}, {"t": "h", "x": "Detalle - una lata con una etiqueta escrita a mano"}, {"t": "a", "x": "«Para el último pase. A.»"}, {"t": "c", "x": "Marta"}, {"t": "d", "x": "Tu abuelo dejó esto el día que cerraron la sala grande. Nunca supe para quién era."}, {"t": "c", "x": "Leo"}, {"t": "d", "x": "Mañana derriban el edificio."}, {"t": "c", "x": "Marta"}, {"t": "p", "x": "(abre la lata)"}, {"t": "d", "x": "Entonces no tenemos mucho tiempo."}, {"t": "t", "x": "Fundido a negro."}]}, "ca": {"meta": {"title": "L'última funció", "credit": "Escrit per", "author": "El teu nom", "draft": "Guió d'exemple · esborra'l amb ⌘N", "contact": "correu@exemple.com", "source": ""}, "blocks": [{"t": "s", "x": "INT. CINE ROYAL - SALA 2 - NIT"}, {"t": "a", "x": "Butaques vermelles, gairebé totes buides. El projector brunzeix allà dalt. MARTA (63), acomodadora des de fa quaranta anys, recorre el passadís amb una llanterna que ja no necessita."}, {"t": "a", "x": "A la fila set, un únic espectador: LEO (17), dessuadora xopa, la mirada fixa a la pantalla en blanc."}, {"t": "c", "x": "Marta"}, {"t": "d", "x": "La pel·lícula ha acabat fa deu minuts."}, {"t": "c", "x": "Leo"}, {"t": "p", "x": "(sense apartar la vista)"}, {"t": "d", "x": "Ja ho sé. Estic esperant que surti el nom del meu avi."}, {"t": "a", "x": "La Marta s'atura. Apaga la llanterna."}, {"t": "c", "x": "Marta"}, {"t": "d", "x": "Els crèdits no surten dues vegades, noi."}, {"t": "c", "x": "Leo"}, {"t": "d", "x": "Aquí sí. Ell era el projeccionista. Deia que al Royal les pel·lícules s'acaben quan ell vol."}, {"t": "t", "x": "Tall a:"}, {"t": "s", "x": "INT. CINE ROYAL - CABINA DE PROJECCIÓ - CONTINU"}, {"t": "a", "x": "Estreta, polsosa, plena de llaunes de pel·lícula. Un projector de 35 mm, vell i lluent, al costat d'un altre de digital que parpelleja en blau."}, {"t": "a", "x": "La Marta empeny la porta. En Leo entra darrere d'ella, a poc a poc, com en una església."}, {"t": "h", "x": "Detall - una llauna amb una etiqueta escrita a mà"}, {"t": "a", "x": "«Per a la darrera sessió. A.»"}, {"t": "c", "x": "Marta"}, {"t": "d", "x": "El teu avi va deixar això el dia que van tancar la sala gran. Mai no vaig saber per a qui era."}, {"t": "c", "x": "Leo"}, {"t": "d", "x": "Demà enderroquen l'edifici."}, {"t": "c", "x": "Marta"}, {"t": "p", "x": "(obre la llauna)"}, {"t": "d", "x": "Doncs no tenim gaire temps."}, {"t": "t", "x": "Fos a negre."}]}, "gl": {"meta": {"title": "A última función", "credit": "Escrito por", "author": "O teu nome", "draft": "Guión de exemplo · bórrao con ⌘N", "contact": "correo@exemplo.com", "source": ""}, "blocks": [{"t": "s", "x": "INT. CINE ROYAL - SALA 2 - NOITE"}, {"t": "a", "x": "Butacas vermellas, case todas baleiras. O proxector zoa no alto. MARTA (63), acomodadora dende hai corenta anos, percorre o corredor cunha lanterna que xa non precisa."}, {"t": "a", "x": "Na fila sete, un único espectador: LEO (17), sudadoiro empapado, a mirada fixa na pantalla en branco."}, {"t": "c", "x": "Marta"}, {"t": "d", "x": "A película rematou hai dez minutos."}, {"t": "c", "x": "Leo"}, {"t": "p", "x": "(sen apartar a vista)"}, {"t": "d", "x": "Xa o sei. Estou agardando a que saia o nome do meu avó."}, {"t": "a", "x": "Marta detense. Apaga a lanterna."}, {"t": "c", "x": "Marta"}, {"t": "d", "x": "Os créditos non saen dúas veces, rapaz."}, {"t": "c", "x": "Leo"}, {"t": "d", "x": "Aquí si. El era o proxeccionista. Dicía que no Royal as películas rematan cando el quere."}, {"t": "t", "x": "Corte a:"}, {"t": "s", "x": "INT. CINE ROYAL - CABINA DE PROXECCIÓN - CONTINUO"}, {"t": "a", "x": "Estreita, poeirenta, chea de latas de película. Un proxector de 35 mm, vello e relucente, xunto a outro dixital que pestanexa en azul."}, {"t": "a", "x": "Marta empurra a porta. Leo entra detrás dela, amodo, coma nunha igrexa."}, {"t": "h", "x": "Detalle - unha lata cunha etiqueta escrita a man"}, {"t": "a", "x": "«Para o último pase. A.»"}, {"t": "c", "x": "Marta"}, {"t": "d", "x": "O teu avó deixou isto o día que pecharon a sala grande. Nunca souben para quen era."}, {"t": "c", "x": "Leo"}, {"t": "d", "x": "Mañá derruban o edificio."}, {"t": "c", "x": "Marta"}, {"t": "p", "x": "(abre a lata)"}, {"t": "d", "x": "Entón non temos moito tempo."}, {"t": "t", "x": "Fundido a negro."}]}, "eu": {"meta": {"title": "Azken emanaldia", "credit": "Idazlea", "author": "Zure izena", "draft": "Adibideko gidoia · ezabatu ⌘N sakatuta", "contact": "posta@adibidea.com", "source": ""}, "blocks": [{"t": "s", "x": "INT. CINE ROYAL - 2. ARETOA - GAUA"}, {"t": "a", "x": "Besaulki gorriak, ia denak hutsik. Proiektoreak burrunba egiten du goian. MARTA (63), berrogei urte daramatzan aretozaina, korridorean barrena dabil jada behar ez duen linterna batekin."}, {"t": "a", "x": "Zazpigarren ilaran, ikusle bakarra: LEO (17), izerdi-jaka blai eginda, begirada pantaila zurian iltzatuta."}, {"t": "c", "x": "Marta"}, {"t": "d", "x": "Filma duela hamar minutu amaitu zen."}, {"t": "c", "x": "Leo"}, {"t": "p", "x": "(begirada kendu gabe)"}, {"t": "d", "x": "Badakit. Nire aitonaren izena noiz aterako zain nago."}, {"t": "a", "x": "Marta gelditu egiten da. Linterna itzaltzen du."}, {"t": "c", "x": "Marta"}, {"t": "d", "x": "Kredituak ez dira bi aldiz ateratzen, mutil."}, {"t": "c", "x": "Leo"}, {"t": "d", "x": "Hemen bai. Bera zen proiekzionista. Esaten zuen Royalen filmak berak nahi duenean amaitzen direla."}, {"t": "t", "x": "Mozketa:"}, {"t": "s", "x": "INT. CINE ROYAL - PROIEKZIO-KABINA - JARRAIAN"}, {"t": "a", "x": "Estua, hautsez betea, film-latez josia. 35 mm-ko proiektore zahar eta distiratsu bat, urdinez keinuka ari den beste digital baten ondoan."}, {"t": "a", "x": "Martak atea bultzatzen du. Leo haren atzetik sartzen da, poliki, eliza batean bezala."}, {"t": "h", "x": "Xehetasuna - eskuz idatzitako etiketa duen lata bat"}, {"t": "a", "x": "«Azken emanaldirako. A.»"}, {"t": "c", "x": "Marta"}, {"t": "d", "x": "Zure aitonak hau utzi zuen areto handia itxi zuten egunean. Inoiz ez nuen jakin norentzat zen."}, {"t": "c", "x": "Leo"}, {"t": "d", "x": "Bihar eraisten dute eraikina."}, {"t": "c", "x": "Marta"}, {"t": "p", "x": "(lata irekitzen du)"}, {"t": "d", "x": "Orduan ez dugu denbora askorik."}, {"t": "t", "x": "Beltzera urtu."}]}, "en": {"meta": {"title": "The Last Showing", "credit": "Written by", "author": "Your name", "draft": "Sample script · delete it with ⌘N", "contact": "email@example.com", "source": ""}, "blocks": [{"t": "s", "x": "INT. CINE ROYAL - SCREEN 2 - NIGHT"}, {"t": "a", "x": "Red seats, almost all empty. The projector hums overhead. MARTA (63), an usher for forty years, walks the aisle with a flashlight she no longer needs."}, {"t": "a", "x": "In row seven, a single viewer: LEO (17), soaked hoodie, eyes fixed on the blank screen."}, {"t": "c", "x": "Marta"}, {"t": "d", "x": "The film ended ten minutes ago."}, {"t": "c", "x": "Leo"}, {"t": "p", "x": "(without looking away)"}, {"t": "d", "x": "I know. I'm waiting for my grandfather's name to come up."}, {"t": "a", "x": "Marta stops. She switches off the flashlight."}, {"t": "c", "x": "Marta"}, {"t": "d", "x": "Credits don't roll twice, kid."}, {"t": "c", "x": "Leo"}, {"t": "d", "x": "They do here. He was the projectionist. He used to say that at the Royal, films end when he says so."}, {"t": "t", "x": "Cut to:"}, {"t": "s", "x": "INT. CINE ROYAL - PROJECTION BOOTH - CONTINUOUS"}, {"t": "a", "x": "Narrow, dusty, full of film cans. A 35 mm projector, old and gleaming, next to a digital one blinking blue."}, {"t": "a", "x": "Marta pushes the door. Leo follows her in, slowly, as if entering a church."}, {"t": "h", "x": "Insert - a can with a handwritten label"}, {"t": "a", "x": "\"For the last showing. A.\""}, {"t": "c", "x": "Marta"}, {"t": "d", "x": "Your grandfather left this the day they closed the big screen. I never knew who it was for."}, {"t": "c", "x": "Leo"}, {"t": "d", "x": "They're tearing the building down tomorrow."}, {"t": "c", "x": "Marta"}, {"t": "p", "x": "(opens the can)"}, {"t": "d", "x": "Then we don't have much time."}, {"t": "t", "x": "Fade to black."}]}, "fr": {"meta": {"title": "La dernière séance", "credit": "Écrit par", "author": "Votre nom", "draft": "Scénario d'exemple · supprimez-le avec ⌘N", "contact": "email@exemple.com", "source": ""}, "blocks": [{"t": "s", "x": "INT. CINE ROYAL - SALLE 2 - NUIT"}, {"t": "a", "x": "Des fauteuils rouges, presque tous vides. Le projecteur ronronne là-haut. MARTA (63), ouvreuse depuis quarante ans, parcourt l'allée avec une lampe de poche dont elle n'a plus besoin."}, {"t": "a", "x": "Au septième rang, un seul spectateur : LEO (17), sweat trempé, le regard fixé sur l'écran blanc."}, {"t": "c", "x": "Marta"}, {"t": "d", "x": "Le film est fini depuis dix minutes."}, {"t": "c", "x": "Leo"}, {"t": "p", "x": "(sans détourner les yeux)"}, {"t": "d", "x": "Je sais. J'attends que le nom de mon grand-père apparaisse."}, {"t": "a", "x": "Marta s'arrête. Elle éteint la lampe."}, {"t": "c", "x": "Marta"}, {"t": "d", "x": "Le générique ne passe pas deux fois, petit."}, {"t": "c", "x": "Leo"}, {"t": "d", "x": "Ici, si. Il était projectionniste. Il disait qu'au Royal, les films finissent quand il le décide."}, {"t": "t", "x": "Coupe sur :"}, {"t": "s", "x": "INT. CINE ROYAL - CABINE DE PROJECTION - CONTINU"}, {"t": "a", "x": "Étroite, poussiéreuse, pleine de bobines. Un projecteur 35 mm, vieux et rutilant, à côté d'un numérique qui clignote en bleu."}, {"t": "a", "x": "Marta pousse la porte. Leo entre derrière elle, lentement, comme dans une église."}, {"t": "h", "x": "Insert - une boîte avec une étiquette écrite à la main"}, {"t": "a", "x": "« Pour la dernière séance. A. »"}, {"t": "c", "x": "Marta"}, {"t": "d", "x": "Ton grand-père a laissé ça le jour où ils ont fermé la grande salle. Je n'ai jamais su pour qui c'était."}, {"t": "c", "x": "Leo"}, {"t": "d", "x": "Demain, ils démolissent l'immeuble."}, {"t": "c", "x": "Marta"}, {"t": "p", "x": "(ouvre la boîte)"}, {"t": "d", "x": "Alors on n'a pas beaucoup de temps."}, {"t": "t", "x": "Fondu au noir."}]}, "it": {"meta": {"title": "L'ultima proiezione", "credit": "Scritto da", "author": "Il tuo nome", "draft": "Sceneggiatura di esempio · cancellala con ⌘N", "contact": "email@esempio.com", "source": ""}, "blocks": [{"t": "s", "x": "INT. CINE ROYAL - SALA 2 - NOTTE"}, {"t": "a", "x": "Poltrone rosse, quasi tutte vuote. Il proiettore ronza in alto. MARTA (63), maschera da quarant'anni, percorre il corridoio con una torcia che non le serve più."}, {"t": "a", "x": "In settima fila, un unico spettatore: LEO (17), felpa fradicia, lo sguardo fisso sullo schermo bianco."}, {"t": "c", "x": "Marta"}, {"t": "d", "x": "Il film è finito dieci minuti fa."}, {"t": "c", "x": "Leo"}, {"t": "p", "x": "(senza distogliere lo sguardo)"}, {"t": "d", "x": "Lo so. Aspetto che compaia il nome di mio nonno."}, {"t": "a", "x": "Marta si ferma. Spegne la torcia."}, {"t": "c", "x": "Marta"}, {"t": "d", "x": "I titoli di coda non passano due volte, ragazzo."}, {"t": "c", "x": "Leo"}, {"t": "d", "x": "Qui sì. Era lui il proiezionista. Diceva che al Royal i film finiscono quando lo decide lui."}, {"t": "t", "x": "Stacco su:"}, {"t": "s", "x": "INT. CINE ROYAL - CABINA DI PROIEZIONE - CONTINUO"}, {"t": "a", "x": "Stretta, polverosa, piena di pizze di pellicola. Un proiettore 35 mm, vecchio e lucente, accanto a uno digitale che lampeggia di blu."}, {"t": "a", "x": "Marta spinge la porta. Leo entra dietro di lei, piano, come in una chiesa."}, {"t": "h", "x": "Dettaglio - una pizza con un'etichetta scritta a mano"}, {"t": "a", "x": "«Per l'ultima proiezione. A.»"}, {"t": "c", "x": "Marta"}, {"t": "d", "x": "Tuo nonno l'ha lasciata il giorno in cui hanno chiuso la sala grande. Non ho mai saputo per chi fosse."}, {"t": "c", "x": "Leo"}, {"t": "d", "x": "Domani demoliscono il palazzo."}, {"t": "c", "x": "Marta"}, {"t": "p", "x": "(apre la pizza)"}, {"t": "d", "x": "Allora non abbiamo molto tempo."}, {"t": "t", "x": "Dissolvenza a nero."}]}, "de": {"meta": {"title": "Die letzte Vorstellung", "credit": "Geschrieben von", "author": "Dein Name", "draft": "Beispieldrehbuch · mit ⌘N löschen", "contact": "mail@beispiel.de", "source": ""}, "blocks": [{"t": "s", "x": "INT. CINE ROYAL - SAAL 2 - NACHT"}, {"t": "a", "x": "Rote Sessel, fast alle leer. Oben summt der Projektor. MARTA (63), seit vierzig Jahren Platzanweiserin, geht den Gang entlang, mit einer Taschenlampe, die sie nicht mehr braucht."}, {"t": "a", "x": "In Reihe sieben ein einziger Zuschauer: LEO (17), durchnässter Hoodie, den Blick auf die leere Leinwand geheftet."}, {"t": "c", "x": "Marta"}, {"t": "d", "x": "Der Film ist seit zehn Minuten vorbei."}, {"t": "c", "x": "Leo"}, {"t": "p", "x": "(ohne wegzusehen)"}, {"t": "d", "x": "Ich weiß. Ich warte darauf, dass der Name meines Großvaters kommt."}, {"t": "a", "x": "Marta bleibt stehen. Sie schaltet die Taschenlampe aus."}, {"t": "c", "x": "Marta"}, {"t": "d", "x": "Der Abspann läuft nicht zweimal, Junge."}, {"t": "c", "x": "Leo"}, {"t": "d", "x": "Hier schon. Er war der Filmvorführer. Er hat immer gesagt, im Royal enden die Filme, wann er es will."}, {"t": "t", "x": "Schnitt:"}, {"t": "s", "x": "INT. CINE ROYAL - VORFÜHRRAUM - FORTLAUFEND"}, {"t": "a", "x": "Eng, staubig, voller Filmdosen. Ein alter, glänzender 35-mm-Projektor neben einem digitalen, der blau blinkt."}, {"t": "a", "x": "Marta drückt die Tür auf. Leo tritt hinter ihr ein, langsam, wie in eine Kirche."}, {"t": "h", "x": "Detail - eine Dose mit einem handgeschriebenen Etikett"}, {"t": "a", "x": "„Für die letzte Vorstellung. A.“"}, {"t": "c", "x": "Marta"}, {"t": "d", "x": "Dein Großvater hat das hiergelassen, als sie den großen Saal geschlossen haben. Ich wusste nie, für wen es war."}, {"t": "c", "x": "Leo"}, {"t": "d", "x": "Morgen reißen sie das Gebäude ab."}, {"t": "c", "x": "Marta"}, {"t": "p", "x": "(öffnet die Dose)"}, {"t": "d", "x": "Dann haben wir nicht viel Zeit."}, {"t": "t", "x": "Abblende."}]}}, "ronda": {"es": {"meta": {"title": "Última ronda", "credit": "Guion de ejemplo de", "author": "Take01", "draft": "Guion de ejemplo para practicar", "contact": "", "source": ""}, "blocks": [{"t": "s", "x": "INT. BAR LA PARADA - NOCHE"}, {"t": "a", "x": "Un bar de carretera a punto de cerrar. Fuera, la lluvia golpea los cristales y el neón de la entrada parpadea. Sobre la barra, un televisor sin volumen y una botella de anís a medias."}, {"t": "a", "x": "CARMEN (58), delantal manchado y gafas en la cabeza, sube las sillas a las mesas. A sus pies dormita TRUENO, un perro viejo de pelo gris."}, {"t": "a", "x": "Se abre la puerta. Entra ISMAEL (30), chaqueta de repartidor empapada, una caja de cartón bajo el brazo y una herida reciente en la ceja."}, {"t": "c", "x": "Carmen"}, {"t": "d", "x": "Está cerrado."}, {"t": "c", "x": "Ismael"}, {"t": "p", "x": "(deja la caja sobre una mesa)"}, {"t": "d", "x": "La furgoneta se ha quedado en la cuneta. Solo necesito un teléfono y un café."}, {"t": "a", "x": "Carmen le mira la ceja. Saca un botiquín de debajo de la barra y se lo acerca."}, {"t": "c", "x": "Carmen"}, {"t": "d", "x": "El teléfono no funciona desde la tormenta. El café sí."}, {"t": "a", "x": "Las luces azules de un coche patrulla barren el local. Entra la SARGENTO RÍOS (45), uniforme mojado y linterna en la mano."}, {"t": "c", "x": "Sargento Ríos"}, {"t": "d", "x": "Buenas noches. ¿De quién es la furgoneta blanca de la curva?"}, {"t": "a", "x": "Ismael se pone de pie. Trueno levanta la cabeza y gruñe."}, {"t": "c", "x": "Ismael"}, {"t": "d", "x": "Mía. Iba a avisar ahora mismo."}, {"t": "c", "x": "Sargento Ríos"}, {"t": "p", "x": "(señala la caja)"}, {"t": "d", "x": "¿Y eso?"}, {"t": "a", "x": "Silencio. Carmen deja una taza de café delante de Ismael, muy despacio."}, {"t": "c", "x": "Carmen"}, {"t": "d", "x": "Es mío. Un regalo de cumpleaños. Llega tarde, como todo en este pueblo."}, {"t": "a", "x": "Ríos mira a Carmen. Mira la caja. Apaga la linterna."}, {"t": "c", "x": "Sargento Ríos"}, {"t": "d", "x": "Pues felicidades, Carmen. Ponme otro café a mí también."}, {"t": "a", "x": "Carmen sonríe por primera vez en toda la noche. Ismael respira."}, {"t": "t", "x": "Fundido a negro."}]}, "ca": {"meta": {"title": "Última ronda", "credit": "Guió d'exemple de", "author": "Take01", "draft": "Guió d'exemple per practicar", "contact": "", "source": ""}, "blocks": [{"t": "s", "x": "INT. BAR LA PARADA - NIT"}, {"t": "a", "x": "Un bar de carretera a punt de tancar. A fora, la pluja colpeja els vidres i el neó de l'entrada parpelleja. Sobre la barra, un televisor sense volum i una ampolla d'anís a mitges."}, {"t": "a", "x": "CARMEN (58), davantal tacat i ulleres al cap, puja les cadires a les taules. Als seus peus dormisqueja TRO, un gos vell de pèl gris."}, {"t": "a", "x": "S'obre la porta. Entra ISMAEL (30), jaqueta de repartidor xopa, una caixa de cartró sota el braç i una ferida recent a la cella."}, {"t": "c", "x": "Carmen"}, {"t": "d", "x": "Està tancat."}, {"t": "c", "x": "Ismael"}, {"t": "p", "x": "(deixa la caixa sobre una taula)"}, {"t": "d", "x": "La furgoneta s'ha quedat a la cuneta. Només necessito un telèfon i un cafè."}, {"t": "a", "x": "La Carmen li mira la cella. Treu una farmaciola de sota la barra i l'hi acosta."}, {"t": "c", "x": "Carmen"}, {"t": "d", "x": "El telèfon no funciona des de la tempesta. El cafè, sí."}, {"t": "a", "x": "Les llums blaves d'un cotxe patrulla escombren el local. Entra la SERGENT RÍOS (45), uniforme mullat i llanterna a la mà."}, {"t": "c", "x": "Sergent Ríos"}, {"t": "d", "x": "Bona nit. De qui és la furgoneta blanca del revolt?"}, {"t": "a", "x": "L'Ismael s'aixeca. En Tro aixeca el cap i grunyeix."}, {"t": "c", "x": "Ismael"}, {"t": "d", "x": "Meva. Ara mateix anava a avisar."}, {"t": "c", "x": "Sergent Ríos"}, {"t": "p", "x": "(assenyala la caixa)"}, {"t": "d", "x": "I això?"}, {"t": "a", "x": "Silenci. La Carmen deixa una tassa de cafè davant de l'Ismael, molt a poc a poc."}, {"t": "c", "x": "Carmen"}, {"t": "d", "x": "És meu. Un regal d'aniversari. Arriba tard, com tot en aquest poble."}, {"t": "a", "x": "La Ríos mira la Carmen. Mira la caixa. Apaga la llanterna."}, {"t": "c", "x": "Sergent Ríos"}, {"t": "d", "x": "Doncs per molts anys, Carmen. Posa'm un altre cafè a mi també."}, {"t": "a", "x": "La Carmen somriu per primera vegada en tota la nit. L'Ismael respira."}, {"t": "t", "x": "Fos a negre."}]}, "gl": {"meta": {"title": "Última rolda", "credit": "Guión de exemplo de", "author": "Take01", "draft": "Guión de exemplo para practicar", "contact": "", "source": ""}, "blocks": [{"t": "s", "x": "INT. BAR LA PARADA - NOITE"}, {"t": "a", "x": "Un bar de estrada a piques de pechar. Fóra, a choiva bate nos cristais e o neon da entrada pestanexa. Sobre a barra, un televisor sen volume e unha botella de anís a medias."}, {"t": "a", "x": "CARMEN (58), mandil manchado e lentes na cabeza, sobe as cadeiras ás mesas. Aos seus pés durmiña TRONO, un can vello de pelo gris."}, {"t": "a", "x": "Ábrese a porta. Entra ISMAEL (30), chaqueta de repartidor empapada, unha caixa de cartón baixo o brazo e unha ferida recente na cella."}, {"t": "c", "x": "Carmen"}, {"t": "d", "x": "Está pechado."}, {"t": "c", "x": "Ismael"}, {"t": "p", "x": "(deixa a caixa sobre unha mesa)"}, {"t": "d", "x": "A furgoneta quedou na cuneta. Só preciso un teléfono e un café."}, {"t": "a", "x": "Carmen mírallle a cella. Saca unha caixa de primeiros auxilios de debaixo da barra e achégalla."}, {"t": "c", "x": "Carmen"}, {"t": "d", "x": "O teléfono non funciona desde a tormenta. O café si."}, {"t": "a", "x": "As luces azuis dun coche patrulla varren o local. Entra a SARXENTO RÍOS (45), uniforme mollado e lanterna na man."}, {"t": "c", "x": "Sarxento Ríos"}, {"t": "d", "x": "Boas noites. De quen é a furgoneta branca da curva?"}, {"t": "a", "x": "Ismael ponse de pé. Trono levanta a cabeza e roxe."}, {"t": "c", "x": "Ismael"}, {"t": "d", "x": "Miña. Ía avisar agora mesmo."}, {"t": "c", "x": "Sarxento Ríos"}, {"t": "p", "x": "(sinala a caixa)"}, {"t": "d", "x": "E iso?"}, {"t": "a", "x": "Silencio. Carmen deixa unha cunca de café diante de Ismael, moi amodo."}, {"t": "c", "x": "Carmen"}, {"t": "d", "x": "É meu. Un agasallo de aniversario. Chega tarde, coma todo nesta vila."}, {"t": "a", "x": "Ríos mira a Carmen. Mira a caixa. Apaga a lanterna."}, {"t": "c", "x": "Sarxento Ríos"}, {"t": "d", "x": "Pois parabéns, Carmen. Ponme outro café a min tamén."}, {"t": "a", "x": "Carmen sorrí por primeira vez en toda a noite. Ismael respira."}, {"t": "t", "x": "Fundido a negro."}]}, "eu": {"meta": {"title": "Azken txanda", "credit": "Adibideko gidoia:", "author": "Take01", "draft": "Praktikatzeko adibideko gidoia", "contact": "", "source": ""}, "blocks": [{"t": "s", "x": "INT. BAR LA PARADA - GAUA"}, {"t": "a", "x": "Ixtear dagoen errepide ondoko taberna bat. Kanpoan, euriak kristalak jotzen ditu eta sarrerako neoiak keinu egiten du. Barraren gainean, soinurik gabeko telebista bat eta erdi hutsik dagoen anis botila bat."}, {"t": "a", "x": "CARMEN (58), amantala zikinduta eta betaurrekoak buruan, aulkiak mahaien gainera igotzen ari da. Bere oinetan lo-kuluxkan dago ORTZI, ile grisdun txakur zahar bat."}, {"t": "a", "x": "Atea irekitzen da. ISMAEL (30) sartzen da, banatzailearen jaka blai eginda, kartoizko kutxa bat besapean eta zauri berri bat bekainean."}, {"t": "c", "x": "Carmen"}, {"t": "d", "x": "Itxita dago."}, {"t": "c", "x": "Ismael"}, {"t": "p", "x": "(kutxa mahai baten gainean uzten du)"}, {"t": "d", "x": "Furgoneta bide-bazterrean geratu zait. Telefono bat eta kafe bat besterik ez ditut behar."}, {"t": "a", "x": "Carmenek bekaina begiratzen dio. Botikin bat ateratzen du barra azpitik eta hurbiltzen dio."}, {"t": "c", "x": "Carmen"}, {"t": "d", "x": "Telefonoak ez du ekaitzaz geroztik funtzionatzen. Kafeak bai."}, {"t": "a", "x": "Patruila-auto baten argi urdinek tabernako barrua miatzen dute. RÍOS SARJENTUA (45) sartzen da, uniformea bustita eta linterna eskuan."}, {"t": "c", "x": "Ríos sarjentua"}, {"t": "d", "x": "Gabon. Noren da bihurgunean dagoen furgoneta zuria?"}, {"t": "a", "x": "Ismael zutitu egiten da. Ortzik burua altxatu eta marmar egiten du."}, {"t": "c", "x": "Ismael"}, {"t": "d", "x": "Nirea. Oraintxe abisatzera nindoan."}, {"t": "c", "x": "Ríos sarjentua"}, {"t": "p", "x": "(kutxa seinalatzen du)"}, {"t": "d", "x": "Eta hori?"}, {"t": "a", "x": "Isiltasuna. Carmenek kafe-katilu bat uzten du Ismaelen aurrean, oso poliki."}, {"t": "c", "x": "Carmen"}, {"t": "d", "x": "Nirea da. Urtebetetze-opari bat. Berandu iritsi da, herri honetan dena bezala."}, {"t": "a", "x": "Riosek Carmeni begiratzen dio. Kutxari begiratzen dio. Linterna itzaltzen du."}, {"t": "c", "x": "Ríos sarjentua"}, {"t": "d", "x": "Zorionak, bada, Carmen. Jarri beste kafe bat niri ere."}, {"t": "a", "x": "Carmenek irribarre egiten du gau osoan lehen aldiz. Ismaelek arnasa hartzen du."}, {"t": "t", "x": "Beltzera urtu."}]}, "en": {"meta": {"title": "Last Round", "credit": "Sample script by", "author": "Take01", "draft": "Sample script to practice with", "contact": "", "source": ""}, "blocks": [{"t": "s", "x": "INT. BAR LA PARADA - NIGHT"}, {"t": "a", "x": "A roadside bar about to close. Outside, rain lashes the windows and the neon sign over the door flickers. On the counter, a muted TV and a half-empty bottle of anisette."}, {"t": "a", "x": "CARMEN (58), stained apron and glasses pushed up on her head, stacks the chairs on the tables. At her feet dozes THUNDER, an old grey-haired dog."}, {"t": "a", "x": "The door opens. ISMAEL (30) comes in, courier jacket soaked, a cardboard box under his arm and a fresh cut on his eyebrow."}, {"t": "c", "x": "Carmen"}, {"t": "d", "x": "We're closed."}, {"t": "c", "x": "Ismael"}, {"t": "p", "x": "(puts the box on a table)"}, {"t": "d", "x": "My van is stuck in the ditch. I just need a phone and a coffee."}, {"t": "a", "x": "Carmen looks at his eyebrow. She takes a first-aid kit from under the counter and slides it over."}, {"t": "c", "x": "Carmen"}, {"t": "d", "x": "The phone's been dead since the storm. The coffee isn't."}, {"t": "a", "x": "The blue lights of a patrol car sweep the room. SERGEANT RÍOS (45) walks in, uniform wet, flashlight in hand."}, {"t": "c", "x": "Sergeant Ríos"}, {"t": "d", "x": "Evening. Whose is the white van on the bend?"}, {"t": "a", "x": "Ismael stands up. Thunder raises his head and growls."}, {"t": "c", "x": "Ismael"}, {"t": "d", "x": "Mine. I was just about to call it in."}, {"t": "c", "x": "Sergeant Ríos"}, {"t": "p", "x": "(points at the box)"}, {"t": "d", "x": "And that?"}, {"t": "a", "x": "Silence. Carmen sets a cup of coffee in front of Ismael, very slowly."}, {"t": "c", "x": "Carmen"}, {"t": "d", "x": "It's mine. A birthday present. It's late, like everything in this town."}, {"t": "a", "x": "Ríos looks at Carmen. Looks at the box. Switches off the flashlight."}, {"t": "c", "x": "Sergeant Ríos"}, {"t": "d", "x": "Well, happy birthday, Carmen. Pour me a coffee too."}, {"t": "a", "x": "Carmen smiles for the first time all night. Ismael breathes."}, {"t": "t", "x": "Fade to black."}]}, "fr": {"meta": {"title": "Dernière tournée", "credit": "Scénario d'exemple de", "author": "Take01", "draft": "Scénario d'exemple pour s'entraîner", "contact": "", "source": ""}, "blocks": [{"t": "s", "x": "INT. BAR LA PARADA - NUIT"}, {"t": "a", "x": "Un bar routier sur le point de fermer. Dehors, la pluie fouette les vitres et le néon de l'entrée clignote. Sur le comptoir, une télé sans le son et une bouteille d'anisette à moitié vide."}, {"t": "a", "x": "CARMEN (58), tablier taché et lunettes sur la tête, retourne les chaises sur les tables. À ses pieds somnole TONNERRE, un vieux chien au poil gris."}, {"t": "a", "x": "La porte s'ouvre. Entre ISMAEL (30), blouson de livreur trempé, un carton sous le bras et une blessure récente au sourcil."}, {"t": "c", "x": "Carmen"}, {"t": "d", "x": "C'est fermé."}, {"t": "c", "x": "Ismael"}, {"t": "p", "x": "(pose le carton sur une table)"}, {"t": "d", "x": "Ma camionnette est dans le fossé. J'ai juste besoin d'un téléphone et d'un café."}, {"t": "a", "x": "Carmen regarde son sourcil. Elle sort une trousse de secours de sous le comptoir et la lui tend."}, {"t": "c", "x": "Carmen"}, {"t": "d", "x": "Le téléphone ne marche plus depuis l'orage. Le café, si."}, {"t": "a", "x": "Les gyrophares bleus d'une voiture de patrouille balaient la salle. Entre la SERGENTE RÍOS (45), uniforme mouillé et lampe de poche à la main."}, {"t": "c", "x": "Sergente Ríos"}, {"t": "d", "x": "Bonsoir. À qui est la camionnette blanche dans le virage ?"}, {"t": "a", "x": "Ismael se lève. Tonnerre relève la tête et grogne."}, {"t": "c", "x": "Ismael"}, {"t": "d", "x": "À moi. J'allais prévenir."}, {"t": "c", "x": "Sergente Ríos"}, {"t": "p", "x": "(montre le carton)"}, {"t": "d", "x": "Et ça ?"}, {"t": "a", "x": "Silence. Carmen pose une tasse de café devant Ismael, très lentement."}, {"t": "c", "x": "Carmen"}, {"t": "d", "x": "C'est à moi. Un cadeau d'anniversaire. Il arrive en retard, comme tout dans ce village."}, {"t": "a", "x": "Ríos regarde Carmen. Regarde le carton. Éteint sa lampe."}, {"t": "c", "x": "Sergente Ríos"}, {"t": "d", "x": "Eh bien, joyeux anniversaire, Carmen. Sers-moi un café à moi aussi."}, {"t": "a", "x": "Carmen sourit pour la première fois de la nuit. Ismael respire."}, {"t": "t", "x": "Fondu au noir."}]}, "it": {"meta": {"title": "Ultimo giro", "credit": "Sceneggiatura di esempio di", "author": "Take01", "draft": "Sceneggiatura di esempio per fare pratica", "contact": "", "source": ""}, "blocks": [{"t": "s", "x": "INT. BAR LA PARADA - NOTTE"}, {"t": "a", "x": "Un bar di strada in chiusura. Fuori, la pioggia sferza i vetri e l'insegna al neon dell'ingresso lampeggia. Sul bancone, un televisore senza audio e una bottiglia di anice a metà."}, {"t": "a", "x": "CARMEN (58), grembiule macchiato e occhiali sulla testa, mette le sedie sui tavoli. Ai suoi piedi sonnecchia TUONO, un vecchio cane dal pelo grigio."}, {"t": "a", "x": "La porta si apre. Entra ISMAEL (30), giacca da corriere fradicia, una scatola di cartone sotto il braccio e una ferita recente al sopracciglio."}, {"t": "c", "x": "Carmen"}, {"t": "d", "x": "È chiuso."}, {"t": "c", "x": "Ismael"}, {"t": "p", "x": "(posa la scatola su un tavolo)"}, {"t": "d", "x": "Il furgone è finito nel fosso. Mi serve solo un telefono e un caffè."}, {"t": "a", "x": "Carmen gli guarda il sopracciglio. Tira fuori una cassetta di pronto soccorso da sotto il bancone e gliela avvicina."}, {"t": "c", "x": "Carmen"}, {"t": "d", "x": "Il telefono non funziona dal temporale. Il caffè sì."}, {"t": "a", "x": "Le luci blu di un'auto di pattuglia spazzano il locale. Entra la SERGENTE RÍOS (45), uniforme bagnata e torcia in mano."}, {"t": "c", "x": "Sergente Ríos"}, {"t": "d", "x": "Buonasera. Di chi è il furgone bianco sulla curva?"}, {"t": "a", "x": "Ismael si alza. Tuono alza la testa e ringhia."}, {"t": "c", "x": "Ismael"}, {"t": "d", "x": "Mio. Stavo per avvisare."}, {"t": "c", "x": "Sergente Ríos"}, {"t": "p", "x": "(indica la scatola)"}, {"t": "d", "x": "E quella?"}, {"t": "a", "x": "Silenzio. Carmen posa una tazzina di caffè davanti a Ismael, molto lentamente."}, {"t": "c", "x": "Carmen"}, {"t": "d", "x": "È mia. Un regalo di compleanno. Arriva in ritardo, come tutto in questo paese."}, {"t": "a", "x": "Ríos guarda Carmen. Guarda la scatola. Spegne la torcia."}, {"t": "c", "x": "Sergente Ríos"}, {"t": "d", "x": "Allora buon compleanno, Carmen. Fanne un altro anche a me."}, {"t": "a", "x": "Carmen sorride per la prima volta in tutta la notte. Ismael respira."}, {"t": "t", "x": "Dissolvenza a nero."}]}, "de": {"meta": {"title": "Letzte Runde", "credit": "Beispieldrehbuch von", "author": "Take01", "draft": "Beispieldrehbuch zum Üben", "contact": "", "source": ""}, "blocks": [{"t": "s", "x": "INT. BAR LA PARADA - NACHT"}, {"t": "a", "x": "Eine Raststätten-Bar kurz vor Feierabend. Draußen peitscht der Regen gegen die Scheiben, das Neonschild am Eingang flackert. Auf dem Tresen ein stummer Fernseher und eine halbleere Flasche Anis."}, {"t": "a", "x": "CARMEN (58), fleckige Schürze, Brille im Haar, stellt die Stühle auf die Tische. Zu ihren Füßen döst DONNER, ein alter grauer Hund."}, {"t": "a", "x": "Die Tür geht auf. ISMAEL (30) kommt herein, die Kurierjacke durchnässt, einen Pappkarton unter dem Arm und eine frische Platzwunde an der Augenbraue."}, {"t": "c", "x": "Carmen"}, {"t": "d", "x": "Wir haben geschlossen."}, {"t": "c", "x": "Ismael"}, {"t": "p", "x": "(stellt den Karton auf einen Tisch)"}, {"t": "d", "x": "Mein Lieferwagen steckt im Graben. Ich brauche nur ein Telefon und einen Kaffee."}, {"t": "a", "x": "Carmen sieht sich seine Augenbraue an. Sie holt einen Verbandskasten unter dem Tresen hervor und schiebt ihn ihm hin."}, {"t": "c", "x": "Carmen"}, {"t": "d", "x": "Das Telefon geht seit dem Gewitter nicht. Der Kaffee schon."}, {"t": "a", "x": "Das Blaulicht eines Streifenwagens streift durch den Raum. POLIZISTIN RÍOS (45) kommt herein, nasse Uniform, Taschenlampe in der Hand."}, {"t": "c", "x": "Polizistin Ríos"}, {"t": "d", "x": "Guten Abend. Wem gehört der weiße Lieferwagen in der Kurve?"}, {"t": "a", "x": "Ismael steht auf. Donner hebt den Kopf und knurrt."}, {"t": "c", "x": "Ismael"}, {"t": "d", "x": "Mir. Ich wollte gerade Bescheid geben."}, {"t": "c", "x": "Polizistin Ríos"}, {"t": "p", "x": "(zeigt auf den Karton)"}, {"t": "d", "x": "Und das?"}, {"t": "a", "x": "Stille. Carmen stellt Ismael ganz langsam eine Tasse Kaffee hin."}, {"t": "c", "x": "Carmen"}, {"t": "d", "x": "Der gehört mir. Ein Geburtstagsgeschenk. Kommt zu spät, wie alles in diesem Dorf."}, {"t": "a", "x": "Ríos sieht Carmen an. Sieht den Karton an. Schaltet die Taschenlampe aus."}, {"t": "c", "x": "Polizistin Ríos"}, {"t": "d", "x": "Dann alles Gute zum Geburtstag, Carmen. Mach mir auch noch einen Kaffee."}, {"t": "a", "x": "Carmen lächelt zum ersten Mal an diesem Abend. Ismael atmet auf."}, {"t": "t", "x": "Abblende."}]}}},RONDA_ART={"es": [["Botiquín", "accion"], ["Caja de cartón", "accion"], ["Taza de café", "accion"], ["Linterna", "accion"], ["Botella de anís", "accion"], ["Neón de la entrada", "ambient"], ["Televisor", "ambient"], ["Mesas y sillas", "ambient"], ["Coche patrulla", "veh"], ["Furgoneta blanca", "veh"], ["Perro (Trueno)", "anim"], ["Lluvia en los cristales", "efx"], ["Delantal", "vest"], ["Chaqueta de repartidor", "vest"], ["Uniforme", "vest"], ["Herida en la ceja", "mup"]], "ca": [["Farmaciola", "accion"], ["Caixa de cartró", "accion"], ["Tassa de cafè", "accion"], ["Llanterna", "accion"], ["Ampolla d'anís", "accion"], ["Neó de l'entrada", "ambient"], ["Televisor", "ambient"], ["Taules i cadires", "ambient"], ["Cotxe patrulla", "veh"], ["Furgoneta blanca", "veh"], ["Gos (Tro)", "anim"], ["Pluja als vidres", "efx"], ["Davantal", "vest"], ["Jaqueta de repartidor", "vest"], ["Uniforme", "vest"], ["Ferida a la cella", "mup"]], "gl": [["Caixa de primeiros auxilios", "accion"], ["Caixa de cartón", "accion"], ["Cunca de café", "accion"], ["Lanterna", "accion"], ["Botella de anís", "accion"], ["Neon da entrada", "ambient"], ["Televisor", "ambient"], ["Mesas e cadeiras", "ambient"], ["Coche patrulla", "veh"], ["Furgoneta branca", "veh"], ["Can (Trono)", "anim"], ["Choiva nos cristais", "efx"], ["Mandil", "vest"], ["Chaqueta de repartidor", "vest"], ["Uniforme", "vest"], ["Ferida na cella", "mup"]], "eu": [["Botikina", "accion"], ["Kartoizko kutxa", "accion"], ["Kafe-katilua", "accion"], ["Linterna", "accion"], ["Anis botila", "accion"], ["Sarrerako neoia", "ambient"], ["Telebista", "ambient"], ["Mahaiak eta aulkiak", "ambient"], ["Patruila-autoa", "veh"], ["Furgoneta zuria", "veh"], ["Txakurra (Ortzi)", "anim"], ["Euria kristaletan", "efx"], ["Amantala", "vest"], ["Banatzailearen jaka", "vest"], ["Uniformea", "vest"], ["Zauria bekainean", "mup"]], "en": [["First-aid kit", "accion"], ["Cardboard box", "accion"], ["Coffee cup", "accion"], ["Flashlight", "accion"], ["Bottle of anisette", "accion"], ["Neon sign at the door", "ambient"], ["TV set", "ambient"], ["Tables and chairs", "ambient"], ["Patrol car", "veh"], ["White van", "veh"], ["Dog (Thunder)", "anim"], ["Rain on the windows", "efx"], ["Apron", "vest"], ["Courier jacket", "vest"], ["Uniform", "vest"], ["Cut on the eyebrow", "mup"]], "fr": [["Trousse de secours", "accion"], ["Carton", "accion"], ["Tasse de café", "accion"], ["Lampe de poche", "accion"], ["Bouteille d'anisette", "accion"], ["Néon de l'entrée", "ambient"], ["Téléviseur", "ambient"], ["Tables et chaises", "ambient"], ["Voiture de patrouille", "veh"], ["Camionnette blanche", "veh"], ["Chien (Tonnerre)", "anim"], ["Pluie sur les vitres", "efx"], ["Tablier", "vest"], ["Blouson de livreur", "vest"], ["Uniforme", "vest"], ["Blessure au sourcil", "mup"]], "it": [["Cassetta di pronto soccorso", "accion"], ["Scatola di cartone", "accion"], ["Tazzina di caffè", "accion"], ["Torcia", "accion"], ["Bottiglia di anice", "accion"], ["Insegna al neon dell'ingresso", "ambient"], ["Televisore", "ambient"], ["Tavoli e sedie", "ambient"], ["Auto di pattuglia", "veh"], ["Furgone bianco", "veh"], ["Cane (Tuono)", "anim"], ["Pioggia sui vetri", "efx"], ["Grembiule", "vest"], ["Giacca da corriere", "vest"], ["Uniforme", "vest"], ["Ferita al sopracciglio", "mup"]], "de": [["Verbandskasten", "accion"], ["Pappkarton", "accion"], ["Kaffeetasse", "accion"], ["Taschenlampe", "accion"], ["Flasche Anis", "accion"], ["Neonschild am Eingang", "ambient"], ["Fernseher", "ambient"], ["Tische und Stühle", "ambient"], ["Streifenwagen", "veh"], ["Weißer Lieferwagen", "veh"], ["Hund (Donner)", "anim"], ["Regen an den Scheiben", "efx"], ["Schürze", "vest"], ["Kurierjacke", "vest"], ["Uniform", "vest"], ["Platzwunde an der Augenbraue", "mup"]]};
 /* ---------- ayuda: bienvenida, consejos por espacio y centro de ayuda ---------- */
@@ -5701,38 +6437,37 @@ else if(saved?.blocks?.length){st.paper=saved.paper||'letter';st.nums=saved.nums
 applyFormat();renderShots();toggleNums(st.nums);setSpace('pr');$('#ch-pb').setAttribute('aria-pressed',st.pb);
 requestAnimationFrame(()=>{fit();const bs=blocks();setCaret(Math.min(bs.length-1,2),0);scr.scrollTop=0});
 
-const ICON_SVG="\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\">\u003crect x=\"24\" y=\"24\" width=\"464\" height=\"464\" rx=\"112\" fill=\"#2851d6\"/>\n\u003cg>\n\u003crect x=\"136\" y=\"236\" width=\"240\" height=\"140\" rx=\"18\" fill=\"#ffffff\"/>\n\u003crect x=\"136\" y=\"236\" width=\"240\" height=\"38\" fill=\"#1b1c1e\"/>\n\u003cpath d=\"M150 236 L186 274 M206 236 L242 274 M262 236 L298 274 M318 236 L354 274\" stroke=\"#ffffff\" stroke-width=\"20\"/>\n\u003crect x=\"136\" y=\"236\" width=\"240\" height=\"38\" fill=\"none\"/>\n\u003cg transform=\"rotate(-12 140 228)\">\n\u003crect x=\"136\" y=\"192\" width=\"244\" height=\"38\" rx=\"6\" fill=\"#ffffff\"/>\n\u003cpath d=\"M164 192 L200 230 M220 192 L256 230 M276 192 L312 230 M332 192 L368 230\" stroke=\"#1b1c1e\" stroke-width=\"20\"/>\n\u003c/g>\n\u003ccircle cx=\"146\" cy=\"232\" r=\"9\" fill=\"#1b1c1e\"/>\n\u003ctext x=\"256\" y=\"356\" text-anchor=\"middle\" font-family=\"Courier New, Liberation Mono, DejaVu Sans Mono, monospace\" font-weight=\"700\" font-size=\"92\" fill=\"#2851d6\">1\u003c/text>\n\u003c/g>\u003c/svg>";
-function iconPNG(){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=512;c.getContext('2d').drawImage(i,0,0,512,512);res(c.toDataURL('image/png'))};i.onerror=rej;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ICON_SVG)})}
-function drawIcon(){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
+function drawIcon(full){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
   const rr=(x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r)};
-  const gr=g.createLinearGradient(0,0,0,512);gr.addColorStop(0,'#3b66ee');gr.addColorStop(1,'#1d3fb3');rr(24,24,464,464,104);g.fillStyle=gr;g.fill();
+  const gr=g.createLinearGradient(0,0,0,512);gr.addColorStop(0,'#3b66ee');gr.addColorStop(1,'#1d3fb3');if(full)rr(0,0,512,512,0);else rr(24,24,464,464,104);g.fillStyle=gr;g.fill();
   g.save();g.shadowColor='#0005';g.shadowBlur=24;g.shadowOffsetY=10;g.beginPath();g.moveTo(140,96);g.lineTo(312,96);g.lineTo(380,164);g.lineTo(380,424);g.lineTo(140,424);g.closePath();g.fillStyle='#fff';g.fill();g.restore();
   g.beginPath();g.moveTo(312,96);g.lineTo(312,164);g.lineTo(380,164);g.closePath();g.fillStyle='#d9e2ff';g.fill();
   g.fillStyle='#1d3fb3';g.font='bold 44px "Courier Prime",monospace';g.fillText('INT.',172,206);
   g.fillStyle='#9fb2ea';[[172,250,176],[172,282,150],[236,330,92],[208,362,140],[208,392,110]].forEach(([x,y,w])=>{rr(x,y,w,12,6);g.fill()});
   return c.toDataURL('image/png')}
 
-(async()=>{
-  try{dl=await claude.use('downloads')}catch{}
-  try{desk=await claude.use('desktop')}catch{}
-  if(desk?.window){
-    document.documentElement.classList.add('native');document.body.classList.add('native');
-    desk.window.setOptions({titleBarStyle:'hiddenInset',dragHeight:48}).catch(()=>{});
-    loadPDF().catch(()=>{});desk.permissions.state('full-access').then(diskChip).catch(()=>{});
-    document.fonts.ready.then(()=>iconPNG()).then(u=>desk.app.dock.setIcon(u)).catch(()=>{});
-    const it=(label,a,acc)=>({label,accelerator:acc,click:()=>act(a)});
-    const menu=[
-      {label:'Archivo',submenu:[it('Nuevo','new','CmdOrCtrl+N'),it('Cerrar pestaña','tabclose','CmdOrCtrl+W'),it('Pestaña siguiente','tabnext','Alt+CmdOrCtrl+Right'),it('Pestaña anterior','tabprev','Alt+CmdOrCtrl+Left'),it('Abrir…','open','CmdOrCtrl+O'),{type:'separator'},it('Guardar','save','CmdOrCtrl+S'),it('Guardar como…','saveas','Shift+CmdOrCtrl+S'),{type:'separator'},it('Exportar…','export','Shift+CmdOrCtrl+E'),it('Exportar PDF','pdf','CmdOrCtrl+P')]},
-      {role:'editMenu'},
-      {label:'Formato',submenu:[...ORDER.map((t,k)=>it(T[t],'el'+t,'CmdOrCtrl+'+(k+1))),{type:'separator'},it('Negrita','fbold','CmdOrCtrl+B'),it('Cursiva','fital','CmdOrCtrl+I'),it('Normal','fnormal','Alt+CmdOrCtrl+R'),{type:'separator'},it('Ajustes de Enter…','prefs'),{type:'separator'},it('Todo mayúsculas','fupper','Alt+CmdOrCtrl+U'),it('Todo minúsculas','flower','Alt+CmdOrCtrl+K'),{type:'separator'},it('Fuente…','fontmenu','Alt+CmdOrCtrl+T'),{label:'Tamaño',submenu:SIZES.map(n=>({label:n+' pt',click:()=>{st.size=n;applyFormat()}}))}]},
-      {label:'Documento',submenu:[it('Buscar y reemplazar…','find','CmdOrCtrl+F'),it('Buscar siguiente','next','CmdOrCtrl+G'),it('Buscar anterior','prev','Shift+CmdOrCtrl+G'),{type:'separator'},it('Portada…','title','Shift+CmdOrCtrl+I'),it('Informes…','reports','Shift+CmdOrCtrl+L'),it('Separatas…','sides','Shift+CmdOrCtrl+K'),it('Resaltar personajes…','hl','Shift+CmdOrCtrl+H'),it('Rayado de guion','lined','Shift+CmdOrCtrl+J'),{type:'separator'},it('Números de escena','nums','Shift+CmdOrCtrl+N'),it('Escena siguiente','scnext','Alt+CmdOrCtrl+Down'),it('Escena anterior','scprev','Alt+CmdOrCtrl+Up')]},
-      {label:'Ver',submenu:[it('Navegador','side','CmdOrCtrl+\\'),it('Acercar','zin','CmdOrCtrl+Plus'),it('Alejar','zout','CmdOrCtrl+-'),it('Tamaño real','z0','CmdOrCtrl+0'),{type:'separator'},it('Atajos de teclado','keys','CmdOrCtrl+/')]}];
-    desk.Menu.setApplicationMenu(menu).catch(()=>{const strip=m=>m.map(x=>x.submenu?{...x,submenu:strip(x.submenu)}:(({accelerator,...r})=>r)(x));desk.Menu.setApplicationMenu(strip(menu)).catch(()=>{})});
-  }else if(desk?.install){
-    const b=$('#inst');const offer=async s=>{if(s==='available'||(s==='installed'&&desk.install.open)){b.hidden=false;b.innerHTML=`<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span class="lb">${s==='installed'?'Abrir app':'Instalar en Mac'}</span>`;b.onclick=()=>(s==='installed'?desk.install.open():desk.install.request()).then(r=>{if(r==='installed')offer('installed')}).catch(()=>{})}};
-    offer(await desk.install.state().catch(()=>'unavailable'));
-  }
-})();
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update()}catch{}}).catch(()=>{});
+/* actualizaciones automáticas */
+{const myB=(document.querySelector('meta[name=toma-build]')||{}).content||'',t0=Date.now();let busy=false,shown=false;
+ try{const u=new URL(location.href);if(u.searchParams.has('v')){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch{}
+ const go=()=>{try{refresh()}catch{}try{sessionStorage.setItem('toma.upd','1')}catch{}location.replace(location.pathname+'?v='+Date.now())};
+ const offer=()=>{shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Hay una versión nueva de Take01</span><button class="btn pri sm">Actualizar ahora</button><button class="btn sm">Luego</button>';document.body.appendChild(b);b.children[1].onclick=go;b.children[2].onclick=()=>{b.remove();setTimeout(()=>{shown=false},30*60*1000)}};
+ const check=async()=>{if(busy||shown||navigator.onLine===false||!myB||myB==='BUILD')return;busy=true;try{const r=await fetch('./index.html?build='+Date.now(),{cache:'no-store'});if(r.ok){const m=(await r.text()).match(/<meta name="toma-build" content="([^"]+)"/);if(m&&m[1]!==myB&&m[1]!=='BUILD'){let tried=0;try{tried=sessionStorage.getItem('toma.try.'+m[1])}catch{}if(Date.now()-t0<20000&&!tried){try{sessionStorage.setItem('toma.try.'+m[1],'1')}catch{}go()}else offer()}}}catch{}busy=false};
+ try{if(sessionStorage.getItem('toma.upd')){sessionStorage.removeItem('toma.upd');setTimeout(()=>toast('Take01 actualizada a la última versión'),800)}}catch{}
+ setTimeout(check,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});addEventListener('focus',check);addEventListener('online',check);setInterval(check,5*60*1000)}
+
+if('launchQueue' in window)launchQueue.setConsumer(async p=>{const h=p.files?.[0];if(!h)return;const f=await h.getFile();const isF=await openFile(f);if(isF)fileHandle=h});
+{const b=$('#inst'),ico='<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>';let ev=null;
+ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ const show=lbl=>{b.hidden=false;b.innerHTML=ico+'<span class="lb">'+lbl+'</span>'};
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;show('Instalar')});
+ addEventListener('appinstalled',()=>{b.hidden=true;toast('Take01 instalada')});
+ const safari=/^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
+ if(!standalone&&safari)show('Instalar');
+ b.onclick=async()=>{if(ev){ev.prompt();await ev.userChoice;ev=null;b.hidden=true;return}
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent));
+  modal(`<h2>Instalar Take01</h2><div class="bd"><p>${ios?'Toca el botón <b>Compartir</b> de Safari y elige <b>Añadir a pantalla de inicio</b>.':'En Safari, abre el menú <b>Archivo</b> y elige <b>Añadir al Dock</b>.'}</p><p class="note">Tus guiones se guardan solo en este dispositivo.</p></div><div class="ft"><button class="btn pri" data-x="close">Entendido</button></div>`)};
+}
 }
 </script>
 </body>
