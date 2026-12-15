@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="toma-build" content="74481b9502">
+<meta charset="utf-8"><meta name="toma-build" content="54f6aa9120">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Take01</title>
@@ -869,13 +869,13 @@ button.tjst,button.tjtag{cursor:pointer}button.tjst:hover,button.tjtag:hover{fil
 .invcb textarea{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--line);padding:10px;font:inherit;font-size:13px;background:var(--bg,#fff);color:var(--ink);resize:vertical}
 .invcbf{display:flex;justify-content:flex-end;gap:8px}
 /* beta VIP */
-.vipw{padding:4px 0 0}.vipstar{margin:20px 0 4px 24px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:26px;color:#fff;background:linear-gradient(135deg,#f2b632,#e07b16);margin-bottom:10px;box-shadow:0 6px 18px #e07b1655}
+.vipw{padding:4px 0 0}.vipstar{margin:20px 0 4px 24px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:26px;color:#fff;background:linear-gradient(135deg,#f2b632,#e07b16)}.vipstar svg{width:28px;height:28px}.vipstar{margin-bottom:10px;box-shadow:0 6px 18px #e07b1655}
 .vipl{margin:12px 0 6px;padding:0 24px;list-style:none;display:flex;flex-direction:column;gap:10px}.vipl li{position:relative;padding-left:24px;font-size:14px;line-height:1.45}.vipl li::before{content:'✓';position:absolute;left:0;top:0;color:#2f9e5b;font-weight:700}
 .vipbeta{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:999px;background:var(--acc);color:#fff;vertical-align:1px}
 .vipsub{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .vipacc{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 0;font-size:12.5px;color:var(--mute)}
-.vipchip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 10px 0 7px;border-radius:999px;border:1px solid #e3bd5f73;cursor:pointer;font:inherit;font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#f3d27a;background:linear-gradient(135deg,#1d1810,#3a2e16);box-shadow:inset 0 1px 0 #ffffff17,0 2px 8px #00000024;transition:transform .15s,box-shadow .15s}.vipchip:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 #ffffff17,0 4px 12px #c98a1e40}.vipchip svg{width:13px;height:13px;flex:none}.vipchip.pro{cursor:default;color:var(--acc);background:var(--accbg);border-color:transparent;box-shadow:none;text-transform:none;letter-spacing:0;font-size:12px}
-#vipmk{width:25px;height:25px;min-width:0;padding:0;margin-left:-4px;border-radius:50%;display:inline-grid;place-items:center;border:1px solid #e3bd5f80;background:linear-gradient(135deg,#1d1810,#3a2e16);box-shadow:inset 0 1px 0 #ffffff17,0 2px 6px #00000026;align-self:center}#vipmk svg{width:17px;height:17px}#vipmk:hover{box-shadow:inset 0 1px 0 #ffffff17,0 3px 10px #c98a1e55}
+.vipchip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 11px 0 3px;border-radius:999px;border:0;cursor:pointer;font:inherit;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#b4600e;background:#fdf0dc;transition:transform .15s,box-shadow .15s}.vipchip:hover{transform:translateY(-1px);box-shadow:0 4px 12px #e07b1633}.vipchip svg{width:18px;height:18px;flex:none;padding:3px;box-sizing:border-box;border-radius:50%;background:linear-gradient(135deg,#f2b632,#e07b16);box-shadow:0 2px 6px #e07b1655}.vipchip.pro{cursor:default;color:var(--acc);background:var(--accbg);border-color:transparent;box-shadow:none;text-transform:none;letter-spacing:0;font-size:12px}
+#vipmk{width:24px;height:24px;min-width:0;padding:0;margin-left:-4px;border-radius:50%;display:inline-grid;place-items:center;border:0;background:linear-gradient(135deg,#f2b632,#e07b16);box-shadow:0 3px 9px #e07b1655;align-self:center}#vipmk svg{width:14px;height:14px}#vipmk:hover{box-shadow:0 4px 14px #e07b1677}
 .vipfull{color:#c0392b;font-size:12px}
 /* deshacer / rehacer */
 .ghb{display:inline-flex;gap:2px;margin-left:6px}.ghb .tb:disabled{opacity:.3;pointer-events:none}
@@ -3767,7 +3767,7 @@ document.addEventListener('pointerdown',e=>{const t=e.target;if(!(t instanceof E
   if(need)return;e.preventDefault();e.stopImmediatePropagation();roWarn()},true);
 
 /* ================= beta: comentarios del equipo y registro de errores ================= */
-const APP_VER='2026.12.15-2221';
+const APP_VER='2026.12.15-2227';
 const FB_KINDS=[['idea','Idea o sugerencia'],['error','Algo no funciona'],['duda','Tengo una duda'],['otro','Otro']];
 const fbCtx=()=>({space:st.space||'',app_version:APP_VER,lang:(typeof curLang==='function'?curLang():'')||document.documentElement.lang||'',ua:navigator.userAgent.slice(0,300),screen:innerWidth+'×'+innerHeight+' @'+(devicePixelRatio||1),url:location.origin+location.pathname});
 function fbQueue(){try{return JSON.parse(localStorage.getItem('take01.fbq')||'[]')}catch{return[]}}
@@ -3949,7 +3949,7 @@ async function vipLoad(){if(!sbc||!sbUser){sbPlan=null;try{vipMark()}catch{}retu
 cloudProfile=(f=>async function(){const r=await f.apply(this,arguments);try{await vipLoad()}catch{}return r})(cloudProfile);
 let vipWT=null;function vipWelcomeSoon(){clearTimeout(vipWT);vipWT=setTimeout(()=>{const m=$('#modal');if(m&&!m.hidden){vipWelcomeSoon();return}vipWelcome()},900)}
 function vipWelcome(){if(!sbPlan||sbPlan.plan!=='vip')return;
-  modal(`<div class="vipw"><div class="vipstar" aria-hidden="true">★</div><h2>Bienvenido/a a la beta de Take01</h2><p class="sub">Eres una de las personas invitadas a probar Take01 antes de su lanzamiento. Como agradecimiento, tu cuenta es <b>VIP</b>:</p>
+  modal(`<div class="vipw"><div class="vipstar" aria-hidden="true">${VIPSTAR}</div><h2>Bienvenido/a a la beta de Take01</h2><p class="sub">Eres una de las personas invitadas a probar Take01 antes de su lanzamiento. Como agradecimiento, tu cuenta es <b>VIP</b>:</p>
     <ul class="vipl"><li><b>Take01 gratis para siempre.</b> Nunca tendrás que pagar la suscripción.</li>
     <li><b>Hasta 10 proyectos en la nube</b>, para trabajar en equipo y desde cualquier dispositivo. Si algún día necesitas más, podrás ampliarlo con la suscripción.</li>
     <li><b>Tu equipo tampoco paga.</b> Las personas que invites a tus proyectos trabajan en ellos gratis.</li>
@@ -3958,7 +3958,7 @@ function vipWelcome(){if(!sbPlan||sbPlan.plan!=='vip')return;
     <div class="ft"><span style="flex:1"></span><button class="btn pri" data-x="close" id="vipok">Empezar</button></div>`);
   try{sbc.rpc('take01_vip_welcomed').then(()=>{if(sbPlan)sbPlan.welcomed=true},()=>{})}catch{}}
 /* «Tu cuenta»: insignia junto al correo y cuántos proyectos quedan */
-const VIPSTAR='<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="vipg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7a3"/><stop offset=".55" stop-color="#f0c35a"/><stop offset="1" stop-color="#c98a1e"/></linearGradient></defs><path fill="url(#vipg)" d="M12 2.6l2.75 5.94 6.5.73-4.84 4.4 1.33 6.4L12 16.85l-5.74 3.22 1.33-6.4-4.84-4.4 6.5-.73z"/></svg>';
+const VIPSTAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" d="M12 3.4l2.6 5.5 6 .7-4.45 4.1 1.2 5.95L12 16.7l-5.35 2.95 1.2-5.95L3.4 9.6l6-.7z"/></svg>';
 function vipChip(){if(!sbPlan)return'';if(sbPlan.plan==='vip')return`<button type="button" class="vipchip" data-vipinfo title="Ver las ventajas de la beta">${VIPSTAR}<span>Beta · VIP</span></button>`;if(sbPlan.plan==='pro')return'<span class="vipchip pro">Suscripción</span>';return''}
 function vipBadge(){if(!sbPlan)return'';const n=sbPlan.cloud|0,L=sbPlan.limit;const cnt=L==null?`${n===1?'1 proyecto':n+' proyectos'} en la nube`:`${n} de ${L} proyectos en la nube`;
   return`<p class="vipacc"><span>${cnt}</span>${L!=null&&n>=L?'<b class="vipfull">Límite alcanzado</b>':''}</p>`}
