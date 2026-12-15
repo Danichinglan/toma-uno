@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="toma-build" content="4a2017899a">
+<meta charset="utf-8"><meta name="toma-build" content="55d771d530">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Take01</title>
@@ -3841,7 +3841,7 @@ document.addEventListener('pointerdown',e=>{const t=e.target;if(!(t instanceof E
   if(need)return;e.preventDefault();e.stopImmediatePropagation();roWarn()},true);
 
 /* ================= beta: comentarios del equipo y registro de errores ================= */
-const APP_VER='2026.12.15-2339';
+const APP_VER='2026.12.15-2347';
 const FB_KINDS=[['idea','Idea o sugerencia'],['error','Algo no funciona'],['duda','Tengo una duda'],['otro','Otro']];
 const fbCtx=()=>({space:st.space||'',app_version:APP_VER,lang:(typeof curLang==='function'?curLang():'')||document.documentElement.lang||'',ua:navigator.userAgent.slice(0,300),screen:innerWidth+'×'+innerHeight+' @'+(devicePixelRatio||1),url:location.origin+location.pathname});
 function fbQueue(){try{return JSON.parse(localStorage.getItem('take01.fbq')||'[]')}catch{return[]}}
@@ -4018,8 +4018,8 @@ setSpace=(f=>function(sp){const r=f.apply(this,arguments);try{const c=roLocked()
 
 /* ---------- Beta VIP: plan de la cuenta, bienvenida y límite de proyectos en la nube ---------- */
 let sbPlan=null;
-let sbStaff=null;
-async function vipLoad(){if(!sbc||!sbUser){sbPlan=null;sbStaff=null;try{vipMark()}catch{}return null}if(sbStaff===null){try{const{data,error}=await sbc.rpc('take01_is_staff');sbStaff=!error&&!!data}catch{sbStaff=false}}try{const{data,error}=await sbc.rpc('take01_my_plan');if(error)throw error;sbPlan=data||null}catch{sbPlan=null}
+let sbStaff=null,sbStaffU=null,sbStaffP=null;
+async function vipLoad(){if(!sbc||!sbUser){sbPlan=null;sbStaff=null;sbStaffU=null;sbStaffP=null;try{vipMark()}catch{}return null}if(sbStaffU!==sbUser.id||!sbStaffP){const uid=sbUser.id;sbStaff=false;sbStaffU=uid;sbStaffP=(async()=>{try{const{data,error}=await sbc.rpc('take01_is_staff');if(sbUser&&sbUser.id===uid)sbStaff=!error&&(data===true||data==='true')}catch{}})()}await sbStaffP;try{const{data,error}=await sbc.rpc('take01_my_plan');if(error)throw error;sbPlan=data||null}catch{sbPlan=null}
   try{vipMark()}catch{}if(sbPlan&&sbPlan.plan==='vip'&&!sbPlan.welcomed)vipWelcomeSoon();return sbPlan}
 cloudProfile=(f=>async function(){const r=await f.apply(this,arguments);try{await vipLoad()}catch{}return r})(cloudProfile);
 let vipWT=null;function vipWelcomeSoon(){clearTimeout(vipWT);vipWT=setTimeout(()=>{const m=$('#modal');if(m&&!m.hidden){vipWelcomeSoon();return}vipWelcome()},900)}
@@ -4042,7 +4042,7 @@ accountDlg=(f=>async function(){try{if(sbUser)await vipLoad()}catch{}const r=awa
 function vipMark(){const b=$('#accb');if(!b)return;let m=$('#vipmk');const on=!!(sbUser&&sbPlan&&sbPlan.plan==='vip');
   if(!on){if(m)m.remove();return}
   if(!m){b.insertAdjacentHTML('afterend',`<button type="button" class="tb" id="vipmk" title="Cuenta Beta VIP" aria-label="Cuenta Beta VIP">${VIPSTAR}</button>`);m=$('#vipmk');m.onclick=()=>vipWelcome()}}
-accUI=(f=>function(){const r=f.apply(this,arguments);try{vipMark()}catch{}return r})(accUI);
+accUI=(f=>function(){const r=f.apply(this,arguments);try{if(!sbUser||sbStaffU!==sbUser.id){sbStaff=false;sbStaffP=null;if(!sbUser){sbPlan=null;sbStaffU=null}}vipMark()}catch{}return r})(accUI);
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#dlg [data-vipinfo]'))vipWelcome()});
 /* límite de proyectos en la nube */
 function vipLimitDlg(){const vip=sbPlan&&sbPlan.plan==='vip',L=(sbPlan&&sbPlan.limit)||10;
@@ -4058,7 +4058,7 @@ cErrShow=(f=>function(e){if(/TAKE01_LIMIT/.test(String(e&&e.message||e||''))){vi
 const VIPA={rows:[],q:''};
 const vipMsg=em=>`¡Hola! Te he invitado a la beta de Take01, la app para preparar rodajes de principio a fin.\n\n1. Entra en https://take01app.com\n2. Crea tu cuenta con este email: ${em}\n3. Confirma el correo que te llegará.\n\nAl entrar, tu cuenta será VIP: Take01 gratis para siempre.`;
 const vipD=iso=>iso?new Date(iso).toLocaleDateString(typeof LANG_LOC==='function'?LANG_LOC():'es-ES',{day:'numeric',month:'short',year:'numeric'}):'';
-async function vipAdminDlg(){if(!sbStaff)return;
+async function vipAdminDlg(){if(!sbStaff||!sbUser||sbStaffU!==sbUser.id)return;
   modal(`<h2>Invitaciones VIP</h2><p class="sub">Las personas que invites tendrán Take01 gratis para siempre, hasta 10 proyectos en la nube. Tienen que entrar con el mismo email que pongas aquí.</p><div class="bd vipad">
     <section><h3>Invitar</h3><textarea id="vipem" rows="3" placeholder="Un email por línea, o varios separados por comas"></textarea>
      <div class="vipadf"><label class="cf"><span>Nota (solo la ves tú)</span><input id="vipnote" value="Beta 2026" maxlength="80"></label><button type="button" class="btn pri" id="vipgo" disabled>Invitar</button></div><p class="cerr" id="cerr" hidden></p></section>
