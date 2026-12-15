@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="toma-build" content="dda8398dd9">
+<meta charset="utf-8"><meta name="toma-build" content="4a2017899a">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Take01</title>
@@ -3841,7 +3841,7 @@ document.addEventListener('pointerdown',e=>{const t=e.target;if(!(t instanceof E
   if(need)return;e.preventDefault();e.stopImmediatePropagation();roWarn()},true);
 
 /* ================= beta: comentarios del equipo y registro de errores ================= */
-const APP_VER='2026.12.15-2334';
+const APP_VER='2026.12.15-2339';
 const FB_KINDS=[['idea','Idea o sugerencia'],['error','Algo no funciona'],['duda','Tengo una duda'],['otro','Otro']];
 const fbCtx=()=>({space:st.space||'',app_version:APP_VER,lang:(typeof curLang==='function'?curLang():'')||document.documentElement.lang||'',ua:navigator.userAgent.slice(0,300),screen:innerWidth+'×'+innerHeight+' @'+(devicePixelRatio||1),url:location.origin+location.pathname});
 function fbQueue(){try{return JSON.parse(localStorage.getItem('take01.fbq')||'[]')}catch{return[]}}
@@ -4189,7 +4189,7 @@ function invText(o){const link=invLink(o.kind,o.email,o.titulo),T=invT;
   if(o.kind==='vip')return['🎬 *'+T('Te invito a la beta de Take01')+'*','',T('Take01 es la plataforma para preparar un rodaje de principio a fin: guion, puesta en escena, iluminación, guion gráfico, plan de rodaje y mucho más, con todo el equipo conectado.'),'',T('Como beta tester tendrás:'),'⭐ '+T(invT('Take01 gratis para siempre')),'☁️ '+T(invT('Hasta 10 proyectos en la nube')),'👥 '+T('Tu equipo trabaja gratis en tus proyectos'),'','👉 '+T('Entra aquí:')+' '+link,'',T('Crea tu cuenta con este email:')+' '+o.email].join('\n');
   return['🎬 *'+(o.from?o.from+' '+T('te invita al proyecto'):T('Te invito al proyecto'))+' «'+o.titulo+'» '+T('en Take01')+'*','','👉 '+T('Únete aquí:')+' '+link,'','1. '+T('Entra o crea tu cuenta con este email:')+' '+o.email,'2. '+T('Confirma el correo si es tu primera vez.'),'3. '+T('Acepta la invitación y ya estarás dentro del proyecto.')].join('\n')}
 /* el logo, tal cual aparece en la app */
-let invLogoP=null;function invLogo(){if(invLogoP)return invLogoP;const sv=$('.brand svg');let src=sv?sv.outerHTML:'';if(src&&!/xmlns=/.test(src))src=src.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');
+let invLogoP=null;function invLogo(){if(invLogoP)return invLogoP;const sv=$('.brand svg');let src=sv?sv.outerHTML:'';if(src&&!/xmlns=/.test(src))src=src.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');if(src){/* Safari necesita un tamaño explícito o deforma el logo */src=src.replace(/^<svg([^>]*)>/,(m,a)=>'<svg'+a.replace(/\s(width|height|style|class)="[^"]*"/g,'')+' width="512" height="512" preserveAspectRatio="xMidYMid meet">')}
   invLogoP=src?loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src)).catch(()=>null):Promise.resolve(null);return invLogoP}
 function invWrap(x,t,maxW){const words=String(t).split(/\s+/),L=[];let cur='';for(const w of words){const n=cur?cur+' '+w:w;if(x.measureText(n).width>maxW&&cur){L.push(cur);cur=w}else cur=n}if(cur)L.push(cur);return L}
 function invRR(x,X,Y,W,H,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()}
