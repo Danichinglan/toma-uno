@@ -10030,7 +10030,7 @@ if('launchQueue' in window)launchQueue.setConsumer(async p=>{const h=p.files?.[0
         pill.style.left = ((beat.start - 1) * pxPerPage) + 'px';
         pill.style.width = Math.max(beat.length * pxPerPage, 50) + 'px';
         pill.title = `${beat.title} (Pág. ${beat.start} · ${beat.length}p)`;
-        pill.innerHTML = `<span>${esc(beat.title)}</span><small>${beat.length}p</small>`;
+        pill.innerHTML = `<span class="tl-title">${esc(beat.title)}</span><small>${beat.length}p</small>`;
 
         pill.ondragstart = () => { dragId = beat.id; };
         pill.onclick = () => {
