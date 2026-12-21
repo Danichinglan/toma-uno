@@ -1373,6 +1373,11 @@ kbd{font:12px "IBM Plex Sans",sans-serif;background:var(--paper);border:1px soli
 .toast button{background:none;border:0;color:inherit;text-decoration:underline;padding:0}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:760px){.scroll{padding:16px 8px 100px}.doct{display:none}select.el-sel{min-width:120px}}
+/* tarjeta ampliada (escaleta): la cabecera cabe en la tarjeta y el botón ⋯ no se sale del margen */
+.tbch .tjmore{flex:none}
+.tbit.tbbig .tbch{gap:4px}
+.tbit.tbbig .tbch .tjmore{width:24px;margin-right:-4px}
+.tbit.tbbig.tbc{width:260px}
 </style>
 </head>
 <body>
