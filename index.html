@@ -1380,6 +1380,7 @@ kbd{font:12px "IBM Plex Sans",sans-serif;background:var(--paper);border:1px soli
 .tbit.tbbig.tbc{width:260px}
 .mcbox{border:1px solid var(--line);border-radius:8px;margin:14px 0 0;padding:6px 12px 10px}.mcbox legend{font-size:12px;font-weight:600;color:var(--mute);padding:0 6px}.mcbox .chk{display:block;margin:6px 0}.mcbox .note{margin:8px 0 0}.mcbox input[type=text]:disabled{opacity:.5}
 #pvw{position:fixed;inset:0;z-index:10002;background:var(--bg);display:flex;flex-direction:column}#pvw .pvbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:var(--bar);border-bottom:1px solid var(--line)}#pvw .pvbar small{color:var(--mute);flex:1 1 240px}#pvw .pvscroll{flex:1;overflow:auto;padding:20px 12px 40px;display:flex;flex-direction:column;align-items:center;gap:18px}#pvw .pvpage{position:relative;flex:none;background:#fff;color:#111;box-shadow:0 1px 3px #0000002a,0 12px 40px #00000014;font-family:"Courier Prime","Courier New",monospace}#pvw .pvpage span{position:absolute;white-space:pre}#pvw .pvpage span.gen{color:#2851d6}
+#ac .achint{font-size:11px;color:var(--mute);padding:5px 10px 3px;margin-top:2px;border-top:1px solid var(--line);pointer-events:none}
 </style>
 </head>
 <body>
@@ -1539,6 +1540,7 @@ function setType(t,el){el=el||curEl()||ed.children[lastCaret.i];if(!el)return;co
 ed.addEventListener('keydown',e=>{
   if(e.isComposing)return;
   const meta=e.metaKey||e.ctrlKey;
+  if(acMode==='name'&&!$('#ac').hidden&&(e.key==='Enter'||/^(Arrow|Home$|End$|Page)/.test(e.key)))acClose();
   if(!$('#ac').hidden){
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();acMove(e.key==='ArrowDown'?1:-1);return}
     if((e.key==='Enter'||e.key==='Tab')&&!meta){e.preventDefault();acAccept();return}
@@ -1587,15 +1589,35 @@ ed.addEventListener('paste',e=>{
 document.addEventListener('selectionchange',()=>{const c=caret();if(c){lastCaret=c;markCur();statusPage();navMark();if(!$('#ac').hidden&&acFor!==curEl())acClose()}});
 
 /* ---------- autocompletado (tipo SmartType) ---------- */
-let acItems=[],acI=0,acFor=null,acTimes=[];
+let acItems=[],acI=0,acFor=null,acTimes=[],acRepl=null,acMode='';
 const PRE=['INT. ','EXT. ','INT./EXT. ','EXT./INT. ','I/E. '],TIMES=['DÍA','NOCHE','AMANECER','ATARDECER','MAÑANA','MEDIODÍA','TARDE','ANOCHECER','MADRUGADA','CONTINUO','MÁS TARDE','MOMENTOS DESPUÉS','MOMENTOS ANTES','MISMO MOMENTO','DÍA SIGUIENTE','NOCHE SIGUIENTE'],
   NA=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,''),TRANS=['CORTE A:','FUNDIDO A:','FUNDIDO A NEGRO.','DISUELVE A:','CORTE A NEGRO.','CORTE RÁPIDO A:'];
 const clean=n=>n.toUpperCase().replace(/\s*\(.*?\)\s*/g,' ').replace(/\^$/,'').trim();
+const NAMET=['a','d','p','h'];
+function charNames(bs){return[...new Set(bs.filter(b=>b.t==='c').map(b=>clean(b.x)).filter(n=>n&&n.length>=2))]}
+/* sugiere el nombre de un personaje (los que ya tienen diálogo) al escribirlo en acción, diálogo, acotación o plano */
+function nameItems(el,c,bs){
+  const full=txt(el),before=full.slice(0,c.o),after=full.slice(c.o);
+  if(/^[\p{L}\p{N}]/u.test(after))return[];
+  const names=charNames(bs);if(!names.length)return[];
+  for(let k=3;k>=1;k--){
+    const m=before.match(new RegExp('(\\S+(?:\\s+\\S+){'+(k-1)+'})$','u'));if(!m)continue;
+    const raw=m[1],lead=(raw.match(/^[(¿¡"«“—–-]+/)||[''])[0],frag=raw.slice(lead.length);
+    if(frag.length<2||!/^\p{Lu}/u.test(frag))continue;
+    const nf=NA(frag).toUpperCase().replace(/\s+/g,' ');
+    const hits=names.filter(n=>{const nn=NA(n);return nn.startsWith(nf)&&nn!==nf});
+    if(!hits.length)continue;
+    const up=frag===frag.toUpperCase();
+    acRepl={s:c.o-frag.length,e:c.o};
+    return hits.slice(0,6).map(n=>up?n:n.split(' ').map(capN).join(' '))}
+  return[]}
 function acUpdate(){
   const el=curEl();if(!el){acClose();return}
-  const t=el.dataset.t,x=txt(el).toUpperCase(),c=caret();if(c.o!==x.length){acClose();return}
-  let items=[];const bs=blocks();
-  if(t==='c'&&x){items=[...new Set(bs.filter(b=>b.t==='c').map(b=>clean(b.x)))].filter(n=>n&&n.startsWith(x.trim())&&n!==x.trim())}
+  const t=el.dataset.t,x=txt(el).toUpperCase(),c=caret(),nm=NAMET.includes(t);acRepl=null;
+  if(!nm&&c.o!==x.length){acClose();return}
+  let items=[];const bs=blocks();acMode=nm?'name':'';
+  if(nm){items=nameItems(el,c,bs)}
+  else if(t==='c'&&x){items=[...new Set(bs.filter(b=>b.t==='c').map(b=>clean(b.x)))].filter(n=>n&&n.startsWith(x.trim())&&n!==x.trim())}
   else if(t==='t'){items=TRANS.filter(n=>n.startsWith(x)&&n!==x)}
   else if(t==='s'&&x){
     const pre=PRE.find(p=>x.startsWith(p));
@@ -1612,14 +1634,15 @@ function acUpdate(){
   }
   items=items.slice(0,t==='s'?16:8);if(!items.length){acClose();return}
   acItems=items;acI=0;acFor=el;const ac=$('#ac');
-  ac.innerHTML=items.map((n,k)=>`<div data-k="${k}" class="${k?'':'on'}">${esc(n)}</div>`).join('');
+  ac.innerHTML=items.map((n,k)=>`<div data-k="${k}" class="${k?'':'on'}">${esc(n)}</div>`).join('')+(acMode==='name'?'<div class="achint" aria-hidden="true">⇥ Tab para completar</div>':'');
   const r=getSelection().getRangeAt(0).getBoundingClientRect(),er=el.getBoundingClientRect();
   ac.style.left=Math.min((r.left||er.left),innerWidth-220)+'px';ac.style.top=((r.bottom||er.bottom)+6)+'px';ac.hidden=false;
 }
 function acMove(d){acI=(acI+d+acItems.length)%acItems.length;$$('#ac div').forEach((n,k)=>n.classList.toggle('on',k===acI))}
-function acAccept(){const el=acFor;let v=acItems[acI];acClose();if(!el||!v)return;
+function acAccept(){const el=acFor;let v=acItems[acI];const rp=acRepl;acClose();if(!el||!v)return;
+  if(rp){commit();const[a0,ao]=locate(el,rp.s),[b0,bo]=locate(el,rp.e),r=document.createRange();r.setStart(a0,ao);r.setEnd(b0,bo);const sl=getSelection();sl.removeAllRanges();sl.addRange(r);document.execCommand('insertText',false,v);changed();commit();return}
   if(el.dataset.t==='s'&&!PRE.includes(v)){const m=v.match(/-\s*([^-]+)$/);if(!(m&&acTimes.includes(m[1].trim())))v+=' - '}commit();setTxt(el,v);const i=[...ed.children].indexOf(el);setCaret(i,v.length);changed();commit();if(el.dataset.t==='s'&&(PRE.includes(v)||v.endsWith(' - ')))acUpdate()}
-function acClose(){$('#ac').hidden=true;acItems=[];acFor=null}
+function acClose(){$('#ac').hidden=true;acItems=[];acFor=null;acRepl=null;acMode=''}
 $('#ac').addEventListener('mousedown',e=>{const d=e.target.closest('[data-k]');if(d){e.preventDefault();acI=+d.dataset.k;acAccept()}});
 
 /* ---------- paginación (motor común a pantalla, PDF y TXT) ---------- */
@@ -1714,7 +1737,7 @@ function renderNav(bs,scenes){
   if(tab==='sc'){
     nav.innerHTML=scenes.length?scenes.map(s=>`<li draggable="true" data-i="${s.i}"><span class="n">${s.n}</span><span class="h">${esc(s.x||'(escena sin título)')}</span><span class="pg">${pag.info[s.i]?.page??''}</span></li>`).join(''):'<li class="empty" style="display:block">Escribe un encabezado (INT./EXT.) para crear la primera escena.</li>';
   }else{
-    const m=charStats(bs);nav.innerHTML=m.length?m.map(c=>`<li data-c="${esc(c.name)}"><span class="n">${c.cues}</span><span class="h">${esc(c.name)}</span><span class="pg">${c.scenes.size} esc.</span></li>`).join(''):'<li class="empty" style="display:block">Aún no hay personajes con diálogo.</li>';
+    const m=charStats(bs);nav.innerHTML=m.length?m.map(c=>`<li data-c="${esc(c.name)}" title="${c.cues} intervenciones · ${c.mentions||0} menciones en acción y otros párrafos"><span class="n">${c.cues}</span><span class="h">${esc(c.name)}</span><span class="pg">${c.scenes.size} esc.</span></li>`).join(''):'<li class="empty" style="display:block">Aún no hay personajes con diálogo.</li>';
   }
   navMark();
 }
@@ -1735,17 +1758,26 @@ function sceneJump(d){const kids=[...ed.children];let i=lastCaret.i+d;while(i>=0
 /* ---------- estadísticas / informes ---------- */
 function parseHead(h){const u=h.toUpperCase().trim();const m=u.match(/^(INT\.?\/EXT\.?|EXT\.?\/INT\.?|I\/E\.?|INT\.?|EXT\.?)\s*(.*)$/);let ie='',rest=u;if(m){ie=m[1].replace(/\.$/,'').replace(/\.\//,'/');rest=m[2]}const k=rest.lastIndexOf(' - ');return{ie:ie.replace(/\./g,''),loc:(k>=0?rest.slice(0,k):rest).trim()||'—',time:k>=0?rest.slice(k+3).trim():''}}
 function eighths(lines,lpp){const e=Math.max(1,Math.round(lines/(lpp/8)));const p=Math.floor(e/8),r=e%8;return(p?p+(r?' ':''):'')+(r?r+'/8':'')}
+/* nombres de personaje (con diálogo) citados en acción, diálogo, acotaciones y planos */
+function mentionIndex(bs){
+  const names=[...new Set(bs.filter(b=>b.t==='c').map(b=>clean(b.x)).filter(n=>n&&n.length>=2))];
+  if(!names.length)return{names,scan:null};
+  const norm=t=>NA(t).toUpperCase(),byNorm=new Map(names.map(n=>[norm(n),n]));
+  const alt=[...byNorm.keys()].sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
+  const re=new RegExp('(?<![\\p{L}\\p{N}])('+alt+')(?![\\p{L}\\p{N}])','gu');
+  return{names,scan:text=>{const out=new Map(),t=norm(text);let m;re.lastIndex=0;while((m=re.exec(t))){const n=byNorm.get(m[1]);if(n)out.set(n,(out.get(n)||0)+1)}return out}}}
 function sceneStats(bs){
-  const out=[];bs.forEach((b,i)=>{if(b.t!=='s')return;const e=sceneEnd(bs,i);let lines=0;const chars=new Set();for(let j=i;j<e;j++){lines+=pag.info[j]?.lines||0;if(bs[j].t==='c')chars.add(clean(bs[j].x))}out.push({n:b.n,i,head:b.x.toUpperCase(),page:pag.info[i]?.page||1,len:eighths(lines,pag.lpp),lines,chars:[...chars].filter(Boolean),...parseHead(b.x)})});return out}
+  const out=[],mi=mentionIndex(bs);bs.forEach((b,i)=>{if(b.t!=='s')return;const e=sceneEnd(bs,i);let lines=0;const chars=new Set(),ms=new Set();for(let j=i;j<e;j++){lines+=pag.info[j]?.lines||0;if(bs[j].t==='c')chars.add(clean(bs[j].x));else if(mi.scan&&'adph'.includes(bs[j].t))for(const[nm]of mi.scan(bs[j].x))ms.add(nm)}out.push({n:b.n,i,head:b.x.toUpperCase(),page:pag.info[i]?.page||1,len:eighths(lines,pag.lpp),lines,chars:[...chars].filter(Boolean),ment:[...ms].filter(n=>!chars.has(n)),...parseHead(b.x)})});return out}
 function charStats(bs){
-  const m=new Map();let sc=0;bs.forEach((b,i)=>{if(b.t==='s')sc=b.n;if(b.t!=='c')return;const n=clean(b.x);if(!n)return;if(!m.has(n))m.set(n,{name:n,cues:0,words:0,scenes:new Set(),first:pag?.info[i]?.page||1});const c=m.get(n);c.cues++;if(sc)c.scenes.add(sc);let j=i+1;while(bs[j]&&(bs[j].t==='d'||bs[j].t==='p')){if(bs[j].t==='d')c.words+=(bs[j].x.match(/\S+/g)||[]).length;j++}});
+  const m=new Map();let sc=0;bs.forEach((b,i)=>{if(b.t==='s')sc=b.n;if(b.t!=='c')return;const n=clean(b.x);if(!n)return;if(!m.has(n))m.set(n,{name:n,cues:0,words:0,mentions:0,mscenes:new Set(),scenes:new Set(),first:pag?.info[i]?.page||1});const c=m.get(n);c.cues++;if(sc)c.scenes.add(sc);let j=i+1;while(bs[j]&&(bs[j].t==='d'||bs[j].t==='p')){if(bs[j].t==='d')c.words+=(bs[j].x.match(/\S+/g)||[]).length;j++}});
+  const mi=mentionIndex(bs);if(mi.scan){let sc2=0;bs.forEach((b,i)=>{if(b.t==='s'){sc2=b.n;return}if(!'adph'.includes(b.t))return;for(const[n,k]of mi.scan(b.x)){const c=m.get(n);if(!c)continue;c.mentions+=k;if(sc2)c.mscenes.add(sc2);const pg=pag?.info[i]?.page;if(pg&&pg<c.first)c.first=pg}})}
   return[...m.values()].sort((a,b)=>b.cues-a.cues)}
 function locStats(bs){const m=new Map();for(const s of sceneStats(bs)){const k=s.loc;if(!m.has(k))m.set(k,{loc:k,ie:new Set(),times:new Set(),scenes:[],lines:0});const r=m.get(k);if(s.ie)r.ie.add(s.ie);if(s.time)r.times.add(s.time);r.scenes.push(s.n);r.lines+=s.lines}return[...m.values()].sort((a,b)=>b.scenes.length-a.scenes.length)}
 function reportData(kind){
   const bs=numbered(blocks());pag=paginate(bs,st.paper);
   if(kind==='pl')return shotReport(bs);
-  if(kind==='sc')return{name:'Informe de escenas',cols:['Nº','Encabezado','Pág.','Duración','Personajes'],r:[0,0,1,1,0],rows:sceneStats(bs).map(s=>[s.n,s.head,s.page,s.len,s.chars.join(', ')])};
-  if(kind==='ch')return{name:'Informe de personajes',cols:['Personaje','Intervenciones','Palabras','Escenas','1ª pág.','En escenas'],r:[0,1,1,1,1,0],rows:charStats(bs).map(c=>[c.name,c.cues,c.words,c.scenes.size,c.first,[...c.scenes].join(', ')])};
+  if(kind==='sc')return{name:'Informe de escenas',cols:['Nº','Encabezado','Pág.','Duración','Personajes','Nombrados sin diálogo'],r:[0,0,1,1,0,0],rows:sceneStats(bs).map(s=>[s.n,s.head,s.page,s.len,s.chars.join(', '),s.ment.join(', ')])};
+  if(kind==='ch')return{name:'Informe de personajes',cols:['Personaje','Intervenciones','Palabras','Menciones','Esc. hablando','Esc. en total','1ª pág.','En escenas (total)'],r:[0,1,1,1,1,1,1,0],rows:charStats(bs).map(c=>{const all=[...new Set([...c.scenes,...c.mscenes])].sort((a,b)=>a-b);return[c.name,c.cues,c.words,c.mentions,c.scenes.size,all.length,c.first,all.join(', ')]})};
   return{name:'Informe de localizaciones',cols:['Localización','INT/EXT','Momento','Escenas','Duración','Nº de escena'],r:[0,0,0,1,1,0],rows:locStats(bs).map(l=>[l.loc,[...l.ie].join(', '),[...l.times].join(', '),l.scenes.length,eighths(l.lines,pag.lpp),l.scenes.join(', ')])};
 }
 
@@ -2140,6 +2172,24 @@ function dlgHL(){
 /* ---------- rayado de guion ---------- */
 const SIZES_SH=[['GPG','Gran plano general'],['PG','Plano general'],['PE','Plano entero'],['PA','Plano americano'],['PM','Plano medio'],['PMC','Plano medio corto'],['PP','Primer plano'],['PPP','Primerísimo primer plano'],['PD','Plano detalle'],['2S','Plano de dos'],['SUB','Plano subjetivo'],['INS','Insert']];
 const MOVES=['Fijo','Panorámica','Travelling','Dolly','Steadicam','Cámara en mano','Cámara al hombro','Grúa','Dron','Zoom'],CAMS=['A','B','C','D','E','F','G','H','I','J'];
+/* ---------- movimientos de cámara con opciones y plano secuencia ---------- */
+const DIR_LR=['izq. → der.','der. → izq.'],DIR_ROT=['horario','antihorario'];
+const SEGM={t:['SEGUIMIENTO (por detrás)','SEGUIMIENTO (por delante)','LATERAL','IN','OUT','ORBITAL'],d:{LATERAL:DIR_LR,ORBITAL:DIR_ROT}};
+const MOVOPT={
+  'Panorámica':{t:['PAN','TILT','DIAGONAL','BARRIDO'],d:{PAN:DIR_LR,TILT:['hacia arriba','hacia abajo'],DIAGONAL:['↗ sube a la der.','↘ baja a la der.','↖ sube a la izq.','↙ baja a la izq.'],BARRIDO:DIR_LR}},
+  'Travelling':{t:['IN','OUT','LATERAL','CIRCULAR','SEGUIMIENTO (por detrás)','SEGUIMIENTO (por delante)'],d:{LATERAL:DIR_LR,CIRCULAR:DIR_ROT}},
+  'Dolly':{t:['IN','OUT','LATERAL','CIRCULAR'],d:{LATERAL:DIR_LR,CIRCULAR:DIR_ROT}},
+  'Steadicam':SEGM,'Cámara en mano':SEGM,'Cámara al hombro':SEGM,
+  'Grúa':{t:['SUBE','BAJA','SUBE + IN','BAJA + OUT','LATERAL'],d:{LATERAL:DIR_LR}},
+  'Dron':{t:['SUBE','BAJA','IN','OUT','ORBITAL','SOBREVUELO'],d:{ORBITAL:DIR_ROT,SOBREVUELO:DIR_LR}},
+  'Zoom':{t:['IN','OUT','DOLLY ZOOM (vértigo)']}
+};
+const SZ2L=c=>(SIZES_SH.find(z=>z[0]===c)||[,c])[1];
+function movTxt(s){return(!s||!s.mov||s.mov==='Fijo')?'':[s.mov,s.mt,s.md].filter(Boolean).join(' ')}
+function movFull(s){return[s&&s.seq?'Plano secuencia':'',movTxt(s)].filter(Boolean).join(' · ')}
+function sizeTxt(s){return s.sz2&&s.sz2!==s.size?s.size+' → '+s.sz2:s.size}
+function sizeRange(p){return SZ2L(p.size)+(p.sz2&&p.sz2!==p.size?' → '+SZ2L(p.sz2):'')}
+const movCap=p=>p.movx!=null?p.movx:(p.mov&&p.mov!=='Fijo'?p.mov:'');
 const CAMCOL=['#e5484d','#3e7bfa','#30a46c','#f76b15','#8e4ec6','#e93d82','#12a594','#c79a00','#8d5a3b','#5b6b7a'];
 function camColor(c){const i=Math.max(0,CAMS.indexOf(c));return(st.camColors&&st.camColors[CAMS[i]])||CAMCOL[i]}
 let selShot=null,lastSel={a:0,b:0};
@@ -2174,6 +2224,8 @@ function renderShots(){
   const form=s=>`<div class="sh-form"><div class="g3"><label class="fld"><span>Nº de plano</span><input data-k="n" value="${esc(s.n)}"></label><label class="fld"><span>Cámara</span><select data-k="cam">${opt(CAMS.slice(0,Math.max(st.cams,CAMS.indexOf(s.cam)+1)),s.cam)}</select></label></div>
    <label class="fld"><span>Tamaño</span><select data-k="size">${opt(SIZES_SH.map(([c,l])=>[c,l+' ('+c+')']),s.size)}</select></label>
    <label class="fld"><span>Movimiento</span><select data-k="mov">${opt(MOVES,s.mov)}</select></label>
+   ${(()=>{const o=MOVOPT[s.mov],dl=o&&o.d&&o.d[s.mt],blank='<option value="">— Sin especificar —</option>';return(o?`<div class="g3"><label class="fld"><span>Tipo de ${esc(s.mov.toLowerCase())}</span><select data-k="mt">${blank}${opt(o.t,s.mt||'')}</select></label>${dl?`<label class="fld"><span>Dirección</span><select data-k="md">${blank}${opt(dl,s.md||'')}</select></label>`:''}</div>`:'')+((s.mov!=='Fijo'||s.seq)?`<label class="fld"><span>Tamaño final (opcional)</span><select data-k="sz2"><option value="">— Igual que el inicial —</option>${opt(SIZES_SH.map(([c,l])=>[c,l+' ('+c+')']),s.sz2||'')}</select></label>`:'')})()}
+   <label class="chk sh-seq"><input type="checkbox" data-seq="1"${s.seq?' checked':''}> Plano secuencia</label>
    <div class="g3"><label class="fld"><span>Altura de cámara</span><select data-k="alt">${opt(ALTS,s.alt||'Normal')}</select></label><label class="fld"><span>Lente</span><input data-k="lens" list="lenslist" value="${esc(s.lens||'')}" placeholder="Ej. 35 mm"></label></div>
    <label class="chk sh-esc"><input type="checkbox" data-esc="1"${s.esc?' checked':''}> Con escorzo de otro personaje</label>${s.esc?`<label class="fld"><span>Escorzo de</span><select data-k="escOf">${opt(escNames(s).map(n=>[n,capN(n)]),s.escOf)}</select></label>`:''}
    <label class="fld"><span>Descripción</span><textarea data-k="desc" rows="2">${esc(s.desc)}</textarea></label>
@@ -2183,7 +2235,7 @@ function renderShots(){
   <div class="camleg">${CAMS.slice(0,st.cams).map(c=>`<label title="Color de la cámara ${c}"><input type="color" data-cam="${c}" value="${esc(camColor(c))}" aria-label="Color de la cámara ${c}"><b>${c}</b></label>`).join('')}</div>
   <div class="sh-act"><button class="btn pri" data-a="shotnew">Nuevo plano</button><button class="btn" data-a="shotauto">Cobertura automática</button><button class="btn" data-a="shotautoall">Rayado automático…</button>${st.shots.length?'<button class="btn danger" data-a="shotclear">Borrar planos</button>':''}</div>
   <p class="note sh-tip">${st.shots.length?'Clic en una raya para elegir su plano. Clic otra vez en un tramo del plano elegido para marcarlo fuera de cuadro (zigzag).':'Selecciona en el guion el texto que cubre un plano y pulsa «Nuevo plano». O pon el cursor en una escena y pulsa «Cobertura automática».'}</p>
-  <ul class="sh-list">${list.map(({s,r})=>`<li class="${s.id===selShot?'on':''}" data-s="${esc(s.id)}"><div class="sh-row"><span class="dot" style="background:${esc(camColor(s.cam))}"></span><b>${esc(s.n)}</b><span>${esc(s.cam)} · ${esc(s.size)}${s.esc&&s.escOf?' + escorzo '+esc(capN(s.escOf)):''} · ${esc(s.mov)}${s.alt&&s.alt!=='Normal'?' · '+esc(s.alt):''}${s.lens?' · '+esc(s.lens):''}</span></div>
+  <ul class="sh-list">${list.map(({s,r})=>`<li class="${s.id===selShot?'on':''}" data-s="${esc(s.id)}"><div class="sh-row"><span class="dot" style="background:${esc(camColor(s.cam))}"></span><b>${esc(s.n)}</b><span>${esc(s.cam)} · ${esc(sizeTxt(s))}${s.esc&&s.escOf?' + escorzo '+esc(capN(s.escOf)):''} · ${esc(movFull(s)||'Fijo')}${s.alt&&s.alt!=='Normal'?' · '+esc(s.alt):''}${s.lens?' · '+esc(s.lens):''}</span></div>
    <div class="sh-rng">${r?esc(shotLabel(r[0]))+' → '+esc(shotLabel(r[1])):'⚠ Se borró su texto: fija inicio y fin'}</div>${s.id===selShot?form(s):''}</li>`).join('')}</ul>
   <div class="sh-ft"><button class="btn" data-a="shotlist">Lista de planos</button><button class="btn pri" data-a="linedpdf"${st.shots.length?'':' disabled'}>Guion rayado PDF</button></div>`}
 function toggleLined(){st.lined=!st.lined;if(!st.lined)selShot=null;renderShots();setTimeout(fit,0)}
@@ -2252,14 +2304,14 @@ function pdfLines(pdf,p,bs,lh,rgb){
 }
 function shotReport(bs){const m=new Map(bs.map((b,i)=>[b.id,i]));
   const rows=st.shots.map(s=>({s,r:shotRange(s,m)})).filter(o=>o.r).sort((x,y)=>x.r[0]-y.r[0]||String(x.s.n).localeCompare(String(y.s.n),'es',{numeric:true})).map(({s,r})=>{let sn='';for(let j=r[0];j>=0;j--)if(bs[j].t==='s'){sn=bs[j].n;break}
-    return[s.n,sn,s.cam,(SIZES_SH.find(z=>z[0]===s.size)||[,s.size])[1]+(s.esc&&s.escOf?' con escorzo de '+capN(s.escOf):''),s.mov,altLabel(s.alt),s.lens||'',s.desc,shotLabel(r[0]),shotLabel(r[1]),pag.info[r[0]]?.page||'']});
+    return[s.n,sn,s.cam,(SIZES_SH.find(z=>z[0]===s.size)||[,s.size])[1]+(s.sz2&&s.sz2!==s.size?' → '+SZ2L(s.sz2):'')+(s.esc&&s.escOf?' con escorzo de '+capN(s.escOf):''),movFull(s)||s.mov,altLabel(s.alt),s.lens||'',s.desc,shotLabel(r[0]),shotLabel(r[1]),pag.info[r[0]]?.page||'']});
   return{name:'Lista de planos',cols:['Plano','Esc.','Cámara','Tamaño','Movimiento','Altura','Lente','Descripción','Desde','Hasta','Pág.'],r:[0,1,0,0,0,0,0,0,0,0,1],rows}}
 document.addEventListener('selectionchange',()=>{const s=getSelection();if(!s.rangeCount||!ed.contains(s.anchorNode))return;const bi=n=>{while(n&&n.parentNode!==ed)n=n.parentNode;return n?[...ed.children].indexOf(n):-1};const a=bi(s.anchorNode),b=bi(s.focusNode);if(a>=0&&b>=0)lastSel={a:Math.min(a,b),b:Math.max(a,b)}});
 $('#lines').addEventListener('mousedown',e=>{if(e.target.closest('[data-s]'))e.preventDefault()});
 $('#lines').addEventListener('click',e=>{const h=e.target.closest('[data-s]');if(!h)return;const sid=h.dataset.s,b=h.dataset.b,s=st.shots.find(x=>x.id===sid);if(!s)return;
   if(sid===selShot&&b){const off=new Set(s.off||[]);off.has(b)?off.delete(b):off.add(b);s.off=[...off];changed(true)}else selShot=sid;renderShots();drawLines()});
-$('#shots').addEventListener('input',e=>{if(e.target.dataset.cam){st.camColors={...st.camColors,[e.target.dataset.cam]:e.target.value};changed(true);drawLines();$$('#shots .sh-list li').forEach(li=>{const sh=st.shots.find(x=>x.id===li.dataset.s);if(sh)li.querySelector('.dot').style.background=camColor(sh.cam)});return}const k=e.target.dataset.k,s=curShot();if(!k||!s)return;s[k]=e.target.value;changed(true)});
-$('#shots').addEventListener('change',e=>{if(e.target.dataset.esc){const sh=curShot();if(sh){sh.esc=e.target.checked;if(sh.esc&&!sh.escOf)sh.escOf=defaultEsc(sh);changed(true);renderShots();drawLines()}return}if(e.target.id==='sh-cams'){st.cams=Math.max(1,Math.min(10,+e.target.value||1));changed(true);renderShots();return}if(e.target.tagName==='SELECT'){renderShots();drawLines()}});
+$('#shots').addEventListener('input',e=>{if(e.target.dataset.cam){st.camColors={...st.camColors,[e.target.dataset.cam]:e.target.value};changed(true);drawLines();$$('#shots .sh-list li').forEach(li=>{const sh=st.shots.find(x=>x.id===li.dataset.s);if(sh)li.querySelector('.dot').style.background=camColor(sh.cam)});return}const k=e.target.dataset.k,s=curShot();if(!k||!s)return;s[k]=e.target.value;if(k==='mov'){s.mt='';s.md='';if(s.mov==='Fijo'&&!s.seq)s.sz2=''}else if(k==='mt')s.md='';changed(true)});
+$('#shots').addEventListener('change',e=>{if(e.target.dataset.seq){const sh=curShot();if(sh){sh.seq=e.target.checked;if(!sh.seq&&sh.mov==='Fijo')sh.sz2='';changed(true);renderShots();drawLines()}return}if(e.target.dataset.esc){const sh=curShot();if(sh){sh.esc=e.target.checked;if(sh.esc&&!sh.escOf)sh.escOf=defaultEsc(sh);changed(true);renderShots();drawLines()}return}if(e.target.id==='sh-cams'){st.cams=Math.max(1,Math.min(10,+e.target.value||1));changed(true);renderShots();return}if(e.target.tagName==='SELECT'){renderShots();drawLines()}});
 $('#shots').addEventListener('click',e=>{
   const li=e.target.closest('li[data-s]');if(li&&!e.target.closest('.sh-form,button')){selShot=selShot===li.dataset.s?null:li.dataset.s;renderShots();drawLines();
     const m=new Map([...ed.children].map((d,i)=>[d.dataset.id,i])),s2=curShot(),r=s2&&shotRange(s2,m);if(r)ed.children[r[0]].scrollIntoView({block:'center',behavior:'smooth'})}});
@@ -2378,7 +2430,7 @@ function sbPanels(){const bs=numbered(blocks()),m=new Map(bs.map((b,i)=>[b.id,i]
   bs.forEach((b,si)=>{if(b.t!=='s')return;const e=sceneEnd(bs,si);
     const inS=shotsR.filter(o=>o.r[0]>=si&&o.r[0]<e).sort((x,y)=>x.r[0]-y.r[0]||String(x.s.n).localeCompare(String(y.s.n),'es',{numeric:true}));
     const all=names(si+1,e-1);
-    if(inS.length)for(const {s,r} of inS){const off=new Set(s.off||[]);items.push({key:'sh:'+s.id,n:String(s.n),sc:b,size:s.size,cam:s.cam,mov:s.mov,alt:s.alt||'Normal',lens:s.lens||'',esc:s.esc&&s.escOf?s.escOf:'',desc:s.desc,ex:excerpt(r[0],r[1],off),names:names(r[0],r[1],off),all})}
+    if(inS.length)for(const {s,r} of inS){const off=new Set(s.off||[]);items.push({key:'sh:'+s.id,n:String(s.n),sc:b,size:s.size,sz2:s.sz2||'',cam:s.cam,mov:s.mov,mt:s.mt||'',md:s.md||'',seq:!!s.seq,movx:movFull(s),alt:s.alt||'Normal',lens:s.lens||'',esc:s.esc&&s.escOf?s.escOf:'',desc:s.desc,ex:excerpt(r[0],r[1],off),names:names(r[0],r[1],off),all})}
     else items.push({key:'sc:'+b.id,n:String(b.n),sc:b,size:'PG',cam:'',mov:'Fijo',desc:'',ex:excerpt(si+1,e-1),names:all,all})});
   return items}
 function rngS(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -2391,14 +2443,44 @@ function figureS(cx,top,hh,f,night){const hy=top+.55*hh,sh=top+1.3*hh,wa=top+3.7
   s+=`<path d="M${cx-.42*hh} ${hy-.05*hh} Q${cx-.3*hh} ${top-.05*hh} ${cx+.05*hh} ${top+.02*hh} Q${cx+.45*hh} ${top+.1*hh} ${cx+.42*hh} ${hy-.1*hh} Q${cx+.1*hh} ${top+.3*hh} ${cx-.42*hh} ${hy-.05*hh}Z" fill="#555"/>`;
   if(hh>12)s+=`<circle cx="${cx+f*.12*hh}" cy="${hy+.02*hh}" r="${.04*hh}" fill="#2b2b2b"/><circle cx="${cx+f*.32*hh}" cy="${hy+.02*hh}" r="${.035*hh}" fill="#2b2b2b"/><path d="M${cx+f*.28*hh} ${hy+.08*hh} L${cx+f*.4*hh} ${hy+.2*hh} L${cx+f*.29*hh} ${hy+.22*hh}" stroke="#2b2b2b" stroke-width="${hh*.025}" fill="none"/><path d="M${cx+f*.13*hh} ${hy+.33*hh} Q${cx+f*.23*hh} ${hy+.37*hh} ${cx+f*.31*hh} ${hy+.32*hh}" stroke="#2b2b2b" stroke-width="${hh*.025}" fill="none"/>`;
   return s}
-function moveS(mv,W,H){const c='#d33',hd=(x,y,a)=>{const s=3.2;return`<path d="M${x} ${y} L${x-s*Math.cos(a-.5)} ${y-s*Math.sin(a-.5)}M${x} ${y} L${x-s*Math.cos(a+.5)} ${y-s*Math.sin(a+.5)}" stroke="${c}" stroke-width="1" fill="none" stroke-linecap="round"/>`},tx=(s,x,y)=>`<text x="${x}" y="${y}" font-size="5" fill="${c}" font-family="sans-serif" font-weight="700">${s}</text>`,ln=(d)=>`<path d="${d}" stroke="${c}" stroke-width="1" fill="none"/>`;let s='';
-  if(mv==='Panorámica')s=ln(`M${W*.22} ${H*.2} Q${W*.5} ${H*.06} ${W*.78} ${H*.2}`)+hd(W*.78,H*.2,Math.atan2(H*.14,W*.28))+tx('PANO',W*.45,H*.1);
-  else if(mv==='Travelling')s=ln(`M${W*.2} ${H*.9} L${W*.8} ${H*.9}`)+hd(W*.8,H*.9,0)+tx('TRAVELLING',W*.37,H*.86);
-  else if(mv==='Dolly')s=ln(`M${W*.08} ${H*.88} L${W*.26} ${H*.68}M${W*.92} ${H*.88} L${W*.74} ${H*.68}`)+hd(W*.26,H*.68,Math.atan2(-H*.2,W*.18))+hd(W*.74,H*.68,Math.atan2(-H*.2,-W*.18))+tx('DOLLY IN',W*.41,H*.95);
-  else if(mv==='Zoom'){for(const[a,b,c2,d]of[[.07,.1,.18,.24],[.93,.1,.82,.24],[.07,.9,.18,.76],[.93,.9,.82,.76]])s+=ln(`M${W*a} ${H*b} L${W*c2} ${H*d}`)+hd(W*c2,H*d,Math.atan2(H*(d-b),W*(c2-a)));s+=tx('ZOOM IN',W*.42,H*.95)}
-  else if(mv==='Steadicam'||mv==='Cámara en mano'||mv==='Cámara al hombro'){let p=`M${W*.2} ${H*.9}`;for(let k=1;k<=6;k++)p+=` Q${W*(.15+k*.1)} ${H*(k%2?.84:.96)} ${W*(.2+k*.1)} ${H*.9}`;s=ln(p)+hd(W*.8,H*.9,0)+tx(mv.toUpperCase(),W*.33,H*.82)}
-  else if(mv==='Grúa')s=ln(`M${W*.92} ${H*.8} L${W*.92} ${H*.2}`)+hd(W*.92,H*.2,-Math.PI/2)+tx('GRÚA',W*.79,H*.5);
-  else if(mv==='Dron')s=ln(`M${W*.12} ${H*.88} L${W*.4} ${H*.42}`)+hd(W*.4,H*.42,Math.atan2(-H*.46,W*.28))+tx('DRON',W*.12,H*.96);
+function moveS(mv,W,H,o){o=o||{};const mt=o.mt||'',md=o.md||'',c='#d33',
+  hd=(x,y,a)=>{const s=3.2;return`<path d="M${x} ${y} L${x-s*Math.cos(a-.5)} ${y-s*Math.sin(a-.5)}M${x} ${y} L${x-s*Math.cos(a+.5)} ${y-s*Math.sin(a+.5)}" stroke="${c}" stroke-width="1" fill="none" stroke-linecap="round"/>`},
+  tx=(s,x,y)=>`<text x="${x}" y="${y}" font-size="5" fill="${c}" font-family="sans-serif" font-weight="700">${s}</text>`,
+  ln=d=>`<path d="${d}" stroke="${c}" stroke-width="1" fill="none"/>`,
+  ar=(x1,y1,x2,y2)=>ln(`M${x1} ${y1} L${x2} ${y2}`)+hd(x2,y2,Math.atan2(y2-y1,x2-x1)),
+  rtl=/der\. → izq\./.test(md),
+  conv=out=>out?ar(W*.26,H*.68,W*.08,H*.88)+ar(W*.74,H*.68,W*.92,H*.88):ar(W*.08,H*.88,W*.26,H*.68)+ar(W*.92,H*.88,W*.74,H*.68),
+  lat=()=>ar(rtl?W*.8:W*.2,H*.9,rtl?W*.2:W*.8,H*.9),
+  circ=()=>{const ccw=md==='antihorario';return ccw?ln(`M${W*.82} ${H*.84} Q${W*.5} ${H*1.02} ${W*.18} ${H*.84}`)+hd(W*.18,H*.84,Math.atan2(-H*.18,-W*.32)):ln(`M${W*.18} ${H*.84} Q${W*.5} ${H*1.02} ${W*.82} ${H*.84}`)+hd(W*.82,H*.84,Math.atan2(-H*.18,W*.32))},
+  zoomA=out=>{let r='';for(const[a,b,c2,d]of[[.07,.1,.18,.24],[.93,.1,.82,.24],[.07,.9,.18,.76],[.93,.9,.82,.76]])r+=out?ar(W*c2,H*d,W*a,H*b):ar(W*a,H*b,W*c2,H*d);return r},
+  vert=dn=>dn?ar(W*.92,H*.2,W*.92,H*.8):ar(W*.92,H*.8,W*.92,H*.2);let s='';
+  if(mv==='Panorámica'){
+    if(mt==='TILT')s=(/abajo/.test(md)?ar(W*.9,H*.25,W*.9,H*.75):ar(W*.9,H*.75,W*.9,H*.25))+tx('TILT',W*.8,H*.18);
+    else if(mt==='DIAGONAL'){const g={'↗':[.22,.78,.78,.22],'↘':[.22,.22,.78,.78],'↖':[.78,.78,.22,.22],'↙':[.78,.22,.22,.78]}[md.charAt(0)]||[.22,.78,.78,.22];s=ar(W*g[0],H*g[1],W*g[2],H*g[3])+tx('PANO DIAG.',W*.36,H*.1)}
+    else if(mt==='BARRIDO'){const a=rtl?.78:.22,b=rtl?.22:.78;s=ar(W*a,H*.2,W*b,H*.2)+ln(`M${W*a} ${H*.27} L${W*b} ${H*.27}`)+ln(`M${W*a} ${H*.13} L${W*b} ${H*.13}`)+tx('BARRIDO',W*.4,H*.08)}
+    else if(rtl)s=ln(`M${W*.78} ${H*.2} Q${W*.5} ${H*.06} ${W*.22} ${H*.2}`)+hd(W*.22,H*.2,Math.atan2(H*.14,-W*.28))+tx(mt==='PAN'?'PAN':'PANO',W*.45,H*.1);
+    else s=ln(`M${W*.22} ${H*.2} Q${W*.5} ${H*.06} ${W*.78} ${H*.2}`)+hd(W*.78,H*.2,Math.atan2(H*.14,W*.28))+tx(mt==='PAN'?'PAN':'PANO',W*.45,H*.1)}
+  else if(mv==='Travelling'){
+    if(mt==='IN'||mt==='OUT')s=conv(mt==='OUT')+tx('TRAVELLING '+mt,W*.33,H*.95);
+    else if(mt==='LATERAL')s=lat()+tx('TRAVELLING LAT.',W*.33,H*.86);
+    else if(mt==='CIRCULAR')s=circ()+tx('TRAV. CIRCULAR',W*.34,H*.97);
+    else if(/^SEGUIMIENTO/.test(mt))s=ar(W*.2,H*.9,W*.8,H*.9)+tx('SEGUIMIENTO',W*.35,H*.86);
+    else s=ln(`M${W*.2} ${H*.9} L${W*.8} ${H*.9}`)+hd(W*.8,H*.9,0)+tx('TRAVELLING',W*.37,H*.86)}
+  else if(mv==='Dolly'){
+    if(mt==='LATERAL')s=lat()+tx('DOLLY LAT.',W*.4,H*.86);
+    else if(mt==='CIRCULAR')s=circ()+tx('DOLLY CIRCULAR',W*.34,H*.97);
+    else s=conv(mt==='OUT')+tx(mt==='OUT'?'DOLLY OUT':'DOLLY IN',W*.4,H*.95)}
+  else if(mv==='Zoom')s=zoomA(mt==='OUT')+tx(mt==='OUT'?'ZOOM OUT':/DOLLY/.test(mt)?'DOLLY ZOOM':'ZOOM IN',W*.4,H*.95);
+  else if(mv==='Steadicam'||mv==='Cámara en mano'||mv==='Cámara al hombro'){let p=`M${W*.2} ${H*.9}`;for(let k=1;k<=6;k++)p+=` Q${W*(.15+k*.1)} ${H*(k%2?.84:.96)} ${W*(.2+k*.1)} ${H*.9}`;s=ln(p)+hd(rtl?W*.2:W*.8,H*.9,rtl?Math.PI:0)+tx(mv.toUpperCase(),W*.33,H*.82)}
+  else if(mv==='Grúa'){
+    if(mt==='LATERAL')s=lat()+tx('GRÚA LAT.',W*.4,H*.86);
+    else s=vert(/^BAJA/.test(mt))+tx(mt?'GRÚA '+mt:'GRÚA',W*.62,H*.5)}
+  else if(mv==='Dron'){
+    if(mt==='SUBE'||mt==='BAJA')s=vert(mt==='BAJA')+tx('DRON '+mt,W*.66,H*.5);
+    else if(mt==='IN'||mt==='OUT')s=conv(mt==='OUT')+tx('DRON '+mt,W*.4,H*.95);
+    else if(mt==='ORBITAL')s=circ()+tx('DRON ORBITAL',W*.36,H*.97);
+    else if(mt==='SOBREVUELO')s=lat()+tx('DRON SOBREVUELO',W*.3,H*.86);
+    else s=ln(`M${W*.12} ${H*.88} L${W*.4} ${H*.42}`)+hd(W*.4,H*.42,Math.atan2(-H*.46,W*.28))+tx('DRON',W*.12,H*.96)}
   return s}
 function sketchSVG(p,aspect,seed){
   const W=160,H=+(160/aspect).toFixed(2),R=rngS(hashS(p.key)+seed*977),j=v=>+(v+(R()-.5)*.9).toFixed(2);
@@ -2432,12 +2514,12 @@ function sketchSVG(p,aspect,seed){
       g+=`<path d="M${(ex-1.3*eh).toFixed(1)} ${H} Q${(ex-1.2*eh).toFixed(1)} ${(ey+.9*eh).toFixed(1)} ${ex.toFixed(1)} ${(ey+.85*eh).toFixed(1)} Q${(ex+1.1*eh).toFixed(1)} ${(ey+.9*eh).toFixed(1)} ${(ex+1.35*eh).toFixed(1)} ${H} Z" fill="#3d3d3d"/><ellipse cx="${ex.toFixed(1)}" cy="${(ey+.2*eh).toFixed(1)}" rx="${(.45*eh).toFixed(1)}" ry="${(.55*eh).toFixed(1)}" fill="#2f2f2f"/><path d="M${(ex-.45*eh).toFixed(1)} ${(ey+.1*eh).toFixed(1)} Q${ex.toFixed(1)} ${(ey-.45*eh).toFixed(1)} ${(ex+.45*eh).toFixed(1)} ${(ey+.1*eh).toFixed(1)}" fill="#222"/><text x="${(W*.03).toFixed(1)}" y="${(H*.95).toFixed(1)}" font-size="4.5" fill="#fff" font-family="sans-serif">${esc(p.esc)} (escorzo)</text>`}
     if(sz==='SUB')g+=`<text x="${W*.06}" y="${H*.94}" font-size="5" fill="#777" font-family="sans-serif">SUBJETIVO</text>`;
   }
-  g+=moveS(p.mov,W,H);const lbl=esc(p.n);
+  g+=moveS(p.mov,W,H,p);const lbl=esc(p.n);
   return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><rect width="${W}" height="${H}" fill="#fff"/>${p.alt==='Aberrante'?`<g transform="translate(${W/2} ${H/2}) rotate(-9) scale(1.16) translate(${-W/2} ${-H/2})">${g}</g>`:g}${p.alt&&p.alt!=='Normal'?`<text x="${W-3}" y="9" text-anchor="end" font-size="5" font-weight="700" fill="#d33" font-family="sans-serif" paint-order="stroke" stroke="#fff" stroke-width="1.5">${esc(ALTS.find(a=>a[0]===p.alt)?.[2]||p.alt.toUpperCase())}</text>`:''}${p.lens?`<text x="${W-3}" y="${(H-3).toFixed(1)}" text-anchor="end" font-size="4.5" fill="#555" font-family="sans-serif" paint-order="stroke" stroke="#fff" stroke-width="1.5">${esc(p.lens)}</text>`:''}<rect x="2.5" y="2.5" width="${Math.max(14,lbl.length*4+6)}" height="9" rx="1.5" fill="#fff" stroke="#2b2b2b" stroke-width=".6"/><text x="5" y="9.3" font-size="6" font-weight="700" font-family="sans-serif" fill="#2b2b2b">${lbl}</text></svg>`}
 function frameBtns(has){return`<div class="fbtns"><button class="btn sm" data-sb="up">Cargar JPEG</button><button class="btn sm" data-sb="gen">${has?'Otro boceto':'Generar'}</button>${has?'<button class="btn sm" data-sb="del">Quitar</button>':''}</div>`}
-function panelHTML(p,q,T2){const has=!!(q.img||q.gen),sizeL=(SIZES_SH.find(z=>z[0]===p.size)||[,p.size])[1];
+function panelHTML(p,q,T2){const has=!!(q.img||q.gen),sizeL=sizeRange(p);
   return`<article class="panel" data-pk="${esc(p.key)}"><div class="frame" style="aspect-ratio:${T2.a}">${q.gen&&!q.img?sketchSVG(p,T2.a,q.gen):(!q.img?'<div class="ph"><span>Sin dibujar</span></div>':'')}${frameBtns(has)}</div>
-  <div class="ptext"><b>${esc(p.n)} · ${esc(sizeL)}${p.esc?' con escorzo de '+esc(capN(p.esc)):''}${p.cam?' · Cám. '+esc(p.cam):''}${p.mov&&p.mov!=='Fijo'?' · '+esc(p.mov):''}${p.alt&&p.alt!=='Normal'?' · '+esc(altLabel(p.alt)):''}${p.lens?' · '+esc(p.lens):''}</b><small>Esc. ${esc(p.sc?.n??'')} — ${esc((p.sc?.x||'').toUpperCase())}</small>${p.desc?`<p>${esc(p.desc)}</p>`:''}${p.ex?`<p class="ex">${esc(p.ex)}</p>`:''}<textarea data-sbn="${esc(p.key)}" rows="2" placeholder="Notas de la viñeta" aria-label="Notas de la viñeta ${esc(p.n)}">${esc(q.notes||'')}</textarea></div></article>`}
+  <div class="ptext"><b>${esc(p.n)} · ${esc(sizeL)}${p.esc?' con escorzo de '+esc(capN(p.esc)):''}${p.cam?' · Cám. '+esc(p.cam):''}${movCap(p)?' · '+esc(movCap(p)):''}${p.alt&&p.alt!=='Normal'?' · '+esc(altLabel(p.alt)):''}${p.lens?' · '+esc(p.lens):''}</b><small>Esc. ${esc(p.sc?.n??'')} — ${esc((p.sc?.x||'').toUpperCase())}</small>${p.desc?`<p>${esc(p.desc)}</p>`:''}${p.ex?`<p class="ex">${esc(p.ex)}</p>`:''}<textarea data-sbn="${esc(p.key)}" rows="2" placeholder="Notas de la viñeta" aria-label="Notas de la viñeta ${esc(p.n)}">${esc(q.notes||'')}</textarea></div></article>`}
 function tplPreview(t){return`<div class="tpp" style="grid-template-columns:repeat(${t.c},1fr)">${Array.from({length:t.c*t.r},()=>`<span class="tpc ${t.nt}"><i style="aspect-ratio:${t.a}"></i><em></em></span>`).join('')}</div>`}
 async function renderSB(){const v=$('#sbview');if(st.space!=='sb'){v.hidden=true;return}v.hidden=false;const S=sbState();
   if(!S.tpl){v.innerHTML=`<div class="sbhead"><div><h2>Storyboard</h2><p class="mute">Elige una plantilla. Cada plano del rayado será una viñeta; las escenas sin rayar tendrán una viñeta general.</p></div></div><div class="tplgrid">${SBT.map(t=>`<button class="tplcard" data-tpl="${t.id}"><div class="tplprev${t.o==='l'?' land':''}">${tplPreview(t)}</div><b>${t.n}</b><small>${t.d}</small></button>`).join('')}</div>`;return}
@@ -2464,9 +2546,9 @@ async function sbPDF(){await hasFS(true);const S=sbState(),T2=SBT.find(t=>t.id==
       if(url)jpg=await toJPG(url,T2.a);else if(q.gen)jpg=await toJPG(svgURL(sketchSVG(p,T2.a,q.gen)),T2.a,false);
       if(sbClOn(q)){try{jpg=await toJPG(svgURL(sbClSVG(p,T2.a,q)),T2.a)}catch{}}else if(Array.isArray(q.dr)&&q.dr.length){try{jpg=await sbInkJPG(jpg,q.dr,T2.a)}catch{}}if(jpg)pdf.addImage(jpg,'JPEG',fx,y,fw,fh);else{pdf.setFillColor(246,246,246);pdf.rect(fx,y,fw,fh,'F')}
       pdf.setDrawColor(40,40,40);pdf.setLineWidth(.012);pdf.rect(fx,y,fw,fh);
-      let yy=ty+.13;const sizeL=(SIZES_SH.find(z=>z[0]===p.size)||[,p.size])[1];
+      let yy=ty+.13;const sizeL=sizeRange(p);
       const lines=(s,font,sz,col)=>{pdf.setFont('helvetica',font);pdf.setFontSize(sz);pdf.setTextColor(col,col,col);for(const l of pdf.splitTextToSize(String(s),tw)){if(yy>ty+th-.02)return;pdf.text(l,tx,yy);yy+=sz/72*1.25}};
-      lines(`${p.n} · ${sizeL}${p.esc?' con escorzo de '+capN(p.esc):''}${p.cam?' · Cám. '+p.cam:''}${p.mov&&p.mov!=='Fijo'?' · '+p.mov:''}${p.alt&&p.alt!=='Normal'?' · '+altLabel(p.alt):''}${p.lens?' · '+p.lens:''}`,'bold',8.5,20);
+      lines(`${p.n} · ${sizeL}${p.esc?' con escorzo de '+capN(p.esc):''}${p.cam?' · Cám. '+p.cam:''}${movCap(p)?' · '+movCap(p):''}${p.alt&&p.alt!=='Normal'?' · '+altLabel(p.alt):''}${p.lens?' · '+p.lens:''}`,'bold',8.5,20);
       lines(`Esc. ${p.sc?.n??''} — ${(p.sc?.x||'').toUpperCase()}`,'normal',7,95);
       if(p.desc)lines(p.desc,'normal',8,35);if(p.ex)lines(p.ex,'italic',7,105);if(q.notes)lines('Notas: '+q.notes,'normal',8,35)}
     pdf.setTextColor(0,0,0);await writeOut(fileBase()+' - storyboard.pdf',pdf.output('blob'),{open:true})}catch(e){toast(e.message||String(e))}}
@@ -6936,7 +7018,7 @@ function sbNavHTML(P){const F=sbF,on=v=>(F.k==='all'?'all':F.k+':'+F.v)===v?' on
   if(nt==='sc')list=scs.map(o=>`<button data-sbf="sc:${esc(o.sc.id)}" class="${on('sc:'+o.sc.id).trim()}"><span data-notr>${esc(o.sc.n)}</span><span class="h" data-notr>${esc((o.sc.x||'').toUpperCase()||'(sin título)')}</span><small>${sbVN(o.n)}</small></button>`).join('')||'<p class="mute sbfe">El guion no tiene secuencias.</p>';
   else if(nt==='ch')list=chs.map(([n,o])=>`<button data-sbf="ch:${esc(n)}" class="${on('ch:'+n).trim()}"><span class="av" data-notr>${esc(capN(n).slice(0,1))}</span><span class="h" data-notr>${esc(capN(n))}</span><small>${sbVN(o.n)} · ${o.sc.size===1?'1 secuencia':o.sc.size+' secuencias'}</small></button>`).join('')||'<p class="mute sbfe">Ningún personaje aparece todavía en las viñetas.</p>';
   else{let last=null;for(const p of P){if(p.sc&&p.sc.id!==last){last=p.sc.id;list+=`<div class="sbfg" data-notr>${esc(p.sc.n)} · ${esc((p.sc.x||'').toUpperCase())}</div>`}
-      const sizeL=(SIZES_SH.find(z=>z[0]===p.size)||[,p.size])[1],sh=p.key.startsWith('sh:');
+      const sizeL=sizeRange(p),sh=p.key.startsWith('sh:');
       list+=`<button data-sbf="sh:${esc(p.key)}" class="${on('sh:'+p.key).trim()}"><span data-notr>${esc(p.n)}</span><span class="h">${sh?'<span>'+esc(sizeL)+'</span>'+(p.cam?' · Cám. <span data-notr>'+esc(p.cam)+'</span>':''):'Viñeta general'}</span><small data-notr>${esc((p.names||[]).map(capN).join(', '))||'—'}</small></button>`}}
   const tab=(k,l)=>`<button type="button" role="tab" data-sbnt="${k}" aria-selected="${nt===k}">${l}</button>`;
   const opt=(v,l)=>`<option value="${esc(v)}"${(F.k==='all'?'all':F.k+':'+F.v)===v?' selected':''}>${l}</option>`;
@@ -7233,7 +7315,7 @@ sketchSVG=(f=>function(p,aspect,seed){const det=p&&(p.size==='PD'||p.size==='INS
   let out;const keep=figureS;figureS=()=>'';try{out=sbkOrig.call(this,{...p,names:[],all:[],esc:''},aspect,seed)}finally{figureS=keep}
   let Y=null;try{Y=sbkLayout(p)}catch{}let scene='';try{scene=sbkScene(p,W,H,night,D,Y)}catch(e){console.warn(e);return f.apply(this,arguments)}
   const bgEnd=out.indexOf('/>',out.indexOf(`<rect width="${W}"`))+2,lab=[out.indexOf(`<text x="${W-3}"`),out.indexOf('<rect x="2.5" y="2.5"')].filter(x=>x>=0);let k=lab.length?Math.min(...lab):out.lastIndexOf('</svg>');
-  const ms=moveS(p.mov,W,H),inner=scene+ms+sbkAfter(p,W,H,night,'3d'),body=p.alt==='Aberrante'?`<g transform="translate(${W/2} ${H/2}) rotate(-9) scale(1.16) translate(${-W/2} ${-H/2})">${inner}</g>`:inner;
+  const ms=moveS(p.mov,W,H,p),inner=scene+ms+sbkAfter(p,W,H,night,'3d'),body=p.alt==='Aberrante'?`<g transform="translate(${W/2} ${H/2}) rotate(-9) scale(1.16) translate(${-W/2} ${-H/2})">${inner}</g>`:inner;
   return out.slice(0,bgEnd)+body+out.slice(k)})(sketchSVG);
 
 /* ---------- recorridos: cada punto intermedio puede tener su propio giro ---------- */
@@ -8542,7 +8624,7 @@ function sbInkRead(L,a){const H=sbInkH(a),sh=L.map(s=>({s,x:inkShape(s)}));
   return{size,alt,n:figs.length}}
 async function sbInkOpen(key){if(!sbCanEdit())return;const S=sbState(),T2=sbT2(),P=sbPanels(),p=P.find(x=>x.key===key);if(!p)return;const q=S.p[key]||(S.p[key]={});
   const bg=q.img?await imgGet(st.docId+'|'+key):null,bgSVG=!q.img&&q.gen?sketchSVG(p,T2.a,q.gen):null,isShot=key.startsWith('sh:');
-  inkEditor({title:'Viñeta '+p.n,sub:(SIZES_SH.find(z=>z[0]===p.size)||[,p.size])[1]+(p.sc?' · Esc. '+p.sc.n:''),aspect:T2.a,bg,bgSVG,get:()=>q.dr||[],
+  inkEditor({title:'Viñeta '+p.n,sub:sizeRange(p)+(p.sc?' · Esc. '+p.sc.n:''),aspect:T2.a,bg,bgSVG,get:()=>q.dr||[],
     actions:isShot?[['apply','Ajustar el plano al boceto']]:[],doneLabel:'Guardar en la viñeta',
     save:L=>{try{commit()}catch{}q.dr=L;changed();renderSB()},
     onAct:async(k,L,close)=>{if(k==='apply'){const R=sbInkRead(L,T2.a),sh=st.shots.find(x=>'sh:'+x.id===key);if(!sh)return;if(!R.size&&!R.alt){toast('Dibuja a los personajes con círculos (su cabeza) y, si quieres, la línea del horizonte');return}
@@ -9126,7 +9208,7 @@ function scrShots(sid){return sbPanels().filter(p=>p.sc&&p.sc.id===sid)}
 function scrTakes(key){const S=scrState();return S.takes[key]||(S.takes[key]=[])}
 const scrGood=key=>(scrState().takes[key]||[]).some(t=>t.st==='ok');
 function scrShotLabel(p){return(p.key.startsWith('sh:')?'Plano '+p.n:'Escena completa')}
-function scrDetail(p){return[p.key.startsWith('sh:')?(typeof sizeLabel==='function'?sizeLabel(p.size):p.size):'',p.alt&&p.alt!=='Normal'?altLabel(p.alt):'',p.lens||'',p.cam?'Cám. '+p.cam:'',p.mov&&p.mov!=='Fijo'?p.mov:''].filter(Boolean).join(' · ')}
+function scrDetail(p){return[p.key.startsWith('sh:')?(typeof sizeLabel==='function'?sizeLabel(p.size):p.size):'',p.alt&&p.alt!=='Normal'?altLabel(p.alt):'',p.lens||'',p.cam?'Cám. '+p.cam:'',movCap(p)].filter(Boolean).join(' · ')}
 /* ---------- vista ---------- */
 function scrRender(){const v=$('#scrview');if(!v||st.space!=='scr')return;v.hidden=false;const ro=scrRO(),scs=scrScenes(),S=scrState(),day=scrCurDay();
   if(!ssData().scenes.length){v.innerHTML='<div class="scrempty"><p>El guion no tiene escenas todavía.</p></div>';return}
