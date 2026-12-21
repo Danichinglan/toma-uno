@@ -1381,6 +1381,32 @@ kbd{font:12px "IBM Plex Sans",sans-serif;background:var(--paper);border:1px soli
 .mcbox{border:1px solid var(--line);border-radius:8px;margin:14px 0 0;padding:6px 12px 10px}.mcbox legend{font-size:12px;font-weight:600;color:var(--mute);padding:0 6px}.mcbox .chk{display:block;margin:6px 0}.mcbox .note{margin:8px 0 0}.mcbox input[type=text]:disabled{opacity:.5}
 #pvw{position:fixed;inset:0;z-index:10002;background:var(--bg);display:flex;flex-direction:column}#pvw .pvbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:var(--bar);border-bottom:1px solid var(--line)}#pvw .pvbar small{color:var(--mute);flex:1 1 240px}#pvw .pvscroll{flex:1;overflow:auto;padding:20px 12px 40px;display:flex;flex-direction:column;align-items:center;gap:18px}#pvw .pvpage{position:relative;flex:none;background:#fff;color:#111;box-shadow:0 1px 3px #0000002a,0 12px 40px #00000014;font-family:"Courier Prime","Courier New",monospace}#pvw .pvpage span{position:absolute;white-space:pre}#pvw .pvpage span.gen{color:#2851d6}
 #ac .achint{font-size:11px;color:var(--mute);padding:5px 10px 3px;margin-top:2px;border-top:1px solid var(--line);pointer-events:none}
+/* ===== Timeline / Outline Editor (Ripple) ===== */
+.tl-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 12px;background:var(--bar);border-bottom:1px solid var(--line);font-size:12.5px}
+.tl-bar[hidden]{display:none}
+.tl-bar b{font-weight:600;margin-right:2px}
+.tl-btn{height:28px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
+.tl-btn:hover{border-color:var(--acc);color:var(--acc)}
+.tl-btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.tl-chk{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--mute);user-select:none}
+.tl-chk input{accent-color:var(--acc)}
+.tl-zoom{display:inline-flex;align-items:center;gap:6px;margin-left:auto;color:var(--mute)}
+.tl-zoom input{width:96px;accent-color:var(--acc)}
+
+.tl-wrap{overflow-x:auto;background:var(--side);border-bottom:1px solid var(--line);position:relative;user-select:none;max-height:175px;flex:none}
+.tl-wrap[hidden]{display:none}
+.tl-canvas{position:relative;min-width:100%}
+.tl-ruler{display:flex;height:22px;border-bottom:1px solid var(--line);background:var(--bar);position:sticky;top:0;z-index:6}
+.tl-corner,.tl-label{position:sticky;left:0;z-index:5;width:88px;flex:none;background:var(--bar);border-right:1px solid var(--line);font-size:10.5px;font-weight:600;color:var(--mute);display:flex;align-items:center;padding:0 8px}
+.tl-pg{border-right:1px solid var(--line);font-size:10.5px;color:var(--mute);padding:3px 6px;flex:none;font-variant-numeric:tabular-nums}
+.tl-lane{display:flex;height:38px;border-bottom:1px solid var(--line);position:relative}
+.tl-track{position:relative;flex:1;height:100%}
+.tl-beat{position:absolute;top:5px;height:28px;border-radius:6px;padding:0 14px 0 8px;display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:#111;cursor:grab;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;box-shadow:0 1px 4px #0003}
+.tl-beat:active{cursor:grabbing}
+.tl-beat small{font-weight:500;opacity:.75;font-size:10px}
+.tl-rs{position:absolute;right:0;top:0;width:8px;height:100%;cursor:ew-resize;background:rgba(0,0,0,.16)}
+.tl-rs:hover{background:rgba(0,0,0,.35)}
+.tl-head{position:absolute;top:0;bottom:0;width:2px;background:var(--acc);pointer-events:none;z-index:7}
 </style>
 </head>
 <body>
@@ -1438,6 +1464,18 @@ kbd{font:12px "IBM Plex Sans",sans-serif;background:var(--paper);border:1px soli
       <span class="cnt" id="fc"></span><span class="sp"></span>
       <button class="btn" data-a="closefind" aria-label="Cerrar">✕</button>
     </div>
+    <div class="tl-bar" id="tlBar">
+      <b>Timeline / Escaleta</b>
+      <button class="tl-btn" id="tlToggle">Ocultar</button>
+      <label class="tl-chk" title="Al mover o alargar un beat se desplazan los posteriores">
+        <input type="checkbox" id="tlRipple" checked>
+        <span>Ripple (Cascada)</span>
+      </label>
+      <button class="tl-btn pri" id="tlAdd">+ Añadir Beat</button>
+      <button class="tl-btn" id="tlSync" title="Traer las escenas actuales del guion como beats">Sincronizar escenas</button>
+      <label class="tl-zoom"><span>Zoom</span><input type="range" id="tlZoom" min="45" max="150" value="95"></label>
+    </div>
+    <div class="tl-wrap" id="tlWrap"><div class="tl-canvas" id="tlCanvas"></div></div>
     <div class="scroll" id="sc"><div class="pwrap" id="pwrap"><div class="page" id="page"><div class="sheets" id="sheets"></div><div class="ed" id="ed" contenteditable="true" spellcheck="true" lang="es"></div><div class="ov" id="ov"></div><svg class="lines" id="lines" aria-label="Rayas de los planos"></svg></div></div></div>
   </section>
   <aside class="shots" id="shots" hidden aria-label="Planos"></aside>
@@ -9854,6 +9892,205 @@ if('launchQueue' in window)launchQueue.setConsumer(async p=>{const h=p.files?.[0
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent));
   modal(`<h2>Instalar Take01</h2><div class="bd"><p>${ios?'Toca el botón <b>Compartir</b> de Safari y elige <b>Añadir a pantalla de inicio</b>.':'En Safari, abre el menú <b>Archivo</b> y elige <b>Añadir al Dock</b>.'}</p><p class="note">Tus guiones se guardan solo en este dispositivo.</p></div><div class="ft"><button class="btn pri" data-x="close">Entendido</button></div>`)};
 }
+/* ---------- Timeline / Outline Editor (Ripple) ---------- */
+(() => {
+  const TL_LANES = [
+    { id: 'actos', label: 'Actos' },
+    { id: 'trama_a', label: 'Trama A' },
+    { id: 'trama_b', label: 'Trama B' }
+  ];
+  const TL_COLORS = ['#fbbf24', '#60a5fa', '#34d399', '#f472b6', '#a78bfa', '#fb923c'];
+  const LW = 88;
+  let pxPerPage = 95, rippleOn = true, dragId = null;
+
+  const snapQ = v => Math.max(1, Math.round(v * 4) / 4);
+  const tlWrap = $('#tlWrap'), tlCanvas = $('#tlCanvas');
+  if (!tlWrap || !tlCanvas) return;
+
+  function tlBeats() {
+    if (!Array.isArray(st.outline)) st.outline = [];
+    return st.outline;
+  }
+
+  function tlSyncFromScenes() {
+    const bs = numbered(blocks());
+    const pgInfo = paginate(bs, st.paper).info;
+    const scs = bs.map((b, i) => ({ ...b, i })).filter(b => b.t === 's');
+    const out = tlBeats();
+    scs.forEach((sc, idx) => {
+      if (out.some(b => b.sceneId === sc.id)) return;
+      const start = Math.max(1, pgInfo[sc.i]?.page || 1);
+      out.push({
+        id: 'bt_' + nid(),
+        laneId: 'trama_a',
+        title: (sc.n ? sc.n + '. ' : '') + (sc.x || 'Escena'),
+        color: TL_COLORS[idx % TL_COLORS.length],
+        start,
+        length: 1,
+        sceneId: sc.id
+      });
+    });
+    changed(true);
+    tlRender();
+    toast('Escenas sincronizadas en el Timeline');
+  }
+
+  function tlMove(beatId, laneId, targetRaw) {
+    const list = tlBeats();
+    const beat = list.find(b => b.id === beatId);
+    if (!beat) return;
+    const start = snapQ(targetRaw);
+    if (rippleOn) {
+      list.forEach(o => {
+        if (o.id !== beat.id && o.laneId === laneId && o.start >= start) {
+          o.start = +(o.start + beat.length).toFixed(2);
+        }
+      });
+    }
+    beat.laneId = laneId;
+    beat.start = start;
+    changed(true);
+    tlRender();
+  }
+
+  function tlResize(beatId, newLenRaw) {
+    const list = tlBeats();
+    const beat = list.find(b => b.id === beatId);
+    if (!beat) return;
+    const newLen = Math.max(0.5, Math.round(newLenRaw * 4) / 4);
+    const delta = +(newLen - beat.length).toFixed(2);
+    if (!delta) return;
+    const oldEnd = beat.start + beat.length;
+    beat.length = newLen;
+    if (rippleOn && delta > 0) {
+      list.forEach(o => {
+        if (o.id !== beat.id && o.laneId === beat.laneId && o.start >= oldEnd - 0.01) {
+          o.start = +(o.start + delta).toFixed(2);
+        }
+      });
+    }
+    changed(true);
+    tlRender();
+  }
+
+  function tlTotalPages() {
+    const scPages = pag?.pages?.length || 1;
+    const beatMax = tlBeats().reduce((m, b) => Math.max(m, b.start + b.length), 1);
+    return Math.max(4, Math.ceil(Math.max(scPages, beatMax) + 1));
+  }
+
+  function tlRender() {
+    const list = tlBeats();
+    const totalP = tlTotalPages();
+    const trackW = totalP * pxPerPage;
+    tlCanvas.style.width = (LW + trackW) + 'px';
+    tlCanvas.innerHTML = '';
+
+    // Regla
+    const ruler = document.createElement('div');
+    ruler.className = 'tl-ruler';
+    ruler.innerHTML = `<div class="tl-corner">PÁG.</div>`;
+    for (let p = 1; p <= totalP; p++) {
+      const cell = document.createElement('div');
+      cell.className = 'tl-pg';
+      cell.style.width = pxPerPage + 'px';
+      cell.textContent = p;
+      ruler.appendChild(cell);
+    }
+    tlCanvas.appendChild(ruler);
+
+    // Carriles
+    TL_LANES.forEach(lane => {
+      const row = document.createElement('div');
+      row.className = 'tl-lane';
+      const lab = document.createElement('div');
+      lab.className = 'tl-label';
+      lab.textContent = lane.label;
+      row.appendChild(lab);
+
+      const track = document.createElement('div');
+      track.className = 'tl-track';
+      track.style.width = trackW + 'px';
+      track.ondragover = e => e.preventDefault();
+      track.ondrop = e => {
+        e.preventDefault();
+        if (!dragId) return;
+        const rect = track.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        tlMove(dragId, lane.id, 1 + x / pxPerPage);
+        dragId = null;
+      };
+
+      list.filter(b => b.laneId === lane.id).forEach(beat => {
+        const pill = document.createElement('div');
+        pill.className = 'tl-beat';
+        pill.draggable = true;
+        pill.style.background = beat.color || '#fbbf24';
+        pill.style.left = ((beat.start - 1) * pxPerPage) + 'px';
+        pill.style.width = Math.max(beat.length * pxPerPage, 50) + 'px';
+        pill.title = `${beat.title} (Pág. ${beat.start} · ${beat.length}p)`;
+        pill.innerHTML = `<span>${esc(beat.title)}</span><small>${beat.length}p</small>`;
+
+        pill.ondragstart = () => { dragId = beat.id; };
+        pill.onclick = () => {
+          if (!beat.sceneId) return;
+          const idx = [...ed.children].findIndex(el => el.dataset.id === beat.sceneId);
+          if (idx >= 0) goBlock(idx);
+        };
+
+        const rs = document.createElement('div');
+        rs.className = 'tl-rs';
+        rs.onmousedown = e => {
+          e.stopPropagation(); e.preventDefault();
+          const x0 = e.clientX, l0 = beat.length;
+          const onM = ev => tlResize(beat.id, l0 + (ev.clientX - x0) / pxPerPage);
+          const onU = () => { window.removeEventListener('mousemove', onM); window.removeEventListener('mouseup', onU); };
+          window.addEventListener('mousemove', onM);
+          window.addEventListener('mouseup', onU);
+        };
+        pill.appendChild(rs);
+        track.appendChild(pill);
+      });
+
+      row.appendChild(track);
+      tlCanvas.appendChild(row);
+    });
+
+    // Cabezal de página actual
+    const curP = Math.max(1, Number($('#st-pg')?.textContent) || 1);
+    const head = document.createElement('div');
+    head.className = 'tl-head';
+    head.style.left = (LW + (curP - 1) * pxPerPage) + 'px';
+    tlCanvas.appendChild(head);
+  }
+
+  $('#tlToggle').onclick = e => {
+    tlWrap.hidden = !tlWrap.hidden;
+    e.target.textContent = tlWrap.hidden ? 'Mostrar' : 'Ocultar';
+  };
+  $('#tlRipple').onchange = e => { rippleOn = e.target.checked; };
+  $('#tlZoom').oninput = e => { pxPerPage = +e.target.value; tlRender(); };
+  $('#tlSync').onclick = tlSyncFromScenes;
+  $('#tlAdd').onclick = () => {
+    const title = prompt('Título del beat:', 'Nuevo beat');
+    if (!title) return;
+    const curP = Math.max(1, Number($('#st-pg')?.textContent) || 1);
+    const id = 'bt_' + nid();
+    tlBeats().push({
+      id,
+      laneId: 'trama_a',
+      title,
+      color: TL_COLORS[tlBeats().length % TL_COLORS.length],
+      start: curP,
+      length: 1,
+      sceneId: null
+    });
+    tlMove(id, 'trama_a', curP);
+  };
+
+  setTimeout(tlRender, 200);
+  window.tlRender = tlRender;
+})();
 }
 </script>
 </body>
