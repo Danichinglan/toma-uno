@@ -1378,6 +1378,8 @@ kbd{font:12px "IBM Plex Sans",sans-serif;background:var(--paper);border:1px soli
 .tbit.tbbig .tbch{gap:4px}
 .tbit.tbbig .tbch .tjmore{width:24px;margin-right:-4px}
 .tbit.tbbig.tbc{width:260px}
+.mcbox{border:1px solid var(--line);border-radius:8px;margin:14px 0 0;padding:6px 12px 10px}.mcbox legend{font-size:12px;font-weight:600;color:var(--mute);padding:0 6px}.mcbox .chk{display:block;margin:6px 0}.mcbox .note{margin:8px 0 0}.mcbox input[type=text]:disabled{opacity:.5}
+#pvw{position:fixed;inset:0;z-index:10002;background:var(--bg);display:flex;flex-direction:column}#pvw .pvbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:var(--bar);border-bottom:1px solid var(--line)}#pvw .pvbar small{color:var(--mute);flex:1 1 240px}#pvw .pvscroll{flex:1;overflow:auto;padding:20px 12px 40px;display:flex;flex-direction:column;align-items:center;gap:18px}#pvw .pvpage{position:relative;flex:none;background:#fff;color:#111;box-shadow:0 1px 3px #0000002a,0 12px 40px #00000014;font-family:"Courier Prime","Courier New",monospace}#pvw .pvpage span{position:absolute;white-space:pre}#pvw .pvpage span.gen{color:#2851d6}
 </style>
 </head>
 <body>
@@ -1624,26 +1626,40 @@ $('#ac').addEventListener('mousedown',e=>{const d=e.target.closest('[data-k]');i
 function disp(b){let x=b.x.replace(/\s+$/,'');if(L[b.t].up)x=x.toUpperCase();if(b.t==='p'&&x.trim()){x=x.trim();if(!x.startsWith('('))x='('+x;if(!x.endsWith(')'))x+=')'}return x}
 function wrap(s,n){const out=[];for(const para of s.split('\n')){let line='';for(let w of para.split(/ +/)){while(w.length>n){if(line){out.push(line);line=''}out.push(w.slice(0,n));w=w.slice(n)}if(!line)line=w;else if(line.length+1+w.length<=n)line+=' '+w;else{out.push(line);line=w}}out.push(line)}return out}
 function numbered(bs){let n=0;return bs.map(b=>b.t==='s'?{...b,n:++n}:{...b})}
+const MCD={bot:true,botTxt:'(MÁS)',top:true,topTxt:'(CONT.)',auto:true};
+const mcRaw=()=>({...MCD,...(st.mc||{})});
+function mcCfg(){const m=mcRaw(),bt=String(m.botTxt||'').trim(),tt=String(m.topTxt||'').trim();return{bot:!!m.bot&&!!bt,botTxt:bt,top:!!m.top&&!!tt,topTxt:tt,auto:!!m.auto&&!!m.top&&!!tt}}
 function paginate(bs,paper){
-  const lpp=Math.floor((PAPER[paper].h-2)*72/st.size),pages=[[]],info=[];let y=0,spk='';
-  const W=bs.map(b=>wrap(disp(b),Math.floor(L[b.t].w*120/st.size+1e-6)));
+  const mc=mcCfg(),mo=mc.bot?1:0,co=mc.top?1:0,
+    lpp=Math.floor((PAPER[paper].h-2)*72/st.size),pages=[[]],info=[];let y=0,spk='';
+  /* (CONT.) automático: el mismo personaje vuelve a hablar tras una acción en la misma escena */
+  const autoC=new Set();
+  if(mc.auto){let who='',intr=false;
+    bs.forEach((b,i)=>{const t=b.t;
+      if(t==='s'||t==='t'){who='';intr=false}
+      else if((t==='a'||t==='h')&&b.x.trim()){if(who)intr=true}
+      else if(t==='c'){const n=clean(b.x);if(n){if(n===who&&intr&&!/\((?:CONT|CONTINU|SIGUE)[^)]*\)\s*$/i.test(b.x))autoC.add(i);who=n;intr=false}}})}
+  const W=bs.map((b,i)=>wrap(disp(b)+(autoC.has(i)?' '+mc.topTxt:''),Math.floor(L[b.t].w*120/st.size+1e-6)));
   const push=l=>{pages[pages.length-1].push(l);y++};
   const brk=()=>{pages.push([]);y=0};
   const put=(b,i,lines,first)=>{lines.forEach((s,k)=>push({s,x:L[b.t].x,r:L[b.t].r,t:b.t,i,spk:'cpd'.includes(b.t)?spk:'',n:first&&k===0?b.n:0}))};
-  const more=()=>push({s:'(MÁS)',x:L.c.x,t:'m',i:-1,spk});
-  const cont=()=>push({s:spk+' (CONT.)',x:L.c.x,t:'c',i:-1,spk});
+  const more=()=>{if(mc.bot)push({s:mc.botTxt,x:L.c.x,t:'m',i:-1,spk})};
+  const cont=()=>{if(mc.top)push({s:spk+' '+mc.topTxt,x:L.c.x,t:'c',i:-1,spk})};
   for(let i=0;i<bs.length;i++){
     const b=bs[i],t=b.t,ls=W[i];
     if(t==='c')spk=clean(b.x);else if(t!=='p'&&t!=='d')spk='';
     let sp=y===0?0:L[t].b;
     if('shc'.includes(t)){
       let ex=0;const nb=bs[i+1];
-      if(nb){ex=L[nb.t].b+Math.min(W[i+1].length,t==='c'?1:2);if(t==='c'&&nb.t==='p'&&bs[i+2])ex+=1}
+      if(t==='c'){
+        /* el nombre nunca se queda solo al pie: debe caber con él el diálogo entero o, si se parte, 2 líneas + (MÁS) */
+        for(let j=i+1;bs[j]&&(bs[j].t==='p'||bs[j].t==='d');j++){ex+=L[bs[j].t].b;if(bs[j].t==='d'){ex+=Math.min(W[j].length,2+mo);break}ex+=W[j].length}
+      }else if(nb){ex=L[nb.t].b+Math.min(W[i+1].length,2)}
       if(y>0&&y+sp+ls.length+ex>lpp){brk();sp=0}
     }else if(y>0&&y+sp+ls.length>lpp){
       const room=lpp-y-sp;
       if(t==='a'&&room>=2&&ls.length-room>=2){for(let k=0;k<sp;k++)push({s:'',t:'',i:-1});info[i]={page:pages.length,lines:sp+ls.length};put(b,i,ls.slice(0,room),true);brk();put(b,i,ls.slice(room),false);continue}
-      if(t==='d'&&spk&&room-1>=2&&ls.length-(room-1)>=1){info[i]={page:pages.length,lines:ls.length+2};put(b,i,ls.slice(0,room-1),true);more();brk();cont();put(b,i,ls.slice(room-1),false);continue}
+      if(t==='d'&&spk&&room-mo>=2&&ls.length-(room-mo)>=1){info[i]={page:pages.length,lines:ls.length+mo+co};put(b,i,ls.slice(0,room-mo),true);more();brk();cont();put(b,i,ls.slice(room-mo),false);continue}
       if((t==='d'||t==='p')&&spk){if(lpp-y>=1)more();brk();cont();sp=0}
       else{brk();sp=0}
     }
@@ -2030,13 +2046,38 @@ function dlgExport(){
   <label class="opt"><input type="radio" name="fmt" value="lined" ${st.shots.length?'':'disabled'}><b>Guion rayado (PDF)</b><small>${st.shots.length?'El guion con las rayas de los '+st.shots.length+' planos':'Crea planos con el botón Rayado para activarlo'}</small></label>
   <label class="opt"><input type="radio" name="fmt" value="txt"><b>Texto maquetado (.txt)</b><small>Con sangrías y saltos de página</small></label></div>
   <div class="g2" style="margin-top:14px"><label class="fld"><span>Papel</span><select id="x-paper">${Object.entries(PAPER).map(([k,v])=>`<option value="${k}"${k===st.paper?' selected':''}>${v.n}</option>`).join('')}</select></label>
-  <div><label class="chk"><input type="checkbox" id="x-tp" ${st.meta.title?'checked':''}> Incluir portada</label><label class="chk"><input type="checkbox" id="x-num" ${st.nums?'checked':''}> Números de escena</label><label class="chk"><input type="checkbox" id="x-hl" ${st.hlPdf&&Object.keys(st.hl).length?'checked':''} ${Object.keys(st.hl).length?'':'disabled'}> Resaltado de personajes (solo PDF)</label></div></div></div>
-  <div class="ft"><button class="btn" data-x="close">Cancelar</button><button class="btn pri" id="x-ok">Exportar</button></div>`);
+  <div><label class="chk"><input type="checkbox" id="x-tp" ${st.meta.title?'checked':''}> Incluir portada</label><label class="chk"><input type="checkbox" id="x-num" ${st.nums?'checked':''}> Números de escena</label><label class="chk"><input type="checkbox" id="x-hl" ${st.hlPdf&&Object.keys(st.hl).length?'checked':''} ${Object.keys(st.hl).length?'':'disabled'}> Resaltado de personajes (solo PDF)</label></div></div>${mcHTML()}</div>
+  <div class="ft"><button class="btn" data-x="close">Cancelar</button><button class="btn" id="x-prev">Vista previa</button><button class="btn pri" id="x-ok">Exportar</button></div>`);
+  mcBind();$('#x-prev').onclick=dlgPreview;
   $('#x-ok').onclick=async()=>{await hasFS(true);const f=document.querySelector('[name=fmt]:checked').value;st.paper=$('#x-paper').value;const nums=$('#x-num').checked,tp=$('#x-tp').checked;closeModal();refresh();const base=fileBase();
     try{if(f==='pdf'){toast('Generando PDF…');const pdf=await buildPDF({bs:numbered(blocks()),titlePage:tp,nums,hlm:$('#x-hl')?.checked?st.hl:null});await writeOut(base+'.pdf',pdf.output('blob'),{open:true})}
     else if(f==='lined'){toast('Generando guion rayado…');const pdf=await buildPDF({bs:numbered(blocks()),titlePage:false,nums,lined:true});await writeOut(base+' - guion rayado.pdf',pdf.output('blob'),{open:true})}
     else if(f==='fdx')await writeOut(base+'.fdx',toFDX(await packExtra()));else if(f==='fountain')await writeOut(base+'.fountain',toFountain());else{const o=st.nums;st.nums=nums;const t=toTXT();st.nums=o;await writeOut(base+'.txt',t)}}catch(e){toast(e.message)}};
 }
+/* ---------- vista previa de impresión: mismas líneas que el PDF y el TXT ---------- */
+function dlgPreview(){
+  const paperK=$('#x-paper').value,P=PAPER[paperK],nums=$('#x-num').checked,
+    pg=paginate(numbered(blocks()),paperK),ppi=96,lh=st.size/72,R=P.w-1,z=Math.min(1,(innerWidth-40)/(P.w*ppi)),
+    prev=document.activeElement;
+  document.getElementById('pvw')?.remove();
+  const mk=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+  const ov=mk('div');ov.id='pvw';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Vista previa de impresión');
+  const bar=mk('div','pvbar'),sc=mk('div','pvscroll'),sheets=[];
+  const close=mk('button','btn pri','Cerrar'),go=mk('select');go.setAttribute('aria-label','Ir a la página');
+  bar.append(mk('b',null,'Vista previa · '+pg.pages.length+(pg.pages.length===1?' página':' páginas')+' · '+P.n),
+    mk('small',null,'Así saldrá en el PDF y el TXT. En azul, lo que añade el programa en los saltos de página: no se ve en el editor.'),go,close);
+  const sp=(txt,css,cls)=>{const e=mk('span',cls,txt);e.style.cssText=css+';font-size:'+(st.size/72*ppi)+'px;height:'+(lh*ppi)+'px;line-height:'+(lh*ppi)+'px';return e};
+  pg.pages.forEach((p,k)=>{
+    const sh=mk('div','pvpage');sh.style.cssText='width:'+(P.w*ppi)+'px;height:'+(P.h*ppi)+'px'+(z<1?';zoom:'+z:'');sheets.push(sh);
+    if(k>0)sh.append(sp((k+1)+'.','top:'+((0.62-0.81*lh)*ppi)+'px;right:'+((P.w-R)*ppi)+'px'));
+    p.forEach((l,j)=>{if(!l.s)return;const top=(1+j*lh)*ppi,gen=l.i===-1;
+      sh.append(sp(l.s,'top:'+top+'px;'+(l.r?'right:'+((P.w-R)*ppi)+'px':'left:'+(l.x*ppi)+'px'),gen?'gen':''));
+      if(nums&&l.n){sh.append(sp(String(l.n),'top:'+top+'px;left:'+(0.9*ppi)+'px'));sh.append(sp(String(l.n),'top:'+top+'px;left:'+((R+0.15)*ppi)+'px'))}});
+    sc.append(sh);go.append(new Option('Página '+(k+1),k))});
+  const end=()=>{ov.remove();document.removeEventListener('keydown',key,true);try{prev&&prev.focus()}catch{}};
+  const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();end()}};
+  close.onclick=end;go.onchange=()=>sheets[+go.value]?.scrollIntoView({block:'start'});
+  document.addEventListener('keydown',key,true);ov.append(bar,sc);document.body.append(ov);close.focus()}
 async function quickPDF(){await hasFS(true);try{toast('Generando PDF…');const pdf=await buildPDF({bs:numbered(blocks()),hlm:st.hlPdf?st.hl:null});await writeOut(fileBase()+'.pdf',pdf.output('blob'),{open:true})}catch(e){toast(e.message)}}
 let repKind='sc';
 function dlgReports(){
@@ -2246,12 +2287,24 @@ function fmtState(){try{$('[data-a=fbold]').setAttribute('aria-pressed',!!curEl(
 document.addEventListener('mousedown',e=>{if(e.target.closest('.fmt'))e.preventDefault()});
 document.addEventListener('selectionchange',fmtState);
 
+/* ---------- (MÁS) y (CONT.) ---------- */
+function mcHTML(){const m=mcRaw(),inp=(id,v,l)=>`<input type="text" id="${id}" value="${esc(v)}" maxlength="24" aria-label="${l}" style="width:9em;margin-left:6px">`;
+  return`<fieldset class="mcbox" id="mc-box"><legend>Diálogos que cruzan una página</legend>
+  <label class="chk"><input type="checkbox" id="mc-bot" ${m.bot?'checked':''}> Al pie de la página, bajo el diálogo: ${inp('mc-botT',m.botTxt,'Texto al pie de la página')}</label>
+  <label class="chk"><input type="checkbox" id="mc-top" ${m.top?'checked':''}> Arriba de la página siguiente, tras el nombre: ${inp('mc-topT',m.topTxt,'Texto en la página siguiente')}</label>
+  <label class="chk"><input type="checkbox" id="mc-auto" ${m.auto?'checked':''}> Añadirlo también cuando una acción interrumpe al personaje y vuelve a hablar en la misma escena</label>
+  <p class="note">Se aplican al PDF y al TXT exportados y a la numeración de páginas; en pantalla no se muestran. Déjalos como están para el formato estándar.</p></fieldset>`}
+function mcBind(){const box=$('#mc-box');if(!box)return;
+  const sync=()=>{$('#mc-botT').disabled=!$('#mc-bot').checked;$('#mc-topT').disabled=!$('#mc-top').checked;$('#mc-auto').disabled=!$('#mc-top').checked};
+  box.addEventListener('change',()=>{st.mc={bot:$('#mc-bot').checked,botTxt:$('#mc-botT').value,top:$('#mc-top').checked,topTxt:$('#mc-topT').value,auto:$('#mc-auto').checked};sync();try{refresh()}catch{}});
+  sync()}
 /* ---------- ajustes de Enter ---------- */
 function dlgPrefs(){const cur=t=>(st.next&&st.next[t])||NEXT[t];
   modal(`<h2>Ajustes de Enter</h2><p class="sub">Elige a qué elemento pasa el cursor cuando pulsas Enter al final de cada tipo de párrafo. Si pulsas Enter en mitad de un párrafo, se parte en dos del mismo tipo.</p><div class="bd">
   <table class="prefs"><thead><tr><th>Al pulsar Enter en…</th><th>…pasa a</th></tr></thead><tbody>${ORDER.map(t=>`<tr><td><b>${T[t]}</b></td><td><select data-n="${t}" aria-label="Después de ${T[t]}">${ORDER.map(o=>`<option value="${o}"${o===cur(t)?' selected':''}>${T[o]}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table>
-  <p class="note">Ejemplo: pon «Personaje → Acotación» para que, tras escribir el nombre, el cursor quede listo entre paréntesis. Los cambios se aplican al momento y se guardan.</p></div>
+  <p class="note">Ejemplo: pon «Personaje → Acotación» para que, tras escribir el nombre, el cursor quede listo entre paréntesis. Los cambios se aplican al momento y se guardan.</p>${mcHTML()}</div>
   <div class="ft"><button class="btn" id="pf-reset">Valores por defecto</button><button class="btn pri" data-x="close">Listo</button></div>`);
+  mcBind();
   $('#dlg').addEventListener('change',e=>{const k=e.target.dataset.n;if(!k)return;st.next={...NEXT,...st.next,[k]:e.target.value};changed(true)});
   $('#pf-reset').onclick=()=>{st.next={...NEXT};$$('#dlg select[data-n]').forEach(sl=>sl.value=NEXT[sl.dataset.n]);changed(true);toast('Ajustes de Enter restablecidos')}}
 
@@ -2281,7 +2334,7 @@ function renderTabs(){const bar=$('#tabsbar');if(!bar)return;if(!tabs.length){ta
   bar.innerHTML=tabs.map((t,i)=>{const d=i===cur?st.dirty:t.dirty;return`<div class="dtab${i===cur?' on':''}" role="tab" aria-selected="${i===cur}" data-ti="${i}" title="${esc(tabName(i))} · doble clic para renombrar"><span data-tn="${i}">${esc(tabName(i))}</span>${d?'<i aria-label="sin guardar">•</i>':''}<button data-tc="${i}" aria-label="Cerrar pestaña · ${esc(tabName(i))}">×</button></div>`}).join('')+`<button class="tab-add" data-a="new" title="Nuevo guion (⌘N)" aria-label="Nuevo guion">+</button>`}
 function persistTabs(bs){const lite=t=>{const o={};for(const k of DOCF)o[k]=t[k];o.blocks=(t.blocks||[]).map(({t:tt,x,id,h})=>({t:tt,x,id,h}));return o};
   const arr=tabs.map((t,i)=>i===cur?lite({...st,blocks:bs}):lite(t));
-  localStorage.setItem('tomauno.tabs',JSON.stringify({cur,tabs:arr,prefs:{font:st.font,size:st.size,hlMode:st.hlMode,hlPdf:st.hlPdf,lined:st.lined,next:st.next,nums:st.nums,pb:st.pb,space:st.space}}))}
+  localStorage.setItem('tomauno.tabs',JSON.stringify({cur,tabs:arr,prefs:{font:st.font,size:st.size,hlMode:st.hlMode,hlPdf:st.hlPdf,lined:st.lined,next:st.next,nums:st.nums,pb:st.pb,space:st.space,mc:st.mc}}))}
 $('#tabsbar').addEventListener('mousedown',e=>{if(e.button===1){const t=e.target.closest('[data-ti]');if(t){e.preventDefault();closeTab(+t.dataset.ti)}}});
 const fileBase=()=>((st.name||st.meta.title||'guion').replace(/[\/\\:*?"<>|]+/g,'-').replace(/\.fdx$/i,'').trim()||'guion');
 function renameTab(i){const sp=$(`#tabsbar [data-tn="${i}"]`);if(!sp)return;const old=tabName(i);const inp=document.createElement('input');inp.value=old==='Sin título'?'':old;inp.placeholder='Nombre del guion';inp.setAttribute('aria-label','Nombre del guion');sp.replaceWith(inp);inp.focus();inp.select();let done=false;
