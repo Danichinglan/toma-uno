@@ -1431,6 +1431,32 @@ html body #b2slot>:is(label,div.plfilt).b2px{padding-right:0!important;overflow:
 html body #b2slot>:is(label,div.plfilt).b2px select{height:30px;margin:0;border:0!important;border-left:1px solid var(--line)!important;border-radius:0!important;background-color:transparent}
 /* el timeline solo existe en Guion */
 body:has([role=tab][data-space="guion"][aria-selected="false"]) :is(#tlBar,#tlWrap){display:none!important}
+
+/* =================== Botoneras coherentes: arriba redondeada, abajo cuadrada =================== */
+/* Hilera de arriba: todo en cápsula */
+html body #b2slot .b2px:is(.acseg,.prtabs,.ssvtabs,.clnav){box-sizing:border-box;height:34px;border:1px solid var(--line)!important;border-radius:999px!important;background:var(--paper)}
+html body #b2slot .b2px.clnav{display:inline-flex;align-items:center;padding:0 4px;overflow:hidden}
+html body #b2slot .b2px.clnav button{height:28px;border:0!important;border-radius:999px!important;background:none!important;box-shadow:none!important}
+html body #b2slot>:is(button.b2px,a.b2px,label.b2px,div.plfilt.b2px){height:34px!important;padding:0 14px!important;border-radius:999px!important}
+html body #b2slot>:is(label.b2px,div.plfilt.b2px){padding-right:0!important}
+html body #b2slot>:is(button.b2px,a.b2px)+:is(button.b2px,a.b2px){margin-left:-6px;border-left:0!important;border-top-left-radius:0!important;border-bottom-left-radius:0!important}
+html body #b2slot>:is(button.b2px,a.b2px):has(+:is(button.b2px,a.b2px)){border-right:0!important;border-top-right-radius:0!important;border-bottom-right-radius:0!important}
+/* Hilera de abajo: casillas cuadradas, misma altura y mismo borde */
+html body #ctxbar :is(button.btn,button.tb,a.btn,select,label.chk,label.tjvsw,label.acsel){box-sizing:border-box;min-height:34px;height:34px;border:1px solid var(--line);border-radius:9px!important;background-color:var(--paper)}
+html body #ctxbar :is(button.btn,button.tb){display:inline-flex;align-items:center;justify-content:center;gap:6px;padding-left:12px;padding-right:12px;white-space:nowrap}
+html body #ctxbar :is(label.chk,label.tjvsw,label.acsel){display:inline-flex;align-items:center;gap:6px;padding:0 10px;margin:0;white-space:nowrap}
+html body #ctxbar label.acsel select{height:28px;border:0;background-color:transparent}
+html body #ctxbar :is(button.btn.pri,button.tb.pri){background-color:var(--acc);border-color:var(--acc)}
+html body #ctxbar button[aria-pressed=true]:not(.pri):not(.acseg button){background-color:var(--accbg);color:var(--acc)}
+html body #ctxbar :is(.acseg,.prtabs,.ssvtabs,.plseg){box-sizing:border-box;min-height:34px;padding:2px;border:1px solid var(--line);border-radius:9px;background:var(--paper)}
+html body #ctxbar :is(.acseg,.prtabs,.ssvtabs,.plseg) button{border-radius:7px!important}
+/* Barra de espacios: nombres completos y casillas iguales a la más ancha */
+html body #spbar{justify-content:flex-start}
+html body #spbar .space{margin:0 auto!important;min-width:0;overflow-x:auto;scrollbar-width:none}
+html body #spbar :is(.spg,.spgb,.space button,.prbtn){flex:none!important}
+html body #spbar :is(.space button,.prbtn){padding:0 4px!important}
+html body #spbar :is(.space button,.prbtn) .spt{display:block!important;font-size:11px!important;white-space:nowrap}
+html body #spbar :is(.space button,.prbtn) .sps{display:none!important}
 </style>
 </head>
 <body>
@@ -9464,8 +9490,7 @@ sbNavFit=function(){const v=$('#sbview'),n=v&&v.querySelector('.sbnav');if(!n)re
 /* todas las pestañas del mismo ancho (el de la más ancha), para que los huecos sean exactos */
 function spbEq(){const n=$('#spbar');if(!n)return;const bs=[...n.querySelectorAll('.space button,.prbtn')].filter(b=>!b.hidden);if(!bs.length)return;
   const meas=()=>{n.classList.add('spbmeas');const m=Math.ceil(Math.max(...bs.map(b=>b.getBoundingClientRect().width)));n.classList.remove('spbmeas');return m};
-  n.classList.remove('spbshort');let m=meas();const gs=n.querySelectorAll('.spg').length,avail=n.clientWidth-24-gs*14-bs.length*2;
-  if(m*bs.length>avail){n.classList.add('spbshort');m=meas()}if(m>0)n.style.setProperty('--spbw',m+'px')}
+  const m=meas();if(m>0)n.style.setProperty('--spbw',m+'px');try{spShowActive()}catch{}}
 setTimeout(()=>{spbEq();addEventListener('resize',()=>setTimeout(spbEq,30));try{new MutationObserver(()=>setTimeout(spbEq,30)).observe($('#spbar'),{subtree:true,characterData:true,childList:true})}catch{}},700);
 
 /* =================== Dos hileras: arriba lo general y las vistas del espacio; abajo, las herramientas =================== */
