@@ -1073,6 +1073,11 @@ html.tdock.dktop #bar,html.tdock.dktop #ctxbar,html.tdock.dktop #tabsbar{transfo
 #dkhot,#dkhotb{display:none}html.tdock #dkhot{display:block;position:fixed;left:0;right:0;top:0;height:8px;z-index:35}html.tdock.dktop #dkhot{display:none}
 
 .dkpill{position:absolute;left:50%;top:0;transform:translateX(-50%);width:46px;height:16px;border-radius:0 0 10px 10px;border:1px solid var(--line);border-top:0;background:var(--bar);color:var(--mute);display:grid;place-items:center;opacity:.8;padding:0;cursor:pointer}.dkpill:hover{opacity:1;color:var(--acc)}
+/* Las pestañas de los proyectos no se esconden nunca: quedan arriba y bajan al asomar las herramientas */
+html.tdock body{padding-top:calc(var(--dkth,0px) + 17px)}
+html.tdock #tabsbar{top:0!important;transform:none;z-index:37}
+html.tdock.dktop #tabsbar{transform:translateY(var(--dkbars,0px))}
+html.tdock #dkhot{top:var(--dkth,0px)}
 body.sbmode .status>#dockb,body.sbmode .status>#lensb{display:inline-flex!important}.lenschip{display:inline-flex;align-items:center;gap:6px}#lensb[aria-pressed=false]{opacity:.6;text-decoration:line-through}.dockchip{display:inline-flex;align-items:center;gap:6px}#dockb[aria-pressed=true]{color:var(--acc);background:var(--accbg);border-color:var(--acc)}
 .tjvbx{border:0;background:none;color:inherit;font-size:16px;line-height:1;width:32px;height:32px;border-radius:8px;cursor:pointer;opacity:.6;flex:none;margin-left:4px}.tjvbx:hover{opacity:1;background:#0000000f}
 .sbinks,.inkimg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.frame{position:relative}[hidden]{display:none!important}.sbdrbg{position:absolute;inset:0;background:#fff}[data-acx][aria-disabled=true]{opacity:.5;cursor:help}#ctxg{flex:1 1 auto}.ctxbar .sbact,.ctxbar #ctxd .ssvbar{display:contents}.ctxbar .ctxexp{order:90}.ctxbar .tb.more{order:91}.ctxbar .ctxexp1{margin-left:auto!important}.ctxg .sep+.sep{display:none}
@@ -8500,7 +8505,7 @@ addEventListener('wheel',()=>{if(LENS.el){lensClose()}},{passive:true});
 const DOCK_K='take01.dock';
 const dockOn=()=>document.documentElement.classList.contains('tdock');
 function dockMeasure(){const top=['#bar','#ctxbar','#tabsbar'].map(q=>$(q)).filter(x=>x&&getComputedStyle(x).display!=='none');let y=0;for(const x of top){x.style.top=y+'px';y+=x.offsetHeight}
-  document.documentElement.style.setProperty('--dkh',y+'px');const st=document.querySelector('footer.status');document.documentElement.style.setProperty('--dkb',(st?st.offsetHeight:32)+'px')}
+  document.documentElement.style.setProperty('--dkh',y+'px');const th=top.includes($('#tabsbar'))?$('#tabsbar').offsetHeight:0;document.documentElement.style.setProperty('--dkth',th+'px');document.documentElement.style.setProperty('--dkbars',(y-th)+'px');const st=document.querySelector('footer.status');document.documentElement.style.setProperty('--dkb',(st?st.offsetHeight:32)+'px')}
 function dockShow(top){const h=document.documentElement;clearTimeout(dockShow.t);if(top===false){h.classList.add('dkbot')}else{dockMeasure();h.classList.add('dktop')}}
 function dockHide(which){const h=document.documentElement;if(which==='bot')h.classList.remove('dkbot');else h.classList.remove('dktop')}
 function dockBusy(){return !$('#modal').hidden||document.querySelector('.morepop:not([hidden]),.tjvpop,.tbbgpop,.covpop,.inbpop:not([hidden]),.pgrpop:not([hidden]),#tjmenu:not([hidden]),#tjfltp:not([hidden])')||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#bar,#ctxbar,#tabsbar')&&document.activeElement.matches('input,select,textarea'))}
@@ -8520,6 +8525,7 @@ document.addEventListener('pointermove',e=>{if(!dockOn())return;const h=document
   if(h.classList.contains('dkbot')&&e.clientY<innerHeight-Hb-24)dockHide('bot')},{passive:true});
 document.addEventListener('pointerdown',e=>{if(!dockOn()||e.pointerType==='mouse')return;const t=e.target;if(t.closest&&!t.closest('#bar,#ctxbar,#tabsbar,#dkhot,footer.status,.morepop,.tjvpop,.tbbgpop,#modal,#tjmenu'))dockHide('top')},true);
 addEventListener('resize',()=>{if(dockOn())dockMeasure()});
+try{const ro=new ResizeObserver(()=>{if(dockOn())dockMeasure()});['#bar','#ctxbar','#tabsbar'].forEach(q=>ro.observe($(q)))}catch{}
 
 (()=>{const dk=$('#dockb');if(!dk)return;const b=document.createElement('button');b.type='button';b.className='chip lenschip';b.id='lensb';
   const upd=()=>{const on=lensEnabled();b.setAttribute('aria-pressed',on?'true':'false');b.title=on?'Mantén pulsada Alt (⌥) para ver la lupa. Pulsa para desactivarla.':'La lupa está desactivada. Pulsa para activarla.'};
