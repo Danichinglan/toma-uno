@@ -1076,7 +1076,9 @@ html.tdock.dktop #bar,html.tdock.dktop #ctxbar,html.tdock.dktop #tabsbar{transfo
 /* Las pestañas de los proyectos no se esconden nunca: quedan arriba y bajan al asomar las herramientas */
 html.tdock body{padding-top:calc(var(--dkth,0px) + 17px)}
 html.tdock #tabsbar{top:0!important;transform:none;z-index:37}
-html.tdock.dktop #tabsbar{transform:translateY(var(--dkbars,0px))}
+html.tdock.dktop #tabsbar{transform:none;box-shadow:none}
+html.tdock.dktop #bar,html.tdock.dktop #ctxbar{transform:translateY(var(--dkth,0px))}
+html.tdock.dktop #ctxbar{box-shadow:0 10px 24px #0003}
 html.tdock #dkhot{top:var(--dkth,0px)}
 body.sbmode .status>#dockb,body.sbmode .status>#lensb{display:inline-flex!important}.lenschip{display:inline-flex;align-items:center;gap:6px}#lensb[aria-pressed=false]{opacity:.6;text-decoration:line-through}.dockchip{display:inline-flex;align-items:center;gap:6px}#dockb[aria-pressed=true]{color:var(--acc);background:var(--accbg);border-color:var(--acc)}
 .tjvbx{border:0;background:none;color:inherit;font-size:16px;line-height:1;width:32px;height:32px;border-radius:8px;cursor:pointer;opacity:.6;flex:none;margin-left:4px}.tjvbx:hover{opacity:1;background:#0000000f}
