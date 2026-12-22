@@ -9918,17 +9918,34 @@ if('launchQueue' in window)launchQueue.setConsumer(async p=>{const h=p.files?.[0
     const pgInfo = paginate(bs, st.paper).info;
     const scs = bs.map((b, i) => ({ ...b, i })).filter(b => b.t === 's');
     const out = tlBeats();
-    scs.forEach((sc, idx) => {
-      if (out.some(b => b.sceneId === sc.id)) return;
-      const start = Math.max(1, pgInfo[sc.i]?.page || 1);
-      out.push({
-        id: 'bt_' + nid(),
-        laneId: 'trama_a',
-        title: (sc.n ? sc.n + '. ' : '') + (sc.x || 'Escena'),
-        color: TL_COLORS[idx % TL_COLORS.length],
-        start,
-        length: 1,
-        sceneId: sc.id
+    const byPage = {};
+    scs.forEach(sc => {
+      const pg = Math.max(1, pgInfo[sc.i]?.page || 1);
+      (byPage[pg] ||= []).push(sc);
+    });
+    let idx = 0;
+    Object.keys(byPage).sort((a, b) => a - b).forEach(pgStr => {
+      const pg = +pgStr;
+      const group = byPage[pg];
+      const len = +(1 / group.length).toFixed(2);
+      group.forEach((sc, gIdx) => {
+        idx++;
+        const existing = out.find(b => b.sceneId === sc.id);
+        const start = +(pg + gIdx * len).toFixed(2);
+        if (existing) {
+          existing.start = start;
+          existing.length = len;
+          return;
+        }
+        out.push({
+          id: 'bt_' + nid(),
+          laneId: 'trama_a',
+          title: (sc.n ? sc.n + '. ' : '') + (sc.x || 'Escena'),
+          color: TL_COLORS[(idx - 1) % TL_COLORS.length],
+          start,
+          length: len,
+          sceneId: sc.id
+        });
       });
     });
     changed(true);
