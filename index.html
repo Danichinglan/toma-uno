@@ -10140,19 +10140,44 @@ if('launchQueue' in window)launchQueue.setConsumer(async p=>{const h=p.files?.[0
 })();
 }
 
-// tomauno-tl-persist
-window.addEventListener('pagehide', () => { try { if (typeof tlSave === 'function') tlSave(); } catch (e) {} });
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { try { if (typeof tlSave === 'function') tlSave(); } catch (e) {} }
-});
-window.addEventListener('load', () => {
-  setTimeout(() => {
+// tomauno-tl-persist-fix
+(function(){
+  const KEY = 'tomauno.tl.state.v1';
+  function getSt(){ return (typeof st !== 'undefined' && st) ? st : null; }
+  function saveTL(){
+    const s = getSt();
+    if (!s || !Array.isArray(s.outline)) return;
     try {
-      if (typeof tlLoad === 'function') tlLoad();
-      if (typeof tlRender === 'function') tlRender();
+      localStorage.setItem(KEY, JSON.stringify({
+        outline: s.outline,
+        title: (s.meta && s.meta.title) || s.name || ''
+      }));
     } catch (e) {}
-  }, 400);
-});
+  }
+  function loadTL(){
+    const s = getSt();
+    if (!s) return false;
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return false;
+      const d = JSON.parse(raw);
+      if (Array.isArray(d.outline) && d.outline.length) {
+        s.outline = d.outline;
+        if (typeof window.tlRender === 'function') window.tlRender();
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  setInterval(saveTL, 1200);
+  window.addEventListener('pagehide', saveTL);
+  window.addEventListener('beforeunload', saveTL);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveTL(); });
+  window.addEventListener('load', () => {
+    setTimeout(() => { if (!loadTL()) setTimeout(loadTL, 800); }, 300);
+  });
+  window.tlForceLoad = loadTL;
+})();
 </script>
 </body>
 </html>
