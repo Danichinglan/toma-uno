@@ -9976,7 +9976,6 @@ if('launchQueue' in window)launchQueue.setConsumer(async p=>{const h=p.files?.[0
     });
     changed(true);
     tlSave();
-    tlLoad();
   tlRender();
     toast('Escenas sincronizadas en el Timeline');
   }
@@ -9995,7 +9994,6 @@ if('launchQueue' in window)launchQueue.setConsumer(async p=>{const h=p.files?.[0
     }
     beat.laneId = laneId;
     beat.start = start;
-    tlSave();
     tlSave();
     changed(true);
     tlRender();
@@ -10017,6 +10015,7 @@ if('launchQueue' in window)launchQueue.setConsumer(async p=>{const h=p.files?.[0
         }
       });
     }
+    tlSave();
     changed(true);
     tlRender();
   }
@@ -10140,6 +10139,20 @@ if('launchQueue' in window)launchQueue.setConsumer(async p=>{const h=p.files?.[0
   window.tlRender = tlRender;
 })();
 }
+
+// tomauno-tl-persist
+window.addEventListener('pagehide', () => { try { if (typeof tlSave === 'function') tlSave(); } catch (e) {} });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { try { if (typeof tlSave === 'function') tlSave(); } catch (e) {} }
+});
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    try {
+      if (typeof tlLoad === 'function') tlLoad();
+      if (typeof tlRender === 'function') tlRender();
+    } catch (e) {}
+  }, 400);
+});
 </script>
 </body>
 </html>
