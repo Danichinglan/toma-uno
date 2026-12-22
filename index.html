@@ -1066,6 +1066,8 @@ body:has(#modal:not([hidden])) .tipc,body:has(#modal:not([hidden])) .rted{visibi
 #lens::after{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 18px #0003;pointer-events:none}.lensin{position:absolute;left:0;top:0;transform-origin:0 0}
 html.lenson,html.lenson *{cursor:none!important}
 html.tdock body{grid-template-rows:minmax(0,1fr) auto}
+/* franja propia para la pestaña de «mostrar herramientas»: así no tapa el timeline ni nada de lo que haya arriba */
+html.tdock body{box-sizing:border-box;padding-top:17px}
 html.tdock #bar,html.tdock #ctxbar,html.tdock #tabsbar{position:fixed;left:0;right:0;z-index:36;transform:translateY(calc(-1 * var(--dkh,140px) - 14px));transition:transform .22s ease}
 html.tdock.dktop #bar,html.tdock.dktop #ctxbar,html.tdock.dktop #tabsbar{transform:none}html.tdock.dktop #tabsbar{box-shadow:0 10px 24px #0003}
 #dkhot,#dkhotb{display:none}html.tdock #dkhot{display:block;position:fixed;left:0;right:0;top:0;height:8px;z-index:35}html.tdock.dktop #dkhot{display:none}
