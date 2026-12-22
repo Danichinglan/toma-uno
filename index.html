@@ -1471,6 +1471,13 @@ body:has(#tlWrap[hidden]) #tlBar>:not(b,#tlToggle){display:none!important}
 .panh{position:fixed;z-index:30;width:18px;height:48px;padding:0;display:grid;place-items:center;background:var(--bar);color:var(--mute);border:1px solid var(--line);cursor:pointer}
 .panh[hidden]{display:none}.panh.izq{border-left:0;border-radius:0 12px 12px 0}.panh.der{border-right:0;border-radius:12px 0 0 12px}
 .panh:hover{color:var(--acc)}
+/* paneles laterales ocultables: cada regla solo actúa con el ancho en que el panel va en columna */
+@media(min-width:861px){#sbview.noizq .sbwrap{grid-template-columns:minmax(0,1fr)}#sbview.noizq .sbnav{display:none}}
+@media(min-width:1101px){
+#plview.noizq .plwrap{grid-template-columns:minmax(0,1fr) 280px}#plview.noder .plwrap{grid-template-columns:220px minmax(0,1fr)}#plview.noizq.noder .plwrap{grid-template-columns:minmax(0,1fr)}
+#plview.noizq .plwrap>.pllist,#plview.noder .plwrap>.plside{display:none}
+#pdview.noizq .pdgrid{grid-template-columns:minmax(0,1fr)!important}#pdview.noizq .pdgrid>.pllist{display:none}
+.main.acm.noder{grid-template-columns:260px minmax(0,1fr) 0}.main.acm.noside.noder{grid-template-columns:0 minmax(0,1fr) 0}.main.acm.noder>.acp{display:none}}
 </style>
 </head>
 <body>
@@ -10341,13 +10348,38 @@ document.querySelector('#airev').onclick=()=>notice();
   const l=mk('izq','Mostrar u ocultar el panel de escenas'),r=mk('der','Mostrar u ocultar el rayado');
   const ico=d=>`<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d?'M9 6l6 6-6 6':'M15 6l-6 6 6 6'}"/></svg>`;
   const put=(b,x,y,open,right)=>{b.style.top=y+'px';b.style.left=x+'px';b.setAttribute('aria-expanded',open);if(b.dataset.o!==String(open)){b.dataset.o=open;b.innerHTML=ico(right?open:!open)}b.hidden=false};
-  function place(){const m=$('#main'),mr=m.getBoundingClientRect();if(!mr.width||!mr.height){l.hidden=r.hidden=true;return}
+  /* espacios con vista propia: [vista, panel izquierdo, panel derecho, ancho mínimo en que van en columna] */
+  const PL=['#plview','.plwrap>.pllist','.plwrap>.plside',1101];
+  const VP={sb:['#sbview','.sbwrap>.sbnav',null,861],bl:PL,li:PL,pd:['#pdview','.pdgrid>.pllist',null,1101]};
+  const names={sb:['el panel de viñetas'],bl:['el panel de escenas','el panel de herramientas'],li:['el panel de escenas','el panel de luces'],pd:['el panel lateral']};
+  const wide=w=>matchMedia('(min-width:'+w+'px)').matches;
+  const label=(b,t)=>{const x='Mostrar u ocultar '+t;if(b.dataset.l!==x){b.dataset.l=x;b.title=x;b.setAttribute('aria-label',x)}};
+  function side(b,v,sel,cls,right,y){const e=sel&&v.querySelector(sel);if(!e){b.hidden=true;return}
+    const open=!v.classList.contains(cls),er=e.getBoundingClientRect(),vr=v.getBoundingClientRect();
+    if(open&&!er.width){b.hidden=true;return}
+    const x=right?(open?er.left-18:vr.left+v.clientWidth-18):(open?er.right:vr.left);
+    put(b,Math.round(x),y,open,right)}
+  function place(){const sp=st.space||'guion',d=VP[sp];
+    if(d){const v=$(d[0]),vr=v.getBoundingClientRect();
+      if(v.hidden||!vr.height||!wide(d[3])){l.hidden=r.hidden=true;return}
+      const y=Math.round(vr.top+vr.height/2-24);
+      label(l,names[sp][0]);side(l,v,d[1],'noizq',false,y);
+      if(d[2]){label(r,names[sp][1]);side(r,v,d[2],'noder',true,y)}else r.hidden=true;
+      return}
+    const m=$('#main'),mr=m.getBoundingClientRect();if(!mr.width||!mr.height){l.hidden=r.hidden=true;return}
     const y=Math.round(mr.top+mr.height/2-24),s=m.querySelector('.side'),sr=s&&s.getBoundingClientRect();
+    label(l,'el panel de escenas');
     if(sr){const open=sr.width>40&&sr.right>40&&getComputedStyle(s).visibility!=='hidden';put(l,open?Math.round(sr.right):0,y,open,false)}
+    if(sp==='ac'){const a=$('#acp');label(r,'el panel de personaje');
+      if(a&&m.classList.contains('acm')&&wide(1101)){const open=!m.classList.contains('noder');put(r,Math.round(open?a.getBoundingClientRect().left:document.documentElement.clientWidth)-18,y,open,true)}else r.hidden=true;
+      return}
+    label(r,'el rayado');
     const p=$('#shots'),pr=p&&p.getBoundingClientRect(),on=!!(pr&&pr.width>40&&!p.hidden);
-    if(st.space==='guion'&&(on||dockOn()))put(r,Math.round(on?pr.left:document.documentElement.clientWidth)-18,y,on,true);else r.hidden=true}
-  l.onclick=()=>{const m=$('#main');m.classList.toggle(innerWidth<=1100?'showside':'noside');setTimeout(()=>{fit();place()},0)};
-  r.onclick=()=>{$('[data-a="lined"]').click();setTimeout(place,50)};
+    if(sp==='guion'&&(on||dockOn()))put(r,Math.round(on?pr.left:document.documentElement.clientWidth)-18,y,on,true);else r.hidden=true}
+  const flip=(e,c)=>{e.classList.toggle(c);setTimeout(()=>{dispatchEvent(new Event('resize'));fit();place()},0)};
+  l.onclick=()=>{const d=VP[st.space];if(d)return flip($(d[0]),'noizq');flip($('#main'),innerWidth<=1100?'showside':'noside')};
+  r.onclick=()=>{const d=VP[st.space];if(d)return flip($(d[0]),'noder');if(st.space==='ac')return flip($('#main'),'noder');$('[data-a="lined"]').click();setTimeout(place,50)};
+  document.addEventListener('click',()=>setTimeout(place,0));
   setInterval(place,250);addEventListener('resize',place)})();
 }
 </script>
