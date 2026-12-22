@@ -9468,7 +9468,7 @@ function b2Render(){const s=b2Slot();if(!s)return;const sp=st.space,L=B2_SRC[sp]
   const bar=$('#bar'),ovf=()=>s.scrollWidth>s.clientWidth+2||(bar&&bar.scrollWidth>bar.clientWidth+1);s.classList.remove('b2c');if(ovf())s.classList.add('b2c');if(ovf()){b2Clear();s.hidden=true;s.innerHTML=''}
   try{fitCtx()}catch{}try{ctxEnd()}catch{}try{B2.mo&&B2.mo.takeRecords()}catch{}}
 function b2Sched(){cancelAnimationFrame(B2.raf);B2.raf=requestAnimationFrame(()=>{try{b2Render()}catch(e){console.warn(e)}})}
-setTimeout(()=>{b2Render();try{B2.mo=new MutationObserver(m=>{if(m.some(r=>!(r.target.closest&&r.target.closest('#b2slot'))))b2Sched()});B2.mo.observe($('#ctxbar'),{subtree:true,childList:true,attributes:true,attributeFilter:['aria-selected','aria-pressed','aria-disabled','disabled','hidden','class','title']})}catch{}
+setTimeout(()=>{b2Render();try{B2.mo=new MutationObserver(m=>{if(m.some(r=>!(r.target.closest&&r.target.closest('#b2slot')))){/* sin esperar al siguiente fotograma: la barra sin compactar no llega a pintarse y la vista no salta */cancelAnimationFrame(B2.raf);try{b2Render()}catch(e){console.warn(e)}}});B2.mo.observe($('#ctxbar'),{subtree:true,childList:true,attributes:true,attributeFilter:['aria-selected','aria-pressed','aria-disabled','disabled','hidden','class','title']})}catch{}
   addEventListener('resize',b2Sched)},700);
 setSpace=(f=>function(){const r=f.apply(this,arguments);b2Sched();return r})(setSpace);
 /* los recorridos señalan el botón de arriba cuando se ha subido */
