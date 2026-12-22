@@ -605,7 +605,7 @@ body.acmode .sheet span{display:none}
 .tjadd{min-height:150px;border:2px dashed var(--line);border-radius:10px;background:transparent;color:var(--mute);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit}.tjadd span{font-size:28px;line-height:1}.tjadd:hover{color:var(--ink);border-color:var(--mute)}
 .tjempty{max-width:520px;margin:18px auto;text-align:center;color:var(--mute);font-size:14px;line-height:1.5}
 .tjhole{opacity:.25;border-style:dashed}.tjghost{position:fixed;z-index:9500;pointer-events:none;transform:rotate(2deg);box-shadow:0 14px 34px #0004;opacity:.95}
-.tjmenu{position:fixed;z-index:9400;min-width:240px;background:var(--side,#fff);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px #0003;padding:5px;display:flex;flex-direction:column}.tjmenu[hidden]{display:none}
+.tjmenu{position:fixed;z-index:9400;min-width:240px;background:var(--side,#fff);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px #0003;padding:5px;display:flex;flex-direction:column}.tjmenu[hidden]{display:none}.tjmenu{max-height:calc(100dvh - 16px);overflow-y:auto}.tjmx{display:flex;justify-content:flex-end;position:sticky;top:-5px;margin:-5px -5px 0;padding:4px 4px 0;background:var(--side,#fff);z-index:1}.tjmx button{width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--ink);font-size:15px;cursor:pointer}.tjmx button:hover{background:var(--line)}
 .tjmenu>button{border:0;background:transparent;text-align:left;padding:8px 10px;border-radius:7px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}.tjmenu>button:hover{background:var(--hover,#0000000d)}.tjmenu .tjdanger{color:#c0392b}
 .tjcols{display:flex;gap:6px;padding:6px 10px}.tjsw{width:20px;height:20px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}.tjsw.on{border-color:var(--ink)}
 .tjsw-x{background:#d9d6cf}.tjsw-r{background:#e05252}.tjsw-o{background:#ec8c2e}.tjsw-y{background:#e8c32e}.tjsw-g{background:#47a46b}.tjsw-b{background:#3f7fd6}.tjsw-v{background:#8d5bd0}
@@ -5920,7 +5920,7 @@ function tbRender(){const v=$('#tjview');if(!v||st.space!=='tj'||!tbOn())return 
 tjRender=(f=>function(){if(st.space==='tj'&&tbOn()&&tjMode()!=='st'){const v=$('#tjview');v.hidden=false;v.classList.add('tbmode');tbRender();return}const v=$('#tjview');if(v)v.classList.remove('tbmode');return f.apply(this,arguments)})(tjRender);
 /* ratón y dedo: mover tarjetas y rótulos, desplazar el fondo, pellizcar para hacer zoom */
 const tbPt=e=>{const w=$('#tbw').getBoundingClientRect();return[e.clientX-w.left,e.clientY-w.top]};
-document.addEventListener('pointerdown',e=>{const w=e.target.closest&&e.target.closest('#tbw');if(!w||e.target.closest('.tbtools,.tbsync,[data-tjmenu],[data-tjtagp],[data-tjstp],.tjped,.tbgh,.tbgrs'))return;
+document.addEventListener('pointerdown',e=>{const w=e.target.closest&&e.target.closest('#tbw');if(!w||e.button===2||e.target.closest('.tbtools,.tbsync,[data-tjmenu],[data-tjtagp],[data-tjstp],.tjped,.tbgh,.tbgrs'))return;
   TBV.ptrs.set(e.pointerId,tbPt(e));try{w.setPointerCapture(e.pointerId)}catch{}
   if(TBV.ptrs.size===2){TBV.mv=null;TBV.pan=null;const[a,c]=[...TBV.ptrs.values()];TBV.pinch={d:Math.hypot(a[0]-c[0],a[1]-c[1]),z:TBV.z};return}
   const it=e.target.closest('.tbit,.tbl'),[x,y]=tbPt(e);
@@ -5988,9 +5988,13 @@ function tjTourMode(view,free){try{localStorage.setItem('take01.tjview',view);lo
 /* toque en la pizarra: se abre al terminar el toque (el clic que llega después ya no lo cierra) */
 function tbTapOpen(){const T=TBV.tap;TBV.tap=null;clearTimeout(TBV.tapT);if(!T||!T.el.isConnected)return;const el=T.el;
   if(el.classList.contains('tbl')){if(!tjRO())tbLabelDlg(el.dataset.lid);return}
-  if(T.dbl){tjMenuHide();tbBig(el.dataset.id);return}tjMenu(el.dataset.id,el)}
+  if(T.dbl){tjMenuHide();tbBig(el.dataset.id);return}
+  /* un toque sobre una tarjeta ya no abre el menú (estorbaba al ampliarla con doble clic): se abre con ⋯ o con el botón derecho.
+     Las del mapa no tienen ⋯, así que ahí se abre si no llega un segundo toque */
+  if(el.classList.contains('tjm'))TBV.tapT=setTimeout(()=>{if(el.isConnected&&TBV.big!==el.dataset.id)tjMenu(el.dataset.id,el)},250)}
 document.addEventListener('click',e=>{if(TBV.tap&&e.target.closest&&e.target.closest('#tbw')){clearTimeout(TBV.tapT);TBV.tapT=setTimeout(tbTapOpen,TBV.tap.dbl?0:260)}});
 document.addEventListener('dblclick',e=>{const c=e.target.closest&&e.target.closest('#tbi .tbit');if(c&&!e.target.closest('[data-tjtagp],[data-tjstp],.tjped,[data-tjmenu]')){e.preventDefault();clearTimeout(TBV.tapT);TBV.tap=null;tjMenuHide();tbBig(c.dataset.id)}});
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#tbw'))clearTimeout(TBV.tapT)},true);
 
 /* etiqueta corta de cada pestaña como texto (para poder escribirla sin mayúsculas) */
 function spShortSync(){$$('.space button[data-s],.prbtn[data-s]').forEach(b=>{let x=b.querySelector('.sps');if(!x){x=document.createElement('span');x.className='sps';x.setAttribute('data-notr','');x.setAttribute('aria-hidden','true');b.appendChild(x)}if(x.textContent!==b.dataset.s)x.textContent=b.dataset.s})}
@@ -9903,6 +9907,15 @@ if('launchQueue' in window)launchQueue.setConsumer(async p=>{const h=p.files?.[0
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent));
   modal(`<h2>Instalar Take01</h2><div class="bd"><p>${ios?'Toca el botón <b>Compartir</b> de Safari y elige <b>Añadir a pantalla de inicio</b>.':'En Safari, abre el menú <b>Archivo</b> y elige <b>Añadir al Dock</b>.'}</p><p class="note">Tus guiones se guardan solo en este dispositivo.</p></div><div class="ft"><button class="btn pri" data-x="close">Entendido</button></div>`)};
 }
+/* ---------- menú de la tarjeta: botón de cerrar, Esc y botón derecho ---------- */
+tjMenu=(f=>function(id,anchor){const r=f.apply(this,arguments);const m=$('#tjmenu');if(!m||m.hidden)return r;
+  if(!m.querySelector('.tjmx')){m.insertAdjacentHTML('afterbegin','<div class="tjmx"><button type="button" data-tjmx aria-label="Cerrar" title="Cerrar (Esc)">✕</button></div>');
+    const a=anchor.getBoundingClientRect();m.style.top=Math.max(8,Math.min(innerHeight-m.offsetHeight-8,a.bottom+6))+'px';m.style.left=Math.max(8,Math.min(innerWidth-m.offsetWidth-8,a.right-m.offsetWidth))+'px';m.scrollTop=0}
+  return r})(tjMenu);
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#tjmenu [data-tjmx]')){e.stopPropagation();tjMenuHide()}},true);
+window.addEventListener('keydown',e=>{const m=$('#tjmenu');if(e.key==='Escape'&&m&&!m.hidden){e.preventDefault();e.stopImmediatePropagation();tjMenuHide()}},true);
+document.addEventListener('contextmenu',e=>{const c=document.elementFromPoint(e.clientX,e.clientY)?.closest('#tbi .tbit');if(!c||st.space!=='tj')return;e.preventDefault();clearTimeout(TBV.tapT);TBV.tap=null;TBV.mv=null;tjMenuHide();tjMenu(c.dataset.id,c)});
+
 /* ---------- Timeline / Outline Editor (Ripple) ----------
    Los beats viven en st.meta.tl: se guardan con cada proyecto, viajan en el .fdx y la nube y entran en Deshacer.
    El zoom y el Ripple son preferencias de este navegador. Posiciones en páginas, con precisión de octavos. */
