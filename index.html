@@ -1466,6 +1466,11 @@ html body #spbar :is(.space button,.prbtn) .spt{display:block!important;font-siz
 html body #spbar :is(.space button,.prbtn) .sps{display:none!important}
 /* timeline plegado: en la barra solo quedan el título y «Mostrar» */
 body:has(#tlWrap[hidden]) #tlBar>:not(b,#tlToggle){display:none!important}
+/* tiradores de los paneles: siempre accesibles, también sin barras (misma pestaña que la de arriba) */
+[data-a="side"]:not(.panh),[data-a="side"]+.sep{display:none!important}
+.panh{position:fixed;z-index:30;width:18px;height:48px;padding:0;display:grid;place-items:center;background:var(--bar);color:var(--mute);border:1px solid var(--line);cursor:pointer}
+.panh[hidden]{display:none}.panh.izq{border-left:0;border-radius:0 12px 12px 0}.panh.der{border-right:0;border-radius:12px 0 0 12px}
+.panh:hover{color:var(--acc)}
 </style>
 </head>
 <body>
@@ -4344,7 +4349,7 @@ document.addEventListener('pointerdown',e=>{const t=e.target;if(!(t instanceof E
   if(need)return;e.preventDefault();e.stopImmediatePropagation();roWarn()},true);
 
 /* ================= beta: comentarios del equipo y registro de errores ================= */
-const APP_VER='2026.12.22-2300';
+const APP_VER='2026.12.22-2330';
 const FB_KINDS=[['idea','Idea o sugerencia'],['error','Algo no funciona'],['duda','Tengo una duda'],['otro','Otro']];
 const fbCtx=()=>({space:st.space||'',app_version:APP_VER,lang:(typeof curLang==='function'?curLang():'')||document.documentElement.lang||'',ua:navigator.userAgent.slice(0,300),screen:innerWidth+'×'+innerHeight+' @'+(devicePixelRatio||1),url:location.origin+location.pathname});
 function fbQueue(){try{return JSON.parse(localStorage.getItem('take01.fbq')||'[]')}catch{return[]}}
@@ -10330,6 +10335,20 @@ async function run(){
 }
 document.querySelector('#airev').onclick=()=>notice();
 })();
+
+/* ---------- tiradores de panel lateral y rayado ---------- */
+(()=>{const mk=(c,label)=>{const b=document.createElement('button');b.type='button';b.className='panh '+c;b.title=label;b.setAttribute('aria-label',label);b.hidden=true;document.body.append(b);return b};
+  const l=mk('izq','Mostrar u ocultar el panel de escenas'),r=mk('der','Mostrar u ocultar el rayado');
+  const ico=d=>`<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d?'M9 6l6 6-6 6':'M15 6l-6 6 6 6'}"/></svg>`;
+  const put=(b,x,y,open,right)=>{b.style.top=y+'px';b.style.left=x+'px';b.setAttribute('aria-expanded',open);if(b.dataset.o!==String(open)){b.dataset.o=open;b.innerHTML=ico(right?open:!open)}b.hidden=false};
+  function place(){const m=$('#main'),mr=m.getBoundingClientRect();if(!mr.width||!mr.height){l.hidden=r.hidden=true;return}
+    const y=Math.round(mr.top+mr.height/2-24),s=m.querySelector('.side'),sr=s&&s.getBoundingClientRect();
+    if(sr){const open=sr.width>40&&sr.right>40&&getComputedStyle(s).visibility!=='hidden';put(l,open?Math.round(sr.right):0,y,open,false)}
+    const p=$('#shots'),pr=p&&p.getBoundingClientRect(),on=!!(pr&&pr.width>40&&!p.hidden);
+    if(st.space==='guion'&&(on||dockOn()))put(r,Math.round(on?pr.left:document.documentElement.clientWidth)-18,y,on,true);else r.hidden=true}
+  l.onclick=()=>{const m=$('#main');m.classList.toggle(innerWidth<=1100?'showside':'noside');setTimeout(()=>{fit();place()},0)};
+  r.onclick=()=>{$('[data-a="lined"]').click();setTimeout(place,50)};
+  setInterval(place,250);addEventListener('resize',place)})();
 }
 </script>
 </body>
