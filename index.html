@@ -1464,6 +1464,8 @@ html body #spbar :is(.spg,.spgb,.space button,.prbtn){flex:none!important}
 html body #spbar :is(.space button,.prbtn){padding:0 4px!important}
 html body #spbar :is(.space button,.prbtn) .spt{display:block!important;font-size:11px!important;white-space:nowrap}
 html body #spbar :is(.space button,.prbtn) .sps{display:none!important}
+/* timeline plegado: en la barra solo quedan el título y «Mostrar» */
+body:has(#tlWrap[hidden]) #tlBar>:not(b,#tlToggle){display:none!important}
 </style>
 </head>
 <body>
@@ -4342,7 +4344,7 @@ document.addEventListener('pointerdown',e=>{const t=e.target;if(!(t instanceof E
   if(need)return;e.preventDefault();e.stopImmediatePropagation();roWarn()},true);
 
 /* ================= beta: comentarios del equipo y registro de errores ================= */
-const APP_VER='2026.12.22-2200';
+const APP_VER='2026.12.22-2300';
 const FB_KINDS=[['idea','Idea o sugerencia'],['error','Algo no funciona'],['duda','Tengo una duda'],['otro','Otro']];
 const fbCtx=()=>({space:st.space||'',app_version:APP_VER,lang:(typeof curLang==='function'?curLang():'')||document.documentElement.lang||'',ua:navigator.userAgent.slice(0,300),screen:innerWidth+'×'+innerHeight+' @'+(devicePixelRatio||1),url:location.origin+location.pathname});
 function fbQueue(){try{return JSON.parse(localStorage.getItem('take01.fbq')||'[]')}catch{return[]}}
