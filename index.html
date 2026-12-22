@@ -1419,10 +1419,18 @@ kbd{font:12px "IBM Plex Sans",sans-serif;background:var(--paper);border:1px soli
 @media (pointer:coarse){.tl-rs{width:16px}.tl-more{padding:4px 7px}}
 .tl-head{position:absolute;top:0;bottom:0;width:2px;background:var(--acc);pointer-events:none;z-index:7}
 /* botoneras de vistas: un único estilo (píldora) */
-html body #b2slot .b2px{display:inline-flex;align-items:center;flex-wrap:nowrap;width:max-content;max-width:none;margin:0;gap:2px;padding:2px;border:1px solid var(--line);border-radius:999px;background:var(--paper);box-shadow:none}
-html body #b2slot .b2px button{all:unset;box-sizing:border-box;cursor:pointer;white-space:nowrap;font-size:12.5px!important;font-weight:400;line-height:1.3;padding:4px 10px!important;border:0;border-radius:999px;background:none;color:var(--mute);box-shadow:none}
-html body #b2slot .b2px button[aria-selected=true],html body #b2slot .b2px button[aria-pressed=true]{background:var(--accbg);color:var(--acc);font-weight:600}
-html body #b2slot .b2px button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+html body #b2slot .b2px:is(.acseg,.prtabs,.ssvtabs){display:inline-flex;align-items:center;flex-wrap:nowrap;width:max-content;max-width:none;margin:0;gap:2px;padding:2px;border:1px solid var(--line);border-radius:999px;background:var(--paper);box-shadow:none}
+html body #b2slot .b2px:is(.acseg,.prtabs,.ssvtabs) button{all:unset;box-sizing:border-box;cursor:pointer;white-space:nowrap;font-size:12.5px!important;font-weight:400;line-height:1.3;padding:4px 10px!important;border:0;border-radius:999px;background:none;color:var(--mute);box-shadow:none}
+html body #b2slot .b2px:is(.acseg,.prtabs,.ssvtabs) button[aria-selected=true],html body #b2slot .b2px:is(.acseg,.prtabs,.ssvtabs) button[aria-pressed=true]{background:var(--accbg);color:var(--acc);font-weight:600}
+html body #b2slot .b2px:is(.acseg,.prtabs,.ssvtabs) button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+/* herramientas y acciones: botonera rectangular unida (como Aa · N · K) */
+html body #b2slot>:is(button.b2px,a.b2px),html body #b2slot>:is(label,div.plfilt).b2px{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px!important;min-width:34px;margin:0;padding:0 11px!important;border:1px solid var(--line)!important;border-radius:8px!important;background:var(--paper)!important;box-shadow:none;white-space:nowrap}
+html body #b2slot>:is(button.b2px,a.b2px)+:is(button.b2px,a.b2px){margin-left:-6px;border-top-left-radius:0!important;border-bottom-left-radius:0!important}
+html body #b2slot>:is(button.b2px,a.b2px):has(+:is(button.b2px,a.b2px)){border-top-right-radius:0!important;border-bottom-right-radius:0!important}
+html body #b2slot>:is(label,div.plfilt).b2px{padding-right:0!important;overflow:hidden}
+html body #b2slot>:is(label,div.plfilt).b2px select{height:30px;margin:0;border:0!important;border-left:1px solid var(--line)!important;border-radius:0!important;background-color:transparent}
+/* el timeline solo existe en Guion */
+body:has([role=tab][data-space="guion"][aria-selected="false"]) :is(#tlBar,#tlWrap){display:none!important}
 </style>
 </head>
 <body>
@@ -4301,7 +4309,7 @@ document.addEventListener('pointerdown',e=>{const t=e.target;if(!(t instanceof E
   if(need)return;e.preventDefault();e.stopImmediatePropagation();roWarn()},true);
 
 /* ================= beta: comentarios del equipo y registro de errores ================= */
-const APP_VER='2026.12.22-1600';
+const APP_VER='2026.12.22-1900';
 const FB_KINDS=[['idea','Idea o sugerencia'],['error','Algo no funciona'],['duda','Tengo una duda'],['otro','Otro']];
 const fbCtx=()=>({space:st.space||'',app_version:APP_VER,lang:(typeof curLang==='function'?curLang():'')||document.documentElement.lang||'',ua:navigator.userAgent.slice(0,300),screen:innerWidth+'×'+innerHeight+' @'+(devicePixelRatio||1),url:location.origin+location.pathname});
 function fbQueue(){try{return JSON.parse(localStorage.getItem('take01.fbq')||'[]')}catch{return[]}}
