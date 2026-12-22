@@ -9913,6 +9913,32 @@ if('launchQueue' in window)launchQueue.setConsumer(async p=>{const h=p.files?.[0
     return st.outline;
   }
 
+  function tlKey() {
+    const t = (st && st.meta && st.meta.title) ? String(st.meta.title).trim() : 'default';
+    return 'toma_uno_tl_' + encodeURIComponent(t || 'default');
+  }
+  function tlSave() {
+    try {
+      localStorage.setItem(tlKey(), JSON.stringify({
+        outline: tlBeats(),
+        pxPerPage,
+        rippleOn
+      }));
+    } catch (e) {}
+  }
+  function tlLoad() {
+    try {
+      const raw = localStorage.getItem(tlKey());
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (d && Array.isArray(d.outline) && (!Array.isArray(st.outline) || !st.outline.length)) {
+        st.outline = d.outline;
+      }
+      if (d && typeof d.pxPerPage === 'number') pxPerPage = d.pxPerPage;
+      if (d && typeof d.rippleOn === 'boolean') rippleOn = d.rippleOn;
+    } catch (e) {}
+  }
+
   function tlSyncFromScenes() {
     const bs = numbered(blocks());
     const pgInfo = paginate(bs, st.paper).info;
@@ -9949,7 +9975,9 @@ if('launchQueue' in window)launchQueue.setConsumer(async p=>{const h=p.files?.[0
       });
     });
     changed(true);
-    tlRender();
+    tlSave();
+    tlLoad();
+  tlRender();
     toast('Escenas sincronizadas en el Timeline');
   }
 
@@ -9967,6 +9995,7 @@ if('launchQueue' in window)launchQueue.setConsumer(async p=>{const h=p.files?.[0
     }
     beat.laneId = laneId;
     beat.start = start;
+    tlSave();
     changed(true);
     tlRender();
   }
