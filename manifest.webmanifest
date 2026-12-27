@@ -1,6 +1,6 @@
 {
-  "name": "Take 01 Studio",
-  "short_name": "Take 01",
+  "name": "Take01 Studio",
+  "short_name": "Take01",
   "description": "Editor de guiones con formato estándar, separatas e informes.",
   "lang": "es",
   "start_url": "./",
