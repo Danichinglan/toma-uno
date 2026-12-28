@@ -1,8 +1,8 @@
 {
   "resolve": {
-    "version": "0.16.0",
+    "version": "0.17.0",
     "date": "2026-12-28",
-    "notes": "Bins con _ entre palabras y timelines grandes sin bloqueos",
+    "notes": "Fotos en Evento, Viaje, Corporativo, Reel y YouTube",
     "url": "https://take01app.com/plugins/Take01-Studio-Resolve.zip"
   }
 }
