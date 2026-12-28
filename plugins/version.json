@@ -1,8 +1,8 @@
 {
   "resolve": {
-    "version": "0.17.0",
+    "version": "0.20.0",
     "date": "2026-12-28",
-    "notes": "Fotos en Evento, Viaje, Corporativo, Reel y YouTube",
+    "notes": "Sincroniza cada clip con su audio aunque el timecode no coincida",
     "url": "https://take01app.com/plugins/Take01-Studio-Resolve.zip"
   }
 }
