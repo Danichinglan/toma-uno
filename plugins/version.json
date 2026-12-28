@@ -1,8 +1,8 @@
 {
   "resolve": {
-    "version": "0.20.0",
+    "version": "0.21.0",
     "date": "2026-12-28",
-    "notes": "Sincroniza cada clip con su audio aunque el timecode no coincida",
+    "notes": "Nuevo tipo: Programa de TV",
     "url": "https://take01app.com/plugins/Take01-Studio-Resolve.zip"
   }
 }
