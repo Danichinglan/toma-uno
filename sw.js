@@ -1,5 +1,5 @@
 // Take01 Studio: funciona sin conexión. Cambia VERSION al publicar una versión nueva.
-const VERSION = 'tomauno-v317';
+const VERSION = 'tomauno-v318';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './maskable-192.png', './maskable-512.png', './apple-touch-icon.png'];
 const EXTRA = ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js'];
 
@@ -25,6 +25,8 @@ self.addEventListener('fetch', e => {
   if (url.origin === location.origin) {
     // Comprobación de versión nueva: siempre a la red, sin guardar copia.
     if (url.searchParams.has('build')) { e.respondWith(fetch(url.href, { cache: 'no-store' })); return; }
+    // Plugins para descargar: siempre la última versión, nunca la copia guardada.
+    if (url.pathname.includes('/plugins/')) { e.respondWith(fetch(url.href, { cache: 'no-store' })); return; }
     const doc = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
     // Solo la propia app se guarda como index.html; otras páginas (p. ej. legal.html) con su nombre.
     const app = url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
