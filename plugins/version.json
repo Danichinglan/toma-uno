@@ -1,0 +1,8 @@
+{
+  "resolve": {
+    "version": "0.15.1",
+    "date": "2026-12-28",
+    "notes": "Corrige el error al crear las carpetas de los bloques de Evento",
+    "url": "https://take01app.com/plugins/Take01-Studio-Resolve.zip"
+  }
+}
