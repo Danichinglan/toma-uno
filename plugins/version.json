@@ -1,9 +1,9 @@
 {
   "resolve": {
-    "version": "0.24",
-    "date": "2026-12-29",
-    "notes": "Sincroniza imagen y sonido aunque el timecode de la grabadora no coincida con el de la cámara (calcula la diferencia sola, lee la hora de grabación del WAV o empareja por orden). Nuevo botón «Actualizar ahora»: las próximas versiones se instalan solas.",
+    "version": "0.24.2",
+    "date": "2026-12-30",
+    "notes": "Las carpetas de montajes ya exportados (EXPORT, RENDER, FINAL…) no se importan ni entran en el multicámara. Reconoce más carpetas de cámara por su nombre (CANON_01, GH7, URSA, FX3…). Las fotos se importan de una en una para que Resolve no las una como vídeo.",
     "url": "https://take01app.com/plugins/Take01-Studio-Resolve.zip",
-    "sha256": "ce96327737858fff2d8637ecd45309f8a4bdfc01f0fc6d97f920422831671453"
+    "sha256": "977f11347a4023f38cb0e281325969fbb8ddf4bd399e85db69c529a586a96c66"
   }
 }
