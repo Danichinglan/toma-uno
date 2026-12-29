@@ -2,7 +2,8 @@
   "resolve": {
     "version": "0.24",
     "date": "2026-12-29",
-    "notes": "Sincroniza imagen y sonido aunque el timecode de la grabadora no coincida con el de la cámara: calcula la diferencia sola, lee la hora de grabación de dentro del WAV y, si hay los mismos vídeos que audios, los empareja por orden.",
-    "url": "https://take01app.com/plugins/Take01-Studio-Resolve.zip"
+    "notes": "Sincroniza imagen y sonido aunque el timecode de la grabadora no coincida con el de la cámara (calcula la diferencia sola, lee la hora de grabación del WAV o empareja por orden). Nuevo botón «Actualizar ahora»: las próximas versiones se instalan solas.",
+    "url": "https://take01app.com/plugins/Take01-Studio-Resolve.zip",
+    "sha256": "ce96327737858fff2d8637ecd45309f8a4bdfc01f0fc6d97f920422831671453"
   }
 }
