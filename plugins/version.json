@@ -1,8 +1,8 @@
 {
   "resolve": {
-    "version": "0.21.0",
-    "date": "2026-12-28",
-    "notes": "Nuevo tipo: Programa de TV",
+    "version": "0.24",
+    "date": "2026-12-29",
+    "notes": "Sincroniza imagen y sonido aunque el timecode de la grabadora no coincida con el de la cámara: calcula la diferencia sola, lee la hora de grabación de dentro del WAV y, si hay los mismos vídeos que audios, los empareja por orden.",
     "url": "https://take01app.com/plugins/Take01-Studio-Resolve.zip"
   }
 }
