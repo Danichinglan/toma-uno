@@ -1,9 +1,9 @@
 {
   "resolve": {
-    "version": "0.26.0",
+    "version": "0.27.0",
     "date": "2026-12-30",
-    "notes": "Una sola ventana con opciones avanzadas, presets con nombre y «Repetir lo de la última vez», comprobación previa y vista previa antes de tocar el proyecto, deshacer la última ejecución, progreso por etapas y dailies para dirección en H.264.",
+    "notes": "El parte desde la nube: inicia sesión con tu cuenta de Take01 Studio, elige el proyecto y el plugin descarga el parte para montaje él solo.",
     "url": "https://take01app.com/plugins/Take01-Studio-Resolve.zip",
-    "sha256": "834e0630b690e350027a23f49b33edbd6f9bb2218b5307a171c23e5c20e6966b"
+    "sha256": "15c9062e265685598db59f1fcb7579ddab098dd4b731e1a055864778d9375218"
   }
 }
