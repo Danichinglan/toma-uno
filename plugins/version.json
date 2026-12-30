@@ -1,9 +1,9 @@
 {
   "resolve": {
-    "version": "0.24.2",
+    "version": "0.26.0",
     "date": "2026-12-30",
-    "notes": "Las carpetas de montajes ya exportados (EXPORT, RENDER, FINAL…) no se importan ni entran en el multicámara. Reconoce más carpetas de cámara por su nombre (CANON_01, GH7, URSA, FX3…). Las fotos se importan de una en una para que Resolve no las una como vídeo.",
+    "notes": "Una sola ventana con opciones avanzadas, presets con nombre y «Repetir lo de la última vez», comprobación previa y vista previa antes de tocar el proyecto, deshacer la última ejecución, progreso por etapas y dailies para dirección en H.264.",
     "url": "https://take01app.com/plugins/Take01-Studio-Resolve.zip",
-    "sha256": "977f11347a4023f38cb0e281325969fbb8ddf4bd399e85db69c529a586a96c66"
+    "sha256": "834e0630b690e350027a23f49b33edbd6f9bb2218b5307a171c23e5c20e6966b"
   }
 }
