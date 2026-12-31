@@ -1,9 +1,9 @@
 {
   "resolve": {
-    "version": "0.30.0",
+    "version": "0.30.2",
     "date": "2026-12-31",
-    "notes": "Comprueba por la hora qué clip de cámara va con cada sonido (corrige el parte si la cámara grabó falsas salidas), aparta las falsas salidas, prueba otras pistas si la mezcla no sincroniza, manda los dailies por día a la cola de render y pone en cada toma una marca con todo el parte de script.",
+    "notes": "Tomas de reserva en color Apricot; los colores por plano del premontaje ya no usan los colores de estado.",
     "url": "https://take01app.com/plugins/Take01-Studio-Resolve.zip",
-    "sha256": "1f42e234923c0ecb5ca4aab218ab3045a0f9ec8d042b092f8acde1b0dacc575e"
+    "sha256": "803ceeea1071d0d495d88bae1f4e4d0ba68cd6872b9d31317f1332cc05ac2d10"
   }
 }
