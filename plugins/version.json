@@ -1,9 +1,9 @@
 {
   "resolve": {
-    "version": "0.27.0",
-    "date": "2026-12-30",
-    "notes": "El parte desde la nube: inicia sesión con tu cuenta de Take01 Studio, elige el proyecto y el plugin descarga el parte para montaje él solo.",
+    "version": "0.29.0",
+    "date": "2026-12-31",
+    "notes": "Claquetas: lee la claqueta digital de la cámara (o la cantada), avisa si no coincide con el parte, ordena y renombra sin parte, guarda el fotograma de cada claqueta con vista previa y hoja de contactos. Y botón «Informar de un problema».",
     "url": "https://take01app.com/plugins/Take01-Studio-Resolve.zip",
-    "sha256": "15c9062e265685598db59f1fcb7579ddab098dd4b731e1a055864778d9375218"
+    "sha256": "61a57c935be489754730c092906db2e4478be2f87be71613ccbfd469b3c6814f"
   }
 }
