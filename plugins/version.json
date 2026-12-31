@@ -1,9 +1,9 @@
 {
   "resolve": {
-    "version": "0.33.0",
+    "version": "0.34.0",
     "date": "2026-12-31",
-    "notes": "Fotos de raccord: llegan de la nube o del ZIP del parte, van a «00 Raccord» en el Media Pool y a un álbum de la Galería de Color, y salen en una hoja de raccord en PDF junto al fotograma de cada toma.",
+    "notes": "Ayuda de consulta: ventana con índice de temas y buscador, y en cada paso de la guía «¿Qué significa esto?».",
     "url": "https://take01app.com/plugins/Take01-Studio-Resolve.zip",
-    "sha256": "d5227aaf9f200c908bf5ac95d8ce9abecabfacf1a66fe78308e710f0c194dbf4"
+    "sha256": "bf71825f6ba373d84b5e496edb6643494a0ee8055af8af4e28135e0838b458f8"
   }
 }
