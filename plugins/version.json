@@ -1,9 +1,9 @@
 {
   "resolve": {
-    "version": "0.29.1",
+    "version": "0.30.0",
     "date": "2026-12-31",
-    "notes": "Reconoce el sonido de grabadoras multipista (Zoom, Tascam, Sound Devices): con «ZOOM0001» en el parte usa la mezcla LR y deja todas las pistas juntas en su escena.",
+    "notes": "Comprueba por la hora qué clip de cámara va con cada sonido (corrige el parte si la cámara grabó falsas salidas), aparta las falsas salidas, prueba otras pistas si la mezcla no sincroniza, manda los dailies por día a la cola de render y pone en cada toma una marca con todo el parte de script.",
     "url": "https://take01app.com/plugins/Take01-Studio-Resolve.zip",
-    "sha256": "dc71231dc068666ca7b02bbb14ee18184fbf8f40ba501ecd3b7db14b9d5e8789"
+    "sha256": "1f42e234923c0ecb5ca4aab218ab3045a0f9ec8d042b092f8acde1b0dacc575e"
   }
 }
