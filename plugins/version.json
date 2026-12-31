@@ -1,9 +1,9 @@
 {
   "resolve": {
-    "version": "0.31.1",
+    "version": "0.31.2",
     "date": "2026-12-31",
-    "notes": "Dailies del día: un archivo con el día entero y una carpeta «Tomas» con cada toma por separado, sin que ningún archivo pise a otro. Premontaje desde el chack de la claqueta y rótulo de colores en los dailies.",
+    "notes": "El chack de la claqueta se distingue de los pitidos y golpes de micro (comprobado con las tomas de prueba), y el rótulo de colores escribe cada color en su color, con la estrella visible.",
     "url": "https://take01app.com/plugins/Take01-Studio-Resolve.zip",
-    "sha256": "541b82f7fc4d3c8c4bebbc10dbd8e89c5658ad70c90ef879fb72bf4be0811e27"
+    "sha256": "80299c2082ce7aeaecfd9cb5b59baeb3b2893fcff4e921ab72f2155ff02812ac"
   }
 }
