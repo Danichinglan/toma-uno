@@ -1,9 +1,9 @@
 {
   "resolve": {
-    "version": "0.31.0",
+    "version": "0.31.1",
     "date": "2026-12-31",
-    "notes": "El premontaje empieza cada toma en el chack de la claqueta, la foto de la claqueta se toma justo antes del chack, los dailies se renderizan en un archivo por toma (PRUEBA_E001_1B_T01_BUENA) y cada timeline de dailies empieza con un rótulo del código de colores.",
+    "notes": "Dailies del día: un archivo con el día entero y una carpeta «Tomas» con cada toma por separado, sin que ningún archivo pise a otro. Premontaje desde el chack de la claqueta y rótulo de colores en los dailies.",
     "url": "https://take01app.com/plugins/Take01-Studio-Resolve.zip",
-    "sha256": "9b163b6554846562827b93807b4b157eb8ead595a554e49d47b37f9ac7984a1f"
+    "sha256": "541b82f7fc4d3c8c4bebbc10dbd8e89c5658ad70c90ef879fb72bf4be0811e27"
   }
 }
