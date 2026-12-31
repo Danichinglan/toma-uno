@@ -1,9 +1,9 @@
 {
   "resolve": {
-    "version": "0.31.2",
+    "version": "0.32.0",
     "date": "2026-12-31",
-    "notes": "El chack de la claqueta se distingue de los pitidos y golpes de micro (comprobado con las tomas de prueba), y el rótulo de colores escribe cada color en su color, con la estrella visible.",
+    "notes": "Antes de empezar eliges dónde guarda el plugin las exportaciones (dailies, claquetas e informe), con el espacio libre del disco y lo que ocuparán los dailies. Propone el disco del material, no el del sistema.",
     "url": "https://take01app.com/plugins/Take01-Studio-Resolve.zip",
-    "sha256": "80299c2082ce7aeaecfd9cb5b59baeb3b2893fcff4e921ab72f2155ff02812ac"
+    "sha256": "1e5a31dfa4fb1edb378edefa6726040a84543e5d5c50636e62ce452196b90435"
   }
 }
