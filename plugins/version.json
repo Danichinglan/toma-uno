@@ -1,9 +1,9 @@
 {
   "resolve": {
-    "version": "0.30.2",
+    "version": "0.31.0",
     "date": "2026-12-31",
-    "notes": "Tomas de reserva en color Apricot; los colores por plano del premontaje ya no usan los colores de estado.",
+    "notes": "El premontaje empieza cada toma en el chack de la claqueta, la foto de la claqueta se toma justo antes del chack, los dailies se renderizan en un archivo por toma (PRUEBA_E001_1B_T01_BUENA) y cada timeline de dailies empieza con un rótulo del código de colores.",
     "url": "https://take01app.com/plugins/Take01-Studio-Resolve.zip",
-    "sha256": "803ceeea1071d0d495d88bae1f4e4d0ba68cd6872b9d31317f1332cc05ac2d10"
+    "sha256": "9b163b6554846562827b93807b4b157eb8ead595a554e49d47b37f9ac7984a1f"
   }
 }
