@@ -1,9 +1,9 @@
 {
   "resolve": {
-    "version": "0.32.0",
+    "version": "0.33.0",
     "date": "2026-12-31",
-    "notes": "Antes de empezar eliges dónde guarda el plugin las exportaciones (dailies, claquetas e informe), con el espacio libre del disco y lo que ocuparán los dailies. Propone el disco del material, no el del sistema.",
+    "notes": "Fotos de raccord: llegan de la nube o del ZIP del parte, van a «00 Raccord» en el Media Pool y a un álbum de la Galería de Color, y salen en una hoja de raccord en PDF junto al fotograma de cada toma.",
     "url": "https://take01app.com/plugins/Take01-Studio-Resolve.zip",
-    "sha256": "1e5a31dfa4fb1edb378edefa6726040a84543e5d5c50636e62ce452196b90435"
+    "sha256": "d5227aaf9f200c908bf5ac95d8ce9abecabfacf1a66fe78308e710f0c194dbf4"
   }
 }
