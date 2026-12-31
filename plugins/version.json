@@ -1,9 +1,9 @@
 {
   "resolve": {
-    "version": "0.29.0",
+    "version": "0.29.1",
     "date": "2026-12-31",
-    "notes": "Claquetas: lee la claqueta digital de la cámara (o la cantada), avisa si no coincide con el parte, ordena y renombra sin parte, guarda el fotograma de cada claqueta con vista previa y hoja de contactos. Y botón «Informar de un problema».",
+    "notes": "Reconoce el sonido de grabadoras multipista (Zoom, Tascam, Sound Devices): con «ZOOM0001» en el parte usa la mezcla LR y deja todas las pistas juntas en su escena.",
     "url": "https://take01app.com/plugins/Take01-Studio-Resolve.zip",
-    "sha256": "61a57c935be489754730c092906db2e4478be2f87be71613ccbfd469b3c6814f"
+    "sha256": "dc71231dc068666ca7b02bbb14ee18184fbf8f40ba501ecd3b7db14b9d5e8789"
   }
 }
