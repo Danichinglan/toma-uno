@@ -2031,6 +2031,20 @@ body.vtb #ctxbar .tjcount{display:none!important}.vtch2 .vtwhen{margin-left:auto
 .mvtb .vtsq{width:60px;height:60px;flex:none}.mvtb .vtsq .vtic{width:32px;height:32px}
 .vtmm{width:74px;height:22px;padding:0 2px}.vtcmm select{width:100%;height:32px;border-radius:8px;border:1px solid #fff6;background:#2b2b2b;color:#fff;padding:0 6px;font:inherit}
 .tblkm{max-height:calc(100vh - 16px);overflow-y:auto;overscroll-behavior:contain}.tblkm .tbncols{display:flex;flex-wrap:wrap;gap:8px}.tblkm .tbncols .tbnsw{width:24px!important;height:24px;padding:0!important;display:inline-block!important;border-radius:50%!important;flex:none}.tblkm .tbncols .tbnsw:hover{background-color:inherit;filter:brightness(1.08)}
+.tbw .tbit.vtc.vtc:hover,.tbw .tbit.vtc.vtc{animation:none!important}
+.vtin{transition:none!important;transform-origin:50% 50%}
+@keyframes vtFlipIn{0%{transform:rotateX(0) scale(1)}14%{transform:rotateX(-6deg) scale(1.03)}50%{transform:rotateX(90deg) scale(1.045)}82%{transform:rotateX(188deg) scale(1.015)}92%{transform:rotateX(177deg) scale(1)}100%{transform:rotateX(180deg) scale(1)}}
+@keyframes vtFlipOut{0%{transform:rotateX(180deg) scale(1)}14%{transform:rotateX(186deg) scale(1.03)}50%{transform:rotateX(90deg) scale(1.045)}82%{transform:rotateX(-8deg) scale(1.015)}92%{transform:rotateX(3deg) scale(1)}100%{transform:rotateX(0) scale(1)}}
+.vtin.vtfa-in{animation:vtFlipIn .82s cubic-bezier(.45,.05,.35,1) both}.vtin.vtfa-out{animation:vtFlipOut .82s cubic-bezier(.45,.05,.35,1) both}
+@keyframes vtLift{0%{box-shadow:0 1px 2px #0000}50%{box-shadow:0 18px 34px #00000059,0 4px 10px #0003}100%{box-shadow:0 1px 2px #0000}}
+.vtflip.vtlift{animation:vtLift .82s ease-in-out;border-radius:6px;z-index:4}
+.vtf::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#ffffff8c 48%,transparent 62%);opacity:0;transform:translateX(-60%)}
+@keyframes vtSheen{0%{opacity:0;transform:translateX(-70%)}35%{opacity:.9}70%{opacity:.5}100%{opacity:0;transform:translateX(70%)}}
+.vtin.vtfa-in .vtf::after,.vtin.vtfa-out .vtf::after{animation:vtSheen .82s ease-in-out}
+@keyframes vttease{0%{transform:rotateX(0)}45%{transform:rotateX(12deg) scale(1.01)}100%{transform:rotateX(0)}}
+@keyframes vttease2{0%{transform:rotateX(180deg)}45%{transform:rotateX(168deg) scale(1.01)}100%{transform:rotateX(180deg)}}
+.vtin.tease{animation:vttease .6s ease-out}.vtin.flip.tease{animation:vttease2 .6s ease-out}
+@media(prefers-reduced-motion:reduce){.vtin.vtfa-in,.vtin.vtfa-out,.vtin.tease,.vtflip.vtlift,.vtf::after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -17552,7 +17566,7 @@ roUpdate=(f=>function(){const r=f.apply(this,arguments);try{if(st.space==='sb'&&
 document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)return;
   const m=t.closest('[data-vtmode]');if(m&&(t.closest('#vtview')||t.closest('#sbview'))){e.preventDefault();e.stopPropagation();vtSetOn(m.dataset.vtmode==='1');renderSB();return}
   if(!t.closest('#vtview'))return;const card=t.closest('.vtcard'),key=card&&card.dataset.vk,V=vtState();
-  if(t.closest('[data-vtflip]')&&!vtDragged){const inr=t.closest('[data-vtflip]').querySelector('.vtin');inr.classList.toggle('flip');inr.classList.remove('tease');if(inr.classList.contains('flip'))vtFlipped.add(key);else vtFlipped.delete(key);return}
+  if(t.closest('[data-vtflip]')&&!vtDragged){const inr=t.closest('[data-vtflip]').querySelector('.vtin');vtFlipAnim(inr);if(inr.classList.contains('flip'))vtFlipped.add(key);else vtFlipped.delete(key);return}
   if(!vtCan())return;
   if(t.closest('[data-vtcam]')){vtCam(key);return}if(t.closest('[data-vtgal]')){vtFile(key,false);return}
   if(t.closest('[data-vtuse]')){vtUse(key);return}if(t.closest('[data-vtunuse]')){vtUnuse(key);return}
@@ -17576,7 +17590,7 @@ document.addEventListener('pointerup',()=>{if(!vtDrag)return;const d=vtDrag;vtDr
   if(d.el.classList.contains('vtcard')){const k=d.el.dataset.vk;const c=V.cards[k]||(V.cards[k]={});c.x=x;c.y=y}else{const n=V.notes.find(q=>q.id===d.el.dataset.vn);if(n){n.x=x;n.y=y}}changed(true);
   const b=$('#vtview .vtboard');if(b)b.style.height=Math.max(parseFloat(b.style.height)||0,y+VT_W/vtAspect()+220)+'px'});
 /* al pasar el ratón por una foto, amago de girar */
-document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const f=e.target.closest&&e.target.closest('#vtview [data-vtflip]');if(!f||f.contains(e.relatedTarget))return;const i=f.querySelector('.vtin');if(!i)return;i.classList.remove('tease');void i.offsetWidth;i.classList.add('tease')});
+document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const f=e.target.closest&&e.target.closest('#vtview [data-vtflip]');if(!f||f.contains(e.relatedTarget))return;const i=f.querySelector('.vtin');if(!i||i.classList.contains('vtfa-in')||i.classList.contains('vtfa-out'))return;i.classList.remove('tease');void i.offsetWidth;i.classList.add('tease')});
 document.addEventListener('animationend',e=>{if(e.target.classList&&e.target.classList.contains('vtin'))e.target.classList.remove('tease')});
 /* ---------- teléfono: «Visita técnica» en Más ---------- */
 function mobVT(M){const V=vtState();let P=[];try{P=sbPanels()}catch{}const ed=vtCan(),groups=new Map();for(const p of P){const l=vtLoc(p.sc&&p.sc.x);if(!groups.has(l))groups.set(l,[]);groups.get(l).push(p)}
@@ -17655,7 +17669,7 @@ tbTapOpen=(f=>function(){if(!window.__vtb)return f.apply(this,arguments);const T
   if(T.el.classList.contains('tbl')){const l=tbData().labels.find(x=>x.id===T.el.dataset.lid);if(l&&l.k==='cam'){TBV.tap=null;clearTimeout(TBV.tapT);if(vtCan())vtPinDlg(l.id);return}return f.apply(this,arguments)}
   TBV.tap=null;clearTimeout(TBV.tapT);const el=T.el;if(!el.classList.contains('vtc'))return;const key=el.dataset.id;
   if(VTORD.on&&vtCan()){const V=vtState(),c=V.cards[key]||(V.cards[key]={});try{commit()}catch{}if(c.ord){const o=c.ord;delete c.ord;for(const x of Object.values(V.cards))if(x&&x.ord>o)x.ord--}else{const mx=Math.max(0,...Object.values(V.cards).map(x=>x&&x.ord||0));c.ord=mx+1}changed(true);tbRender();vtbCtx();return}
-  const inr=el.querySelector('.vtin');if(!inr)return;inr.classList.toggle('flip');inr.classList.remove('tease');if(inr.classList.contains('flip'))vtFlipped.add(key);else vtFlipped.delete(key)})(tbTapOpen);
+  const inr=el.querySelector('.vtin');if(!inr)return;vtFlipAnim(inr);if(inr.classList.contains('flip'))vtFlipped.add(key);else vtFlipped.delete(key)})(tbTapOpen);
 tbBig=(f=>function(id){if(!window.__vtb)return f.apply(this,arguments);vtBigDlg(id)})(tbBig);
 async function vtBigDlg(key){let p=null;try{p=sbPanels().find(x=>x.key===key)}catch{}if(!p)return;const card=vtState().cards[key]||{};const ph=card.ph?await vtPhotoURL(card.ph):null,dr=await vtDrawURL(p);
   modal(`<h2>${esc(tr('Esc.'))} ${esc(p.sc&&p.sc.n||'')} · ${esc(tr('Plano'))} ${esc(p.n)}</h2><div class="bd vtbig">${ph?`<figure><img src="${ph}" alt="${esc(tr('Foto del plano'))}"><figcaption>${esc(tr('Foto'))}${card.hr?' · ☀ '+esc(card.hr):''}</figcaption></figure>`:''}<figure><img src="${dr}" alt="${esc(tr('Viñeta del storyboard'))}"><figcaption>${esc(tr('Storyboard'))}</figcaption></figure>${card.note?`<p>${esc(card.note)}</p>`:''}</div><div class="ft"><button class="btn pri" data-x="close">${esc(tr('Cerrar'))}</button></div>`,true)}
@@ -17715,7 +17729,7 @@ document.addEventListener('change',e=>{const s=e.target;if(!window.__vtb||!s.mat
 document.addEventListener('input',e=>{const t=e.target;if(!window.__vtb||!t.matches||!t.matches('#tjview .vtc [data-vtnote]')||!vtCan())return;const k=t.closest('.vtc').dataset.id,V=vtState();(V.cards[k]||(V.cards[k]={})).note=t.value;changed(true)});
 document.addEventListener('keydown',e=>{if(window.__vtb&&VTORD.on&&e.key==='Escape'){VTORD.on=false;tbRender();vtbCtx()}});
 /* el amago de girar también en la pizarra */
-document.addEventListener('pointerover',e=>{if(!window.__vtb||e.pointerType==='touch')return;const f=e.target.closest&&e.target.closest('#tjview .vtc .vtflip');if(!f||f.contains(e.relatedTarget))return;const i=f.querySelector('.vtin');if(!i)return;i.classList.remove('tease');void i.offsetWidth;i.classList.add('tease')});
+document.addEventListener('pointerover',e=>{if(!window.__vtb||e.pointerType==='touch')return;const f=e.target.closest&&e.target.closest('#tjview .vtc .vtflip');if(!f||f.contains(e.relatedTarget))return;const i=f.querySelector('.vtin');if(!i||i.classList.contains('vtfa-in')||i.classList.contains('vtfa-out'))return;i.classList.remove('tease');void i.offsetWidth;i.classList.add('tease')});
 /* tras guardar una foto o cambiar la viñeta, repintar la pizarra si está abierta */
 vtRender=(f=>function(){if(window.__vtb){try{tbRender()}catch{}return}return f.apply(this,arguments)})(vtRender);
 /* ================= Visita técnica: óptica, ángulo de visión, franja bajo la foto y PDF ================= */
@@ -17786,6 +17800,10 @@ vtCam=(f=>async function(key){const r=await f.apply(this,arguments);try{if(VTC&&
 document.addEventListener('input',e=>{const t=e.target;if(!VTC||!t.matches||!t.matches('#vtcam [data-vtcmm]'))return;const V=vtState();(V.cards[VTC.key]||(V.cards[VTC.key]={})).mm=String(t.value||'').replace(/[^0-9.,]/g,'');changed(true)});
 /* en la visita técnica, los cambios que llegan de otro aparato se ven al momento */
 rtApply=(f=>function(c,upd,merged){const r=f.apply(this,arguments);try{if(st.cloud===c&&upd&&'camaras' in upd){const d=splitAreas(snapshot());Object.assign(d,upd);const J=joinAreas(d);if('vt' in J)st.vt=cloneJ(J.vt);if(window.__vtb)tbRender();else if(st.space==='sb')vtRender();const nd=splitAreas(snapshot());c.h={...(c.h||{}),camaras:merged&&merged.camaras?merged.camaras:fnv(JSON.stringify(nd.camaras))};try{saveTab()}catch{}}}catch(e){console.warn(e)}return r})(rtApply);
+/* giro de la foto como una copia de papel: se levanta, gira con brillo y sombra, y se asienta */
+function vtFlipAnim(inr){if(!inr)return;const box=inr.closest('.vtflip'),to=!inr.classList.contains('flip');inr.classList.remove('tease','vtfa-in','vtfa-out');box&&box.classList.remove('vtlift');void inr.offsetWidth;
+  inr.classList.toggle('flip',to);if(matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.hasAttribute('data-reduce-motion'))return;
+  inr.classList.add(to?'vtfa-in':'vtfa-out');box&&box.classList.add('vtlift');const end=e=>{if(e.target!==inr)return;inr.classList.remove('vtfa-in','vtfa-out');box&&box.classList.remove('vtlift');inr.removeEventListener('animationend',end)};inr.addEventListener('animationend',end)}
 /* aviso de versión nueva: se comprueba al volver a la app y cada 30 minutos */
 const UP={busy:false,last:0,v:0,off:0};
 async function upCheck(force){if(UP.busy||!navigator.onLine)return;const now=Date.now();if(!force&&now-UP.last<60000)return;UP.busy=true;UP.last=now;
