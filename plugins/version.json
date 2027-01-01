@@ -1,9 +1,9 @@
 {
   "resolve": {
-    "version": "0.34.0",
-    "date": "2026-12-31",
-    "notes": "Ayuda de consulta: ventana con índice de temas y buscador, y en cada paso de la guía «¿Qué significa esto?».",
+    "version": "0.35.0",
+    "date": "2027-01-01",
+    "notes": "Ocho idiomas: español, català, galego, euskara, English, français, italiano y Deutsch, también en los bins, timelines, informes y la ayuda.",
     "url": "https://take01app.com/plugins/Take01-Studio-Resolve.zip",
-    "sha256": "bf71825f6ba373d84b5e496edb6643494a0ee8055af8af4e28135e0838b458f8"
+    "sha256": "c765ef9d6e94eea615ce8159972f098d50f46a7f8cb884265f85b56c54c7deb0"
   }
 }
