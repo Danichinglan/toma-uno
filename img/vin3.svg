@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><defs><filter id="p" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="11"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter></defs><rect width="1280" height="720" fill="#f3f1eb"/><g filter="url(#p)" fill="none" stroke="#2b2b2e" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+<rect x="0" y="0" width="1280" height="420" fill="#d8d4ca" stroke="none" opacity=".35"/>
+<path d="M0 300 H1280 M0 180 H1280" stroke-width="2" opacity=".5"/><rect x="180" y="60" width="40" height="120" rx="14" stroke-width="2.4"/><rect x="260" y="80" width="36" height="100" rx="12" stroke-width="2.4"/><rect x="980" y="70" width="44" height="110" rx="14" stroke-width="2.4"/><rect x="1060" y="90" width="34" height="90" rx="12" stroke-width="2.4"/>
+<ellipse cx="640" cy="220" rx="88" ry="108"/><path d="M552 200 Q560 110 640 100 Q720 110 728 200 Q700 150 640 148 Q580 150 552 200" fill="#d8d4ca" stroke="none"/>
+<path d="M600 232 Q612 226 622 232 M658 232 Q668 226 680 232 M640 240 L632 272 L646 274 M612 296 Q640 310 668 296"/>
+<path d="M600 322 L596 372 M680 322 L684 372"/><path d="M596 372 Q470 390 420 470 L395 720 M684 372 Q810 390 860 470 L885 720"/>
+<path d="M560 380 L640 470 L720 380" stroke-width="3"/><path d="M540 470 H740 L760 720 H520 Z" fill="#d8d4ca" stroke="none" opacity=".7"/>
+<path d="M0 560 H1280" stroke-width="4.5"/><rect x="0" y="560" width="1280" height="160" fill="#d8d4ca" stroke="none"/>
+</g></svg>
